@@ -1285,8 +1285,9 @@ function ASP(){ var c=CITY[VIEW]; return (c&&c.aspect)||1; }
    ZB() = 그림 높이가 칸 높이를 꽉 채우는 배율(처음 배율) · ZMN() = 그림 전체가 칸에 들어오는 배율(가장 작게) */
 function MH(){ var m=document.getElementById("map"); return (m&&m.clientHeight)||(m&&m.clientWidth)||1; }
 function ZB(){ var m=document.getElementById("map"), w=(m&&m.clientWidth)||1; return MH()/w; }
-function ZMN(){ return Math.min(1/ASP(),ZB()); }
-function zCan(){ var m=document.getElementById("map"), w=m.clientWidth, h=MH(); return w*ASP()*ZM.s>w+1||w*ZM.s>h+1; }
+function gmVis(){ if(!window.GAMEAPP) return null; var b=document.getElementById("evMode"), m=document.getElementById("map"); if(!b||!m) return null; var r=m.getBoundingClientRect(), br=b.getBoundingClientRect(), t=Math.max(r.top,br.bottom+6), bt=Math.min(r.bottom,window.innerHeight||r.bottom); if(bt-t<80) return null; return {y0:t-r.top,y1:bt-r.top,h:bt-t}; }   /* 12-04 게임앱 게임 중: 지도 칸 중 문제 창 아래·화면 안(실제로 보이는 곳) — 투어앱은 null */
+function ZMN(){ var v=gmVis(), m=document.getElementById("map"), w=(m&&m.clientWidth)||1; return Math.min(1/ASP(),ZB(),v?v.h/w:9); }   /* 게임앱 게임 중 = 다 줄이면 전국이 보이는 곳 안에 */
+function zCan(){ var m=document.getElementById("map"), w=m.clientWidth, h=MH(), v=gmVis(); if(v) h=v.h; return w*ASP()*ZM.s>w+1||w*ZM.s>h+1; }
 // 지도 칸 높이 = 화면 높이 − (제목줄·검색칸·칩 줄). 처음·화면 돌릴 때만 다시 잰다(주소창 들락날락엔 안 흔들리게)
 var _mf={w:0,h:0};
 function mapFit(force){ var m=document.getElementById("map"), sb=document.querySelector(".sbox"); if(!m||!sb) return;
@@ -1301,8 +1302,8 @@ function zResize(e){ mapFit(e===true); var m=document.getElementById("map"), w=m
 function zApply(){ var m=document.getElementById("map"), w=m.clientWidth, hc=MH(), z=document.getElementById("mz"), as=ASP(); _zr={w:w,h:hc};
   z.style.width=(as*100)+"%";
   var mn=ZMN(); ZM.s=Math.max(mn,Math.min(ZMAX(),ZM.s));   // 가장 작게 = 약도 전체가 한 화면에 들어올 때까지 (사장님 10-15)
-  var iw=w*as*ZM.s, ih=w*ZM.s; ZM.tx=iw>=w?Math.min(0,Math.max(w-iw,ZM.tx)):(w-iw)/2; ZM.ty=ih>=hc?Math.min(0,Math.max(hc-ih,ZM.ty)):(hc-ih)/2;
-  z.style.transform="translate("+ZM.tx+"px,"+ZM.ty+"px) scale("+ZM.s+")"; m.classList.toggle("zoomed",ZM.s>ZB()*1.001);   // 처음 배율에선 위아래 밀기 = 화면 넘김
+  var iw=w*as*ZM.s, ih=w*ZM.s; ZM.tx=iw>=w?Math.min(0,Math.max(w-iw,ZM.tx)):(w-iw)/2; var gv=gmVis(); if(gv) ZM.ty=ih>=gv.h?Math.min(gv.y0,Math.max(gv.y1-ih,ZM.ty)):(gv.y0+gv.y1-ih)/2; else ZM.ty=ih>=hc?Math.min(0,Math.max(hc-ih,ZM.ty)):(hc-ih)/2;   /* 12-04 게임앱 게임 중 = 보이는 곳 끝까지(북쪽 끝·제주·남해) */
+  z.style.transform="translate("+ZM.tx+"px,"+ZM.ty+"px) scale("+ZM.s+")"; m.classList.toggle("zoomed",ZM.s>ZB()*1.001||!!gv);   /* 게임앱 게임 중 = 늘 손가락으로 지도 끌기(화면 넘김이 두 손가락 확대를 가로채지 않게) */   // 처음 배율에선 위아래 밀기 = 화면 넘김
   var lb=document.getElementById("dlb"); if(lb) lb.style.transform="translate(-50%,-50%) scale("+(1/ZM.s)+")"; try{ lodDraw(); }catch(e){} try{ meDraw(); }catch(e){} try{ bbDraw(); }catch(e){} }
 // 서울 약도 범례 박스 (사장님 10-25) — 북쪽 빈자리(도봉/노원 쪽) 테두리 상자, 진짜 위치 아님(index/범례). 묶음을 누르면 목록이 주르륵, 고르면 그 장소 카드(공연장은 KOPIS 공연). 우리 아이콘 사용(이모지 아님)
 var LEG_PERF=["sejongctr","sac","bluesq","lgart","olympichall"];
@@ -2007,7 +2008,7 @@ document.addEventListener("click",function(e){ try{ if(!DET||!_nm||!e.target.clo
 <script src="pg.js?v=1203f"></script>
 <script src="review.js?v=1110fx"></script>
 <script src="board.js?v=1110fx"></script>
-<script src="event.js?v=1203w"></script>
+<script src="event.js?v=1204a"></script>
 <script src="billboard.js?v=1021pl"></script>
 <script src="airport_i18n.js?v=1110fx"></script>
 <script src="airport.js?v=1111ap"></script>
@@ -2185,7 +2186,7 @@ document.addEventListener("click",function(e){ try{ if(!DET||!_nm||!e.target.clo
 <script>
 /* 버전 (사장님 11-07 「버전으로 관리하자」 「가」 1.0.5 모양) — 올릴 때마다 배포 도구(navi_fast)가 끝자리를 하나 올린다(version.json · 아래 APPV 를 같이)
    ⋮ 메뉴 맨 아래 「버전 1.0.5」 → 누르면 서버 최신(version.json)과 비교 · 쓰는 중 새 판이 올라오면 위에 「새 버전이 있어요 [새로 받기]」(10분마다·화면으로 돌아올 때 확인) */
-var APPV="1.0.126";
+var APPV="1.0.127";
 (function(){ var L6=function(o){ return o[window.LANG]||o.en; }, W={v:{ko:"버전",en:"Version",ja:"バージョン",zhs:"版本",zht:"版本",es:"Versión"},
   ok:{ko:"최신 버전이에요",en:"You're on the latest version",ja:"最新バージョンです",zhs:"已是最新版本",zht:"已是最新版本",es:"Tienes la última versión"},
   nw:{ko:"새 버전이 있어요",en:"A new version is available",ja:"新しいバージョンがあります",zhs:"有新版本",zht:"有新版本",es:"Hay una nueva versión"},
