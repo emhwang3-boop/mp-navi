@@ -160,7 +160,7 @@ function allOpen(){ var bs="width:100%;border-radius:12px;padding:12px;font-weig
     var h=R.length?'<table class="ert">'+(NR?R.slice(0,3):R).map(row).join("")+(NR?'<tr class="ergap"><td colspan="3">⋯</td></tr>'+NR.map(row).join(""):"")+'</table>':'<div class="er0">'+esc(L(RK0))+'</div>';
     if(j.n) h+='<div class="erm">'+esc(L(my?RKM:RKN).replace("{r}",my).replace("{n}",j.n)+(my?" · "+L(SDP.my).replace("{n}",kbPts(j.me)):""))+'</div>';
     if(!sess()) h+='<div class="allo">'+esc(L(ALLLG))+'</div>';
-    else if(j.mine) h+='<div class="allgh">'+esc(L(ALLG))+'</div><table class="ert allg">'+["nb","sd","th","wt","mp"].map(function(g){ var m=j.mine[g]||{sc:0,w:0}, nm=KT[ALLK[g]]; return '<tr><td class="xalln">'+esc(nm?L(nm):g)+'</td><td class="xallv">'+esc(kbPts(m.sc||0))+' → '+esc(kbPts(m.w||0))+'</td></tr>'; }).join("")+'</table>';   /* 원래 점수 → 전체에 더해진 점수(사장님 승인) */
+    else if(j.mine) h+='<div class="allgh">'+esc(L(ALLG))+'</div><table class="ert allg">'+["nb","sd","th","wt","mp"].map(function(g){ var m=j.mine[g]||{sc:0,w:0}, nm=KT[ALLK[g]]; return '<tr><td class="xalln">'+esc(nm?L(nm):g)+'</td><td class="xallv">'+esc(kbPts(m.w||0))+'</td></tr>'; }).join("")+'</table>';   /* 12-04 사장님 「오른쪽 숫자만 남겨」 — 전체 순위에 들어가는 점수만(원래 점수·화살표 없음 = 계산 방법 안 보임) */
     b.innerHTML=h; }).catch(bad); }
 if(GM) try{ document.addEventListener("click",function(e){ var b=e.target&&e.target.closest&&e.target.closest("#evBox .eall"); if(b){ e.preventDefault(); allOpen(); } }); addEventListener("resize",function(){ setTimeout(allFit,120); }); }catch(e){}
 /* 12-04 사장님 「실행해」 — 손님 「이 게임 기록 초기화」(앱 안 확인 창, 두 단추 「초기화」·「그대로 두기」) */
