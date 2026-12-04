@@ -72,7 +72,7 @@ if(GM) try{ new MutationObserver(function(R){ R.forEach(function(r){ for(var i=0
 var GMLANG=[["ko","한국어"],["en","English"],["es","Español"],["fr","Français"],["de","Deutsch"],["ja","日本語"],["zhs","简体中文"],["zht","繁體中文"]];   // 보이는 것은 투어앱이 켠 언어만(LANG_ON · 11-20 사장님 스페인어 숨김 · 12-02 프랑스어·독일어는 게임앱만)
 var GMURL=window.PZ_SHARE||"https://navi.moneypuzzle.co.kr/puzzle/";   // 게임앱 독립 사이트는 자기 주소(PZ_SHARE, mk_puzzle.py) ·   // 11-24 사장님 「공유마크를 달아서 이 게임을 공유할 수 있게」 — 받는 쪽 미리보기는 /puzzle/ 의 게임 소개(제목·그림), 열면 /?app=puzzle 로
 var MP=null, MPL=null;   // 12-02 머니퍼즐(세계 지폐로 나라 맞히기) = 세계 보물상자처럼 게임앱 독립 사이트에만(WTON) — 본체는 게임앱 자기 파일 mp.js(puzzle_static), 여기는 탭·자료·공통 함수 연결만
-function mpLib(){ if(window.MPG) return Promise.resolve(window.MPG); if(MPL) return MPL; MPL=new Promise(function(ok){ var s=document.createElement("script"); s.src=(window.PZB||"")+"mp.js?v=1204v"; s.onload=function(){ ok(window.MPG||null); }; s.onerror=function(){ MPL=null; ok(null); }; document.head.appendChild(s); }); return MPL; }
+function mpLib(){ if(window.MPG) return Promise.resolve(window.MPG); if(MPL) return MPL; MPL=new Promise(function(ok){ var s=document.createElement("script"); s.src=(window.PZB||"")+"mp.js?v=1204w"; s.onload=function(){ ok(window.MPG||null); }; s.onerror=function(){ MPL=null; ok(null); }; document.head.appendChild(s); }); return MPL; }
 window.EVK=function(){ return {pzFS:pzFS,post:post,sess:sess,lg:lg,L:L,esc:esc,modeBar:modeBar,modeEnd:modeEnd,setMode:function(m){ MODE=m; },mode:function(){ return MODE; },sheet:sheet,toast:toast,zcShow:zcShow,zc:ZC,fxCoins:fxCoins,fxSnd:fxSnd,wtBig:wtBig,needIn:needIn,tabsH:tabsH,setHead:setHead,wire:wire,rankCard:rankCard,open:open,close:close,load:load,cur:function(){ return MP; },BULB:BULB,T:T,THT:THT,SHX:SHX,KT:KT,KRULES:KRULES,TABS:TABS,TABJ:TABJ,rsReH:rsReH,gmConf:gmConf,GMOFFN:GMOFFN,toast:toast,myRecH:myRecH,ptPop:ptPop,qtSet:qtSet,qtH:qtH}; };   // mp.js 가 쓰는 공통 함수
 /* 12-03 게임앱 글꼴 = 화면 언어별 — 옛 'Segoe UI','Malgun Gothic' 순서는 윈도에서 일본어 가나·한자와 중국어까지 맑은 고딕으로 그려(실측: 가나 대부분 Malgun Gothic) 글자 간격이 벌어져 보였다.
    index.html html:lang 글꼴(10-18)과 같은 순서로: 일본어 = Hiragino·Yu Gothic·Meiryo · 간체 = PingFang SC·Microsoft YaHei · 번체 = PingFang TC·Microsoft JhengHei · 그 밖 = system-ui 다음 한국 글꼴. 투어앱 게임 창(GM 아님)은 옛 글꼴 그대로 */
@@ -1745,7 +1745,7 @@ function zSpotTick(q,end){ if(!SPD||!q.zl||SQ!==q||q._zb) return; var zi=q.zi||0
 // 오늘의 명소 맞히기 (사장님 10-29「준비한 게임을 그냥 골라서 할 수 있게 다 올려줘」) — 스도쿠처럼 매일 판 탭. 문제·정답·시간은 허브(/npg/dsp/*), 푸는 화면은 주간 명소 맞히기(spotShow) 그대로
 var DS=null;
 var DST={res:{ko:"{t}문제 중 {n}개!",en:"{n} out of {t}!",ja:"{t}問中{n}問正解！",zhs:"{t}题中答对{n}题！",zht:"{t}題中答對{n}題！",es:"¡{n} de {t}!",fr:"{n} sur {t} !",de:"{n} von {t}!"},
- go2:{ko:"이어서 하기",en:"Continue",ja:"続きから",zhs:"继续",zht:"繼續",es:"Continuar",fr:"Continuer",de:"Weiter"},
+ go2:{ko:"계속하기",en:"Continue",ja:"続きから",zhs:"继续",zht:"繼續",es:"Continuar",fr:"Continuer",de:"Weiter"},
  nw:{ko:"새 판",en:"New round",ja:"新しい回",zhs:"换新一轮",zht:"換新一輪",es:"Nueva ronda",fr:"Nouvelle partie",de:"Neue Runde"},
  nx:{ko:"다음 판",en:"Next round",ja:"次の回",zhs:"下一轮",zht:"下一輪",es:"Siguiente ronda",fr:"Partie suivante",de:"Nächste Runde"},
  bn:{ko:"{n}번째 판",en:"Round {n}",ja:"{n}回目",zhs:"第{n}轮",zht:"第{n}輪",es:"Ronda {n}",fr:"Partie {n}",de:"Runde {n}"},
