@@ -630,6 +630,7 @@ function shareResult(){ shDraw().then(function(c){ if(!c){ alert(L(T.err)); retu
     +'<button type="button" data-sh="x0" style="display:block;width:100%;margin-top:8px;border:0;background:none;font-weight:700;color:#888">'+esc(L(T.x))+'</button>');
   if(IOSAPP){ var gd=s.querySelector('[data-sh="kakao"]'); gd=gd&&gd.parentNode; if(gd){ gd.style.gridTemplateColumns="1fr"; gd.innerHTML=btn("ios","#ff7a1a",L(SHI))+btn("copy","#6b7280",L(SHY.copy)); } }   /* 11-24 아이폰 앱 */
   var S={page:APP,img:"",id:""}, msg=function(t){ var m=s.querySelector("#shMsg"); if(m) m.textContent=t||""; };
+  if(window.PZKKL&&s.querySelector('[data-sh="kakao"]')) try{ PZKKL().catch(function(){}); }catch(e){}   /* 12-04 밤 게임앱 = 결과 공유 창 열 때 카카오 SDK 받기(켤 때 안 받음) */
   post("/bshare",{img:jp,t:ln[0]+" · "+ln[1],d:L(SHX.beat),l:lg(),src:GM?"puzzle":""}).then(function(j){ if(j&&j.ok){ S.page=j.page+"?l="+lg(); S.img=j.img; S.id=j.id; } msg(""); }).catch(function(){ msg(""); });
   var go=function(u){ window.open(u,"_blank","noopener"); }, E=encodeURIComponent, cp=function(t,ok){ try{ navigator.clipboard.writeText(t).then(function(){ msg(ok); },function(){ prompt("",t); }); }catch(e){ prompt("",t); } };
   var file=function(){ return new Promise(function(r){ c.toBlob(function(b){ r(new File([b],"money-puzzle-event.png",{type:"image/png"})); },"image/png"); }); };
@@ -646,6 +647,7 @@ function shareResult(){ shDraw().then(function(c){ if(!c){ alert(L(T.err)); retu
     else if(k==="copy") cp(full,L(SHY.copied));
     else if(k==="tiktok"||k==="insta"){ file().then(function(f){ if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f],text:full}).catch(function(){}); else { var a=document.createElement("a"); a.href=d; a.download="money-puzzle-event.png"; document.body.appendChild(a); a.click(); a.remove(); msg(L(SHY.imgapp)); } }); }
     else if(k==="more"){ if(navigator.share) navigator.share({title:GM?L(GMSHD):"MosaicTrip · Korea Bingo",text:txt,url:u}).catch(function(){}); else cp(full,L(SHY.copied)); }
+    else if(k==="kakao"&&!window.Kakao&&window.PZKKL){ PZKKL().then(function(){ b.onclick(); },function(){ cp(full,L(SHY.copied)); }); return; }   /* 12-04 밤 받는 중에 누르면 받은 뒤 보냄 */
     else if(k==="kakao"){ try{ var K=window.Kakao; if(!K) throw 0; if(!K.isInitialized()) K.init("90a47ca48c2a967dd4d14b3b48de2e3b");
         var au=APP+(S.id?"?bs="+S.id+"&lang="+lg():""), iu=APP+"?install=1&lang="+lg();
         var send=function(im){ K.Share.sendDefault({objectType:"feed",content:{title:ln[0]+" · "+ln[1],description:TOG,imageUrl:im,imageWidth:1080,imageHeight:1080,link:{webUrl:au,mobileWebUrl:au}},buttons:[{title:L(SHY.play),link:{webUrl:au,mobileWebUrl:au}},{title:L(SHX.install),link:{webUrl:iu,mobileWebUrl:iu}}]}); };
