@@ -1219,8 +1219,8 @@ function nbHudH(g){ var cl=(NB.clr||NB_CLR)[g.tier]||1;
   return '<div class="ecard"><div class="kbhud"><div><b id="nbSc">0</b><small>'+esc(L(KBT.sc))+'</small></div><div><b id="nbLn">0<i>/'+cl+'</i></b><small>'+esc(L(T.lines))+'</small></div><div><b id="nbOk">0</b><small>'+esc(L(NBT.okn))+'</small></div><div><b id="nbTm">'+kbMs(nbLeft())+'</b><small>'+esc(L(T.left))+'</small></div></div><div class="kbbar" id="nbBar"><b></b></div></div>'; }
 function nbEndH(){ var me=NB.me, g=nbG(), h='';
   if(g&&g.over){ var cl=(NB.clr||NB_CLR)[g.tier]||1;
-    h+='<div class="ecard kbres"><div class="kbrh">'+esc(L(KBT.res))+' · '+esc(wtTierN(g.tier))+'</div><div class="kbrs">'+esc(kbPts(g.sc))+'</div><div class="kbrc '+(g.clr?'y':'n')+'">'+esc(g.clr?L(KBT.clrY):L(KBT.clrN).replace("{n}",cl))+'</div>'+(GM&&NB.sc&&g.sc>0?'<div class="kbrp">'+esc(L(SDP.add).replace("{n}",kbN(g.sc))+" · "+L(SDP.cum))+'</div>':'')
-      +'<div class="kbrr">'+esc(L(T.lines))+' '+(g.bl||0)+' · '+esc(L(NBT.okn))+' '+(g.ok||0)+' · '+esc(L(NBT.bad))+' '+(g.bad||0)+'</div>'+(me&&nbBestT(g.tier)?'<div class="kbrb">'+esc(L(KBT.best))+' · '+esc(wtTierN(g.tier))+' '+esc(kbPts(nbBestT(g.tier)))+'</div>':'')+'</div>'; }
+    h+='<div class="ecard kbres"><div class="kbrh">'+esc(L(KBT.res))+' · '+esc(wtTierN(g.tier))+'</div><div class="kbrs">'+esc(kbPts(g.sc))+'</div><div class="kbrc '+(g.clr?'y':'n')+'">'+esc(g.clr?L(KBT.clrY):L(KBT.clrN).replace("{n}",cl))+'</div>'   /* 12-06 사장님 빙고 결과 카드 「+n점 · 누적 점수」「오늘 최고 · 단계 n점」 두 줄 삭제(게임앱만 — 큰 점수와 겹침) */
+      +'<div class="kbrr">'+esc(L(T.lines))+' '+(g.bl||0)+' · '+esc(L(NBT.okn))+' '+(g.ok||0)+' · '+esc(L(NBT.bad))+' '+(g.bad||0)+'</div>'+(!GM&&me&&nbBestT(g.tier)?'<div class="kbrb">'+esc(L(KBT.best))+' · '+esc(wtTierN(g.tier))+' '+esc(kbPts(nbBestT(g.tier)))+'</div>':'')+'</div>'; }
   else if(!GM) h+='<div class="ecard kbst">'+esc(L(NBT.how))+'</div>';
   if(!me||!me.agreed) return h;
   var ru=NB._ru?NB._ru-Date.now():0;
