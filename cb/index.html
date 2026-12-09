@@ -27,12 +27,12 @@ function start(){nums=[];for(var i=0;i<N*N;i++)nums.push(1+Math.floor(Math.rando
 var TLIM=120,tl0=0,fin=0;function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}function tStart(){if(!tl0)tl0=Date.now();}
 function upd(){var r=Math.ceil(tLeft());document.getElementById("info").textContent=T("rem",{s:shots,p:score})+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
 setInterval(function(){if(!over)upd();if(tl0&&!over&&!fin&&tLeft()<=0&&!fly&&!fuse){fin=1;finish();}},250);
-function finish(){over=1;try{parent.postMessage({cbEnd:1,sc:score,lv:lv},"*")}catch(e){}endS();flash(T("end",{p:score}),1);document.getElementById("again").style.display="block";}
+function finish(){over=1;try{parent.postMessage({cbEnd:1,sc:score,lv:lv},"*")}catch(e){}endS();flash(T("end",{p:score}),1);}
 function aimHit(p){var g=geo();if(!aimD)aimReset();var tx=g.cx+Math.cos(aimA)*aimD,ty=g.cy+Math.sin(aimA)*aimD,lm=aimLim(),hl=44+(aimD-lm.lo)/(lm.hi-lm.lo)*26,hx=g.cx-Math.cos(aimA)*hl,hy=g.cy-Math.sin(aimA)*hl;if(Math.hypot(p.x-tx,p.y-ty)<46||Math.hypot(p.x-hx,p.y-hy)<40||Math.hypot(p.x-g.cx,p.y-g.cy)<46)return true;var vx=tx-g.cx,vy=ty-g.cy,L2=vx*vx+vy*vy,k=Math.max(0,Math.min(1,((p.x-g.cx)*vx+(p.y-g.cy)*vy)/L2));return Math.hypot(p.x-(g.cx+vx*k),p.y-(g.cy+vy*k))<22;}
 cv.addEventListener("touchstart",function(e){if(fuse||fly||over||!shots)return;var t=e.touches[0],r=cv.getBoundingClientRect(),p={x:t.clientX-r.left,y:t.clientY-r.top};if(onSoldier(p)||aimHit(p))e.preventDefault();},{passive:false});
 cv.addEventListener("touchmove",function(e){if(drag)e.preventDefault();},{passive:false});
 var lvd=document.getElementById("lv");LV.forEach(function(l,i){var b=document.createElement("button");b.textContent=l[0];b.onclick=function(){lv=i;mark();start();};lvd.appendChild(b);});
-addEventListener("message",function(e){var d=e.data||{};if(typeof d.cbl==="number"&&d.cbl>=0&&d.cbl<4&&d.cbl!==lv){lv=d.cbl;mark();start();}});
+addEventListener("message",function(e){var d=e.data||{};if(d.cbgo){if(typeof d.cbl==="number"&&d.cbl>=0&&d.cbl<4){lv=d.cbl;mark();}start();return;}if(typeof d.cbl==="number"&&d.cbl>=0&&d.cbl<4&&d.cbl!==lv){lv=d.cbl;mark();start();}});
 function mark(){[].forEach.call(lvd.children,function(b,i){b.className=i===lv?"on":"";});}mark();
 function geo(L){if(L==null)L=lv;var d=LV[L][1],base=Math.min(W*0.78,330,H-115-170-30),cell=base/N/d,bw=cell*N,cy=H-115,bw4=base/LV[3][1],R1=150+base/2,R4=Math.max(R1+120,cy-34-bw4/2-bw4*0.09-14),R=Math.min(R1+(R4-R1)*L/3,cy-bw/2-bw*0.09-26),top=cy-R-bw/2;return{cell:cell,x:(W-bw)/2,y:top,cx:W/2,cy:cy};}
 // 소리 (Web Audio)
