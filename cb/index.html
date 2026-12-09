@@ -118,7 +118,7 @@ function draw(){var g=geo();cx.clearRect(0,0,W,H);
  cx.save();cx.translate(wbx,wby-83);cx.rotate(da);if(Math.cos(da)<0)cx.scale(1,-1);cx.drawImage(img.koi,0,-kl*0.155,kl,kl*0.3125);cx.restore();
  cx.fillStyle="#888";cx.font="700 12px system-ui";cx.textAlign="center";cx.textBaseline="alphabetic";cx.fillText(T("wind",{n:Math.round(ws*2)}),wbx,wby-122);
  if(fly){fly.t+=0.035;var t=Math.min(1,fly.t),x=fly.x0+(fly.x1-fly.x0)*t,y=fly.y0+(fly.y1-fly.y0)*t,z=26*(1+Math.sin(t*Math.PI)*0.9);cx.drawImage(img.ball,x-z/2,y-z/2,z,z);if(t>=1){fly=null;land(x,y);}}
- cx.fillStyle="#999";cx.font="13px system-ui";cx.textAlign="center";if(!drag&&!fly&&!over&&shots===15&&!splats.length){var t1=T("h1"),t2=T("h2"),ls=[];if(cx.measureText(t1+" · "+t2).width<=W-20)ls=[t1+" · "+t2];else{var wd=t1.split(" "),cur="";if(wd.length<2)ls.push(t1);else{wd.forEach(function(w){var tt=cur?cur+" "+w:w;if(cx.measureText(tt).width>W-20&&cur){ls.push(cur);cur=w;}else cur=tt;});ls.push(cur);}ls.push(t2);}cx.font="12px system-ui";for(var li2=0;li2<ls.length;li2++)cx.fillText(ls[li2],W/2,H-8-(ls.length-1-li2)*15);}
+ cx.fillStyle="#999";cx.font="13px system-ui";cx.textAlign="center";if(!drag&&!fly&&!over&&shots===15&&!splats.length){var t1=T("h1"),t2=T("h2"),ls=[t1,t2],fs=12;cx.font=fs+"px system-ui";while(fs>8&&Math.max(cx.measureText(t1).width,cx.measureText(t2).width)>W-16){fs--;cx.font=fs+"px system-ui";}for(var li2=0;li2<ls.length;li2++)cx.fillText(ls[li2],W/2,H-8-(ls.length-1-li2)*15);}
  requestAnimationFrame(draw);}
 start();draw();
 </script></body></html>
