@@ -2098,4 +2098,18 @@ function evRelang(){ var s=document.getElementById("evSheet"); if(s) s.remove();
   else if(MODE==="thunt") post("/npg/th/start",{sess:sess(),l:lg()}).then(function(j){ if(j&&j.ok&&j.q&&!j.q.done&&!j.q.wait) thShow(j.q); }).catch(function(){});
   else if(MODE==="wt") post("/npg/wt/start",{sess:sess(),l:lg()}).then(function(j){ if(MODE==="wt"&&j&&j.ok&&j.q&&!j.q.done&&!j.q.wait) wtShow(j.q); }).catch(function(){});
   else if(MODE==="mp"&&window.MPG) MPG.relang(); }   // 머니퍼즐 — 힌트·문구를 새 언어로 (12-02)   // 세계 보물상자 — 힌트·못 맞힘 창도 새 언어로
+/* 12-10 사장님 「모든 게임에서 계속하기·새 게임·시작을 누르면 바로 화면 가운데에 게임판이 오게」 — 게임앱 · 시작 단추를 누르면 게임판을 머리줄(·빙고 부르는 숫자 칸) 바로 아래로 옮김 */
+if(GM) (function(){
+  var SEL='[data-nb="go"],[data-cbgo],[data-mp="go"],[data-mp="new"],#mpGo,[data-ev="rscont"],[data-ev="sdgo"],[data-ev="sdnew"],[data-ev="sdng"],[data-ev="rsre"],[data-ev="thgo"],[data-ev="wtgo"],[data-ev="wtnew"],[data-ev="thre"],[data-ev="dsgo"],[data-ev="dsnew"]';
+  var TG=[[".nbhud","#nbW"],["#sdClk",".spad"],["#sdW",".spad"],["#cbBox","#cbBox"]];   /* [위 끝, 아래 끝] — 시간·점수 칸부터 판·숫자 단추까지 한 화면에 (사장님 「필요한 단추나 정보가 다 보이게」) */
+  function vis(b,q){ var x=b.querySelector(q); return x&&x.offsetParent?x:null; }
+  function go(){ var b=document.getElementById("evBox"); if(!b) return; var t0=null,t1=null; for(var i=0;i<TG.length;i++){ var a0=vis(b,TG[i][0]), a1=vis(b,TG[i][1]); if(a0&&a1){ t0=a0; t1=a1; break; } } if(!t0) return;
+    var bt=b.getBoundingClientRect().top, sh=0; [].forEach.call(b.querySelectorAll(".ehd,.nbcall"),function(s){ if(getComputedStyle(s).position==="sticky") sh+=s.getBoundingClientRect().height; });   /* 붙어 있는 칸(머리줄·부르는 숫자)이 멈췄을 때 차지하는 높이 */
+    var r0=t0.getBoundingClientRect(), r1=t1.getBoundingClientRect();
+    var y0=r0.top-bt, h=r1.bottom-r0.top, room=b.clientHeight-sh, y;
+    if(h<room) y=b.scrollTop+y0-sh-(room-h)/2; else y=b.scrollTop+y0-sh-6;   /* 남는 칸보다 작으면 가운데, 크면 위 끝을 머리줄 바로 아래에 */
+    try{ b.scrollTo({top:Math.max(0,y),behavior:"smooth"}); }catch(e){ b.scrollTop=Math.max(0,y); } }
+  var last=-1; function go2(){ var b=document.getElementById("evBox"); if(!b) return; var y0=b.scrollTop; go(); last=y0; }
+  document.addEventListener("click",function(ev){ var x=ev.target&&ev.target.closest&&ev.target.closest(SEL); if(!x) return; [400,1200,2400].forEach(function(d){ setTimeout(go2,d); }); },true);   /* 판이 늦게 그려져도(허브 답) 세 번 맞춤 */
+})();
 })();
