@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Seesaw Hoops</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
+#top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#4B5AFD;font-weight:700;max-width:480px;margin:0 auto}
+#lv button{border:0;border-radius:14px;padding:5px 9px;margin-left:3px;background:#e6e8ff;color:#4B5AFD;font-weight:700}
+#lv button.on{background:#4B5AFD;color:#fff}
+#wrap{position:relative;max-width:480px;margin:0 auto}
+canvas{display:block;margin:0 auto;touch-action:pan-y}
+#msg{position:absolute;left:50%;top:8px;transform:translateX(-50%);white-space:normal;max-width:calc(100% - 20px);width:max-content;text-align:center;font-size:20px;font-weight:800;color:#B5B5B5;pointer-events:none}#msg:not(:empty){background:#fff;border:3px solid #B5B5B5;border-radius:22px;padding:6px 16px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+#again{display:none!important;position:absolute;left:50%;top:45%;transform:translateX(-50%);border:0;border-radius:20px;padding:10px 24px;background:#4B5AFD;color:#fff;font-size:18px;font-weight:700}
+#hint{text-align:center;color:#B5B5B5;font-size:13px;line-height:1.5;padding:6px 0 14px}
+#ref{position:absolute;right:6px;bottom:4px;display:flex;align-items:flex-end;gap:4px;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
+#ref.on{opacity:1;transform:none}
+#ref img{height:92px}
+#bub{background:#fff;border:2px solid #B5B5B5;border-radius:16px 16px 4px 16px;padding:6px 10px;font-size:14px;font-weight:700;color:#777;margin-bottom:58px;max-width:170px}
+</style></head><body>
+<div id="top"><div id="info"></div><div id="lv" style="display:none"></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="msg"></div><button id="again"></button>
+<div id="ref"><div id="bub"></div><img src="referee.png" alt=""></div></div>
+<div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
+<script src="phys.js?v=1210f"></script><script src="i18n.js?v=1210g"></script>
+<script>
+/* 화면 = phys.js 의 미터 세계를 그대로 그린다. 계산은 phys.js (공식 목록은 그 파일 맨 위). */
+var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=SHT[LG]||SHT.en;function tr(k,o){var s=TX[k]||SHT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
+if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("again").textContent=tr("again");
+var LV=TX.lv,lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0;
+var img={};["hoop","hoop_top","plank","fulcrum","ball","tower","player","player_drop","weight","defender"].forEach(function(n){img[n]=new Image();img[n].src=n+".png?v=1210f";});
+var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,s,ox,gy;
+var WX0=-0.05,WX1=4.65,WY1=4.15;
+function size(){W=Math.min(innerWidth,480);s=Math.min(W/(WX1-WX0),(innerHeight-40-(document.getElementById("hint").offsetHeight||50))/(WY1+0.35));H=Math.round(s*(WY1+0.35));
+ S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);ox=(W-s*(WX1-WX0))/2-WX0*s;gy=H-0.35*s;setTimeout(postH,0);}
+function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({shH:hh},"*");}catch(e){}}   /* 12-10 사장님 「아래 여백이 너무 넓다」 — 실제 높이를 부모에 알려 액자 높이를 맞춤 */
+size();addEventListener("resize",size);
+function X(x){return ox+x*s;}function Y(y){return gy-y*s;}
+// 상태
+var score,streak,L1,fl,kg,hoop,base,state,ball,ang,angV,wt,over,pops,lastHint,tAll=0,res;
+function start(){score=0;streak=0;L1=0.8;fl=2;kg=2;over=0;tl0=0;pops=[];state="ready";ball=null;wt=null;base=null;
+ newHoop();ang=-P.th_r(L1);document.getElementById("again").style.display="none";document.getElementById("msg").textContent="";upd();}
+function newHoop(){if(lv>=1)kg=1+Math.floor(Math.random()*3);var r=P.place(lv,kg,base&&base.hp);if(!r)r=P.place(lv,kg,null);base=r;hoop={x:r.hp.x,y:r.hp.y};}
+function df(){if(!base.df)return null;var d={x:base.df.x,top:base.df.top};if(lv==3)d.x=base.df.x+0.18*Math.sin(tAll*0.7+1);return d;}
+function moveHoop(){hoop.x=base.hp.x;hoop.y=base.hp.y;if(lv==3)hoop.x=Math.min(4.45,base.hp.x+0.22*Math.sin(tAll*0.5));}
+// 시간
+function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}function tStart(){if(!tl0)tl0=Date.now();}
+function upd(){var r=Math.ceil(tLeft());document.getElementById("info").textContent=tr("sc",{p:score})+(streak>1?" · "+tr("st",{n:streak}):"")+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
+setInterval(function(){if(!over){upd();if(tl0&&tLeft()<=0&&state=="ready")finish();}},250);
+function finish(){over=1;try{parent.postMessage({shEnd:1,sc:score,lv:lv},"*")}catch(e){}buzz();document.getElementById("msg").textContent=tr("end",{p:score});document.getElementById("again").style.display="block";}
+document.getElementById("again").onclick=start;
+var lvd=document.getElementById("lv");LV.forEach(function(l,i){var b=document.createElement("button");b.textContent=l;b.onclick=function(){lv=i;mark();start();};lvd.appendChild(b);});
+addEventListener("message",function(e){var d=e.data||{};if(d.shgo){if(typeof d.shl==="number"&&d.shl>=0&&d.shl<4){lv=d.shl;mark();}start();return;}if(typeof d.shl==="number"&&d.shl>=0&&d.shl<4&&d.shl!==lv){lv=d.shl;mark();start();}});
+function mark(){[].forEach.call(lvd.children,function(b,i){b.className=i===lv?"on":"";});}mark();
+// 소리 (Web Audio)
+var AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function noise(dur,f0,f1,vol,type){var a=ac(),t=a.currentTime,n=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ var o=a.createBufferSource();o.buffer=n;var f=a.createBiquadFilter();f.type=type||"lowpass";f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ var g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);}
+function tone(f0,f1,dur,vol,type,dl){var a=ac(),t=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);}
+function thunk(){tone(160,50,0.25,0.7);noise(0.15,900,100,0.5);}
+function clang(){tone(900,860,0.35,0.18,"triangle");tone(1350,1300,0.25,0.1,"triangle");}
+function thud(){tone(120,70,0.15,0.5);noise(0.1,600,150,0.3);}
+function swish(){noise(0.35,3000,6000,0.35,"highpass");}
+function ding(){[660,880,1320].forEach(function(f,i){tone(f,f,0.3,0.22,"sine",i*0.09);});}
+function buzz(){tone(220,200,0.6,0.25,"square");}
+// 입력: 받침점·선수·층 칸에 닿을 때만 preventDefault (그 밖엔 화면 스크롤 그대로)
+var drag=0;
+function wpos(cxp,cyp){var r=cv.getBoundingClientRect();return{x:(cxp-r.left-ox)/s,y:(gy-(cyp-r.top))/s};}
+function tabAt(p){for(var f=1;f<=3;f++){var ty=P.FLOOR[f]-0.22;if(p.x>-0.05&&p.x<0.42&&Math.abs(p.y-ty)<0.15)return f;}return 0;}
+function down(p){if(over)return 0;var f=tabAt(p);if(f){if(state=="ready"){fl=f;tStart();tone(500,500,0.06,0.15);}return 1;}
+ var px=P.XL+L1;if(state=="ready"&&Math.abs(p.x-px)<0.35&&p.y<0.75){drag=1;tStart();return 1;}
+ if(state=="ready"&&Math.abs(p.x-0.55)<0.35&&p.y>P.FLOOR[fl]&&p.y<P.FLOOR[fl]+0.9){drop();tStart();return 1;}return 0;}
+function move(p){if(!drag)return;L1=Math.max(P.L1MIN,Math.min(P.L1MAX,p.x-P.XL));ang=-P.th_r(L1);}
+cv.addEventListener("touchstart",function(e){var t=e.touches[0];if(down(wpos(t.clientX,t.clientY)))e.preventDefault();},{passive:false});
+cv.addEventListener("touchmove",function(e){if(drag){e.preventDefault();var t=e.touches[0];move(wpos(t.clientX,t.clientY));}},{passive:false});
+cv.addEventListener("touchend",function(){drag=0;});
+cv.addEventListener("mousedown",function(e){down(wpos(e.clientX,e.clientY));});
+addEventListener("mousemove",function(e){move(wpos(e.clientX,e.clientY));});addEventListener("mouseup",function(){drag=0;});
+// 발사 순서: 추 낙하 → 시소 회전 → 공 비행
+function drop(){ac();var y0=P.FLOOR[fl]+P.HAND;wt={y:y0,vy:0,y1:P.leftY(L1)};state="drop";res=P.launch(L1,fl,kg);}
+function hitPlank(){thunk();if(!(res.w>0.3)){state="stuck";stT=0;wt.vy=-wt.vy*P.ew;streak=0;whisper(tr("w5"));return;}state="swing";angV=res.w;wt.vy=-wt.vy*P.ew;}   /* 12-10 추가 가벼워 시소를 못 들면 멈추지 말고 흔들린 뒤 다시 준비 */
+var stT=0;
+function launchBall(){var b=P.launch(L1,fl,kg);b.rim=0;b.vz=0;ball=b;state="fly";ball.t=0;noise(0.25,400,2500,0.2,"bandpass");}
+function endShot(){var b=ball;if(b.goal){streak++;var pts=10,txt=tr("goal");if(!b.rim){pts+=5;txt+=" · "+tr("clean");}if(streak>=2){pts+=streak;txt+=" · "+tr("strk",{n:streak});}
+  score+=pts;pop(txt,"#4B5AFD");ding();newHoop();}
+ else{streak=0;whisper(tr(P.hint2(L1,fl,kg,b,hoop)));}
+ ball=null;wt=null;state="reset";upd();if(tl0&&tLeft()<=0)finish();}
+function pop(t,c){pops.push({t:t,c:c,a:0});}
+var refT;function whisper(t){var r=document.getElementById("ref");document.getElementById("bub").textContent=t;r.className="on";tone(1800,2600,0.12,0.05);clearTimeout(refT);refT=setTimeout(function(){r.className="";},2200);}
+// 진행 (고정 1/240초 단계)
+var acc=0,last=performance.now();
+function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;acc+=dt;
+ while(acc>=P.DT){acc-=P.DT;tAll+=P.DT;moveHoop();stepAll();}draw();requestAnimationFrame(tick);}
+function stepAll(){var dt=P.DT;
+ if(wt&&(state=="fly"||state=="reset")){var lyw=P.h-(L1-P.HIT)*Math.sin(ang);wt.vy-=P.g*dt;wt.y+=wt.vy*dt;if(wt.y<lyw){wt.y=lyw;wt.vy=0;}}   /* 12-10 공이 날아간 뒤에도 추는 시소 판 위에 붙어 있게 */
+ if(state=="drop"){wt.vy-=P.g*dt;wt.y+=wt.vy*dt;if(wt.y<=wt.y1)hitPlank();}
+ else if(state=="swing"){ang+=angV*dt;var lim=P.th_s(L1);if(wt){wt.vy-=P.g*dt;wt.y+=wt.vy*dt;var ly=P.h-(L1-P.HIT)*Math.sin(ang);if(wt.y<ly)wt.y=ly;}
+  if(ang>=lim){ang=lim;thud();launchBall();}}
+ else if(state=="fly"){var b=ball;b.t+=dt;var ev=P.step(b,hoop,df());b.z+=b.vz*dt;
+  if(ev=="rim"){if(!b.lastRim||b.t-b.lastRim>0.08)clang();b.lastRim=b.t;b.vz+=(b.z>=0?1:-1)*0.15;}
+  if(ev=="board"&&(!b.lastB||b.t-b.lastB>0.1)){thud();b.lastB=b.t;}
+  if(ev=="hand"&&(!b.lastH||b.t-b.lastH>0.1)){tone(300,200,0.12,0.4);b.lastH=b.t;}
+  if(ev=="goal"){swish();b.gT=b.t;}
+  if(ev=="floor"&&!b.fT)b.fT=b.t;
+  if(b.done||(b.gT&&b.t-b.gT>0.7)||(b.fT&&b.t-b.fT>0.8)||b.t>6)endShot();}
+ else if(state=="stuck"){stT+=dt;var r0=-P.th_r(L1);ang=r0+Math.sin(stT*18)*0.04*Math.max(0,1-stT/0.9);if(wt){wt.vy-=P.g*dt;wt.y+=wt.vy*dt;var ly2=P.h-(L1-P.HIT)*Math.sin(ang);if(wt.y<ly2){wt.y=ly2;wt.vy=0;}}if(stT>1.1){ang=r0;wt=null;state="ready";}}
+ else if(state=="reset"){ang-=2.5*dt;var r=-P.th_r(L1);if(ang<=r){ang=r;state="ready";}}
+ pops.forEach(function(p){p.a+=dt;});pops=pops.filter(function(p){return p.a<1.6;});}
+// 그리기
+function im(n,x,y,w,h){var i=img[n];if(i.complete&&i.naturalWidth)cx.drawImage(i,x,y,w,h);}
+function draw(){cx.clearRect(0,0,W,H);
+ cx.fillStyle="#F3E6C8";cx.fillRect(0,gy,W,H-gy);cx.strokeStyle="#d9c79f";cx.lineWidth=2;cx.beginPath();cx.moveTo(0,gy);cx.lineTo(W,gy);cx.stroke();
+ // 다이빙대 (층이 1·2·3 높이에 오게 세 토막으로)
+ var T=img.tower,tw=0.75*s;if(T.complete&&T.naturalWidth){var kk=2.0/302,top=3.22,cut=330,yb=top-cut*kk;   /* 12-10 사장님 「다이빙대 두께를 고르게」 — 위쪽(3층~1층 발판)은 한 배율로, 그 아래 기둥만 늘림 */
+  cx.drawImage(T,0,0,160,cut,X(0),Y(top),tw,cut*kk*s);cx.drawImage(T,0,200,160,90,X(0),Y(yb)-1,tw,yb*s+1);}
+ // 층 칸
+ for(var f=1;f<=3;f++){var ty=Y(P.FLOOR[f]-0.22),on=f==fl;cx.fillStyle=on?"#4B5AFD":"rgba(255,255,255,.85)";cx.strokeStyle="#4B5AFD";cx.lineWidth=1.5;
+  rr(X(0.0),ty-10,0.42*s,20,9);cx.fill();cx.stroke();cx.fillStyle=on?"#fff":"#4B5AFD";cx.font="bold 12px system-ui";cx.textAlign="center";cx.fillText(tr("fl",{n:f}),X(0.21),ty+4);}
+ // 선수
+ var py=P.FLOOR[fl],ph=0.72*s,pw=ph*138/200;
+ im(state=="ready"?"player":"player_drop",X(P.XL)-pw*0.8,Y(py)-ph,pw,ph);
+ var wsz=0.2*s,wx=X(P.XL+L1-(L1-P.HIT)*Math.cos(ang)),wy0=state=="ready"?Y(py)-ph*0.55:(wt?Y(wt.y):null);
+ if(wy0!=null){if(state!="ready")im("weight",wx-wsz*0.41,wy0-wsz*0.5,wsz*0.82,wsz);if(lv>=1){cx.fillStyle="#4B5AFD";cx.font="bold "+Math.round(wsz*0.32)+"px system-ui";cx.textAlign="center";cx.fillText(kg+"kg",wx,wy0+wsz*0.22);}}
+ // 받침점 + 판
+ var pvx=X(P.XL+L1),pvy=Y(P.h);im("fulcrum",pvx-0.2*s,pvy,0.4*s,P.h*s);
+ cx.save();cx.translate(pvx,pvy);cx.rotate(-ang);im("plank",-L1*s,-0.13*s,P.L*s,0.13*s);
+ if(state!="fly"&&!(state=="reset")){var r=P.R*s;im("ball",(P.L-L1)*s-r*2.1,-0.13*s-2*r,2*r,2*r);}cx.restore();
+ // 각도 표시
+ if(state=="ready"){var a=Math.round(P.launch(L1,fl,kg).a*180/Math.PI);cx.fillStyle="#4B5AFD";cx.font="bold 13px system-ui";cx.textAlign="center";cx.fillText(a+"°",pvx,gy+16);
+  cx.fillStyle="#B5B5B5";cx.font="11px system-ui";cx.fillText(tr("drag"),pvx,gy+30);}
+ // 미리보기 점선 (네 단계 모두, 앞부분만 · 12-10 빨강)
+ // 수비수
+ var d=df();if(d){var dh=(d.top+0.12)*s,dw=dh*134/260*0.78;im("defender",X(d.x)-dw/2,Y(d.top+0.12),dw,dh);}
+ if(state=="ready"){var b=P.launch(L1,fl,kg),q={x:b.x,y:b.y,vx:b.vx,vy:b.vy},n=240*4,dd=0.12;   /* 12-10 사장님 「골대가 가까이 와도 골대까지 점선」 — 길이를 시간 비율이 아니라 골대 앞까지 */cx.fillStyle="rgba(229,57,53,.65)";
+  for(var i=0;i<n;i++){if(q.x>=hoop.x-0.05||q.y<P.R||(q.vy<0&&q.y<hoop.y-0.3))break;var sp=Math.hypot(q.vx,q.vy);q.vx-=P.k*sp*q.vx*P.DT;q.vy+=(-P.g-P.k*sp*q.vy)*P.DT;q.x+=q.vx*P.DT;q.y+=q.vy*P.DT;dd+=sp*P.DT;if(dd>=0.1){dd=0;cx.beginPath();cx.arc(X(q.x),Y(q.y),2.4,0,7);cx.fill();}}}
+ // 골대 (테 앞 끝·백보드 면을 물리 위치에 맞춤)
+ var mpp=(2*P.RIM+0.06)/108,hw=227*mpp*s,hh=300*mpp*s,hx=X(hoop.x)-110*mpp*s,hy=Y(hoop.y)-116*mpp*s;
+ function hoopImg(){var T=img.hoop;if(!(T.complete&&T.naturalWidth))return;var q=mpp*s,a=180,c=262,top=a*q,bot=(300-c)*q,mid=Math.max(2,gy-hy-top-bot);   /* 12-10 사장님 「파란 봉 덧대지 말고 골대 자체를 늘였다 줄였다」 — 위(테·백보드)·아래(받침)는 그대로, 기둥만 늘림 */
+  cx.drawImage(T,0,0,227,a,hx,hy,hw,top);cx.drawImage(T,0,a,227,c-a,hx,hy+top-0.5,hw,mid+1);cx.drawImage(T,0,c,227,300-c,hx,hy+top+mid,hw,bot);}
+ hoopImg();
+ // 공
+ if(ball){var r=P.R*s;cx.save();cx.translate(X(ball.x),Y(ball.y));cx.rotate(ball.t*-ball.vx*2);im("ball",-r,-r,2*r,2*r);cx.restore();}
+ // 그물 앞에 공이 지나갈 때를 위해 테 앞부분 다시 (그물 안으로 들어간 느낌)
+ if(ball&&ball.goal&&ball.y<hoop.y&&ball.y>hoop.y-0.4){cx.save();cx.beginPath();cx.rect(hx,Y(hoop.y)-2,hw,hh);cx.clip();hoopImg();cx.restore();}
+ mini();
+ // 점수 팝업
+ pops.forEach(function(p){cx.globalAlpha=Math.max(0,1-p.a/1.6);cx.fillStyle=p.c;cx.font="bold 17px system-ui";cx.textAlign="center";cx.fillText(p.t,X(hoop.x-0.6),Y(hoop.y+0.6)-p.a*30);cx.globalAlpha=1;});}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+// 오른쪽 위 작은 화면: 위에서 본 골대. 가로 = 옆 어긋남(z), 세로 = 골대 쪽 거리
+function mini(){var m=86,x0=W-m-6,y0=6;cx.fillStyle="rgba(255,255,255,.9)";cx.strokeStyle="#B5B5B5";cx.lineWidth=1.5;rr(x0,y0,m,m,12);cx.fill();cx.stroke();
+ var iw=m*0.78,ih=iw*189/200,mx=x0+m/2,my=y0+m/2-4;   /* 12-10 사장님 — 아래 골대처럼 백보드가 오른쪽 (그림을 시계 방향 90° 돌림) */
+ cx.save();cx.translate(mx,my);cx.rotate(Math.PI/2);im("hoop_top",-iw/2,-ih/2,iw,ih);cx.restore();
+ var ccx=mx-ih*0.1,ccy=my,k=(iw*0.4)/(P.RIM+P.RIMR);
+ if(ball){var rc=hoop.x-0.03-P.RIM,u=ball.z,v=rc-ball.x;if(Math.abs(v)<0.9&&ball.y>hoop.y-0.6){var hgt=ball.y-hoop.y,sc=Math.max(0.6,Math.min(1.6,1+hgt*0.6));
+  cx.save();cx.beginPath();rr(x0,y0,m,m,12);cx.clip();if(hgt<0){cx.globalAlpha=0.5;}var r=P.R*k*sc;im("ball",ccx-v*k-r,ccy+u*k-r,2*r,2*r);cx.restore();}}
+ cx.fillStyle="#B5B5B5";cx.font="10px system-ui";cx.textAlign="center";cx.fillText(tr("top"),x0+m/2,y0+m-4);}
+start();requestAnimationFrame(tick);
+</script></body></html>
