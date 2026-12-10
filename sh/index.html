@@ -37,7 +37,8 @@ function X(x){return ox+x*s;}function Y(y){return gy-y*s;}
 var score,streak,L1,fl,kg,hoop,base,state,ball,ang,angV,wt,over,pops,lastHint,tAll=0,res;
 function start(){score=0;streak=0;L1=0.8;fl=2;kg=2;over=0;tl0=0;pops=[];state="ready";ball=null;wt=null;base=null;
  newHoop();ang=-P.th_r(L1);document.getElementById("again").style.display="none";document.getElementById("msg").textContent="";upd();}
-function newHoop(){if(lv>=1)kg=1+Math.floor(Math.random()*3);var r=P.place(lv,kg,base&&base.hp);if(!r)r=P.place(lv,kg,null);base=r;hoop={x:r.hp.x,y:r.hp.y};}
+var MB=86;function hyMax(){var mpp=(2*P.RIM+0.06)/108;return (gy-4)/s-116*mpp;}   /* 12-11 사장님 「골대 높이는 상자 안에서 올라갈 때까지」 — 백보드 꼭대기가 게임 칸 위 끝 안에 */
+function newHoop(){if(lv>=1)kg=1+Math.floor(Math.random()*3);var r=null,k;for(k=0;k<40;k++){var q=P.place(lv,kg,base&&base.hp)||P.place(lv,kg,null);if(!r||q.hp.y<r.hp.y)r=q;if(q.hp.y<=hyMax()){r=q;break;}}if(r.hp.y>hyMax())r.hp.y=hyMax();base=r;hoop={x:r.hp.x,y:r.hp.y};}
 function df(){if(!base.df)return null;var d={x:base.df.x,top:base.df.top};if(lv==3)d.x=base.df.x+0.18*Math.sin(tAll*0.7+1);return d;}
 function moveHoop(){hoop.x=base.hp.x;hoop.y=base.hp.y;if(lv==3)hoop.x=Math.min(4.45,base.hp.x+0.22*Math.sin(tAll*0.5));}
 // 시간
@@ -141,17 +142,17 @@ function draw(){cx.clearRect(0,0,W,H);
  if(ball){var r=P.R*s;cx.save();cx.translate(X(ball.x),Y(ball.y));cx.rotate(ball.t*-ball.vx*2);im("ball",-r,-r,2*r,2*r);cx.restore();}
  // 그물 앞에 공이 지나갈 때를 위해 테 앞부분 다시 (그물 안으로 들어간 느낌)
  if(ball&&ball.goal&&ball.y<hoop.y&&ball.y>hoop.y-0.4){cx.save();cx.beginPath();cx.rect(hx,Y(hoop.y)-2,hw,hh);cx.clip();hoopImg();cx.restore();}
- mini();
+ /* 12-11 사장님 「위에서 본 골대를 삭제」 — mini() 안 그림 */
  // 점수 팝업
  pops.forEach(function(p){cx.globalAlpha=Math.max(0,1-p.a/1.6);cx.fillStyle=p.c;cx.font="bold 17px system-ui";cx.textAlign="center";cx.fillText(p.t,X(hoop.x-0.6),Y(hoop.y+0.6)-p.a*30);cx.globalAlpha=1;});}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
 // 오른쪽 위 작은 화면: 위에서 본 골대. 가로 = 옆 어긋남(z), 세로 = 골대 쪽 거리
-function mini(){var m=86,x0=W-m-6,y0=6;cx.fillStyle="rgba(255,255,255,.9)";cx.strokeStyle="#B5B5B5";cx.lineWidth=1.5;rr(x0,y0,m,m,12);cx.fill();cx.stroke();
+function mini(){var m=MB,x0=W-m-2,y0=2;   /* 12-11 사장님 「작은 사각형을 최대한 높여서 오른편 구석으로」 */cx.fillStyle="rgba(255,255,255,.9)";cx.strokeStyle="#B5B5B5";cx.lineWidth=1.5;rr(x0,y0,m,m,12);cx.fill();cx.stroke();
  var iw=m*0.78,ih=iw*189/200,mx=x0+m/2,my=y0+m/2-4;   /* 12-10 사장님 — 아래 골대처럼 백보드가 오른쪽 (그림을 시계 방향 90° 돌림) */
  cx.save();cx.translate(mx,my);cx.rotate(Math.PI/2);im("hoop_top",-iw/2,-ih/2,iw,ih);cx.restore();
  var ccx=mx-ih*0.1,ccy=my,k=(iw*0.4)/(P.RIM+P.RIMR);
  if(ball){var rc=hoop.x-0.03-P.RIM,u=ball.z,v=rc-ball.x;if(Math.abs(v)<0.9&&ball.y>hoop.y-0.6){var hgt=ball.y-hoop.y,sc=Math.max(0.6,Math.min(1.6,1+hgt*0.6));
   cx.save();cx.beginPath();rr(x0,y0,m,m,12);cx.clip();if(hgt<0){cx.globalAlpha=0.5;}var r=P.R*k*sc;im("ball",ccx-v*k-r,ccy+u*k-r,2*r,2*r);cx.restore();}}
- cx.fillStyle="#B5B5B5";cx.font="10px system-ui";cx.textAlign="center";cx.fillText(tr("top"),x0+m/2,y0+m-4);}
+ cx.fillStyle="#B5B5B5";cx.font="10px system-ui";cx.textAlign="center";/*12-10 「위에서 본 골대」 글자 뺌*/0;}
 start();requestAnimationFrame(tick);
 </script></body></html>
