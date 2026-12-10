@@ -110,7 +110,7 @@ function draw(){var g=geo();cx.clearRect(0,0,W,H);
   else{var sx=11.5+(0.5-11.5)*ft,sy=38+(31-38)*ft,z=16+Math.sin(Date.now()/40)*4;cx.drawImage(img.spark,sx-z/2,sy-z/2,z,z);}}
  cx.restore();
  gifts=gifts.filter(function(o){o.t+=0.009;var t=o.t,bx=W/2,by=g.y+g.cell*N/2;if(t<0.45){var k=t/0.45,z=g.cell*2.4*(k<0.7?k/0.7*1.15:1.15-(k-0.7)/0.3*0.15);cx.drawImage(img.gift,bx-z/2,by-z/2,z,z);}
-  else{var k=(t-0.45)/0.55;for(var b=0;b<5;b++){var kk=Math.max(0,Math.min(1,k*1.4-b*0.1)),x=bx+(g.cx-bx)*kk+(b-2)*22*(1-kk),y=by+(g.cy-by)*kk-Math.sin(kk*Math.PI)*60,z=22;if(kk<1)cx.drawImage(img.ball,x-z/2,y-z/2,z,z);}
+  else{var k=(t-0.45)/0.55;for(var b=0;b<3;b++){var kk=Math.max(0,Math.min(1,k*1.4-b*0.1)),x=bx+(g.cx-bx)*kk+(b-1)*22*(1-kk),y=by+(g.cy-by)*kk-Math.sin(kk*Math.PI)*60,z=22;if(kk<1)cx.drawImage(img.ball,x-z/2,y-z/2,z,z);}
    if(k<0.25){cx.globalAlpha=1-k*4;var z2=g.cell*2.6;cx.drawImage(img.gift,bx-z2/2,by-z2/2,z2,z2);cx.globalAlpha=1;}}
   return t<1;});
  if(fuse)cx.drawImage(img.soldier_fire,g.cx+8,g.cy-8,92,77);else{var bob=Math.sin(Date.now()/300)*1.5;cx.drawImage(img.soldier,g.cx+56,g.cy-48+bob,56,95);}
