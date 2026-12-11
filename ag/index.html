@@ -154,10 +154,10 @@ function draw(){cx.clearRect(0,0,W,H);if(!L)return;
  // 비행기 안 바닥 (조준경 구멍만 뚫고 덮음)
  if(ok("floor")){var fs=Math.max(W*1.02/896,SR*0.95/248);cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.moveTo(SCX+SR*0.8,SCY);cx.arc(SCX,SCY,SR*0.8,0,Math.PI*2,true);cx.closePath();cx.clip("evenodd");cx.drawImage(img.floor,0,0,896,300,0,0,W,H);cx.drawImage(img.floor,SCX-446*fs,SCY-616*fs,896*fs,1200*fs);cx.restore();}
  im("scope",SCX-SR,SCY-SR,SR*2,SR*2);
- // 왼쪽 위: 승무원 · 오른쪽 위: 경로 지도 / 낙하산
- var bx=6,by=6;im(tAll-pushT<0.9?"crew_push":"crew",bx,by,BOX,BOX);frame(bx,by);
- var rx=W-BOX-6,air=crates.some(function(k){return !k.done&&k.c.t>TF;});
- if(air)im("chute_top",rx,by,BOX,BOX);else miniMap(rx,by);frame(rx,by);
+ // 왼쪽 위: 승무원 / 낙하산 · 오른쪽 위: 경로 지도 (12-11 낙하산은 왼쪽 — 지도의 섬을 가리지 않게)
+ var bx=6,by=6,rx=W-BOX-6,air=crates.some(function(k){return !k.done&&k.c.t>TF;});
+ if(air&&tAll-pushT>=0.9)im("chute_top",bx,by,BOX,BOX);else im(tAll-pushT<0.9?"crew_push":"crew",bx,by,BOX,BOX);frame(bx,by);
+ miniMap(rx,by);frame(rx,by);
  // 계기판
  var gx=4,gy=H-GH-4,f=GW/755;im("gauges",gx,gy,GW,GH);
  var s0=isl[Math.min(ci,isl.length-1)],w=wv(s0,tAll),wd=Math.atan2(w.x,w.y),cen=[[102,144.75],[283.5,146.25],[468,146.25]],R=62.5*f*0.8;
