@@ -7,8 +7,9 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 #modes button{flex:1;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:14px;padding:7px 2px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}
 #modes button.on{background:#4B5AFD;color:#fff}
 #md{font-size:12px;color:#888;text-align:center;padding:2px 6px 6px;line-height:1.4}
-#info{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#4B5AFD;font-size:14px;padding:2px 4px 6px;min-height:20px}
-#info .ct{display:inline-flex;align-items:center;gap:2px}
+#info{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#4B5AFD;font-size:12.5px;padding:2px 4px 6px;min-height:20px}
+#info>span:first-child{white-space:nowrap}
+#info>span{flex:1 1 0}#info .mid{flex:1.4 1 0;color:#444;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}#info .ct{text-align:right}
 #tbl{position:relative;background:url(img/felt.webp?v=1211) center/100% 100% no-repeat;border-radius:16px;overflow:hidden}
 .av{position:absolute;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .av img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -175,13 +176,13 @@ function paint(){dims();var t=document.getElementById("tbl"),h='<div id="msg"'+(
   /* 12-11 판 위 「남」 표시 뺌 — 아래 호출표에서 노랑 바탕으로 */
   t.innerHTML=h;[].forEach.call(t.querySelectorAll(".cd.ok"),function(e){e.onclick=function(){humanPlay(+e.dataset.p,+e.dataset.c);};});
   infoPaint();panelPaint();setTimeout(postH,30);}
-function infoPaint(){var i=document.getElementById("info"),l="",r="";
+function infoPaint(){var i=document.getElementById("info"),l="",r="",mid="";
   if(G.mode==1)l=tr("bd",{n:Math.min(3,G.res.length+(G.phase==="final"?0:1)),m:3});else if(G.mode==2)l=tr("pz",{n:(G.pzi||1)+"/"+PZN});else if(G.mode==3&&MP.room)l=tr("qroom",{n:MP.room});
-  if(G.ct&&G.mode!=2)r=tr("ct",{c:"%C%",d:nm(G.ct.decl)}).replace("%C%",ctH(G.ct))+' · '+tr("tk",{a:G.ns,b:G.ew});
+  if(G.ct&&G.mode!=2){mid=tr("ct",{c:"%C%",d:nm(G.ct.decl)}).replace("%C%",ctH(G.ct));r=tr("tk",{a:G.ns,b:G.ew});}   /* 12-11 계약은 가운데 짙은 회색 */
   else if(G.mode==2&&G.pz)r=tr("tk",{a:G.ns,b:G.ew});
 
   if(G.mode!=2&&G.phase==="bid")r=esc(tr("dl"))+' '+esc(nm(G.dealer))+(E.vulOf(G.boardNo,0)?' · '+esc(tr("dir")[0])+'/'+esc(tr("dir")[2])+' '+esc(tr("vul")):'')+(E.vulOf(G.boardNo,1)?' · '+esc(tr("dir")[1])+'/'+esc(tr("dir")[3])+' '+esc(tr("vul")):'');
-  i.innerHTML='<span>'+esc(l)+(l?' · ':'')+'<span id="tm">'+esc(tr("el",{t:mss(elapsed())}))+'</span></span><span class="ct">'+r+'</span>';}
+  i.innerHTML='<span>'+esc(l)+(l?' · ':'')+'<span id="tm">'+esc(tr("el",{t:mss(elapsed())}))+'</span></span><span class="mid">'+mid+'</span><span class="ct">'+r+'</span>';}
 function aucH(){var cols=[3,0,1,2],rows=[],cells=[];for(var k=0;k<(G.dealer+1)%4;k++)cells.push("");
   var off=cols.indexOf(G.dealer);cells=[];for(k=0;k<off;k++)cells.push("");G.calls.forEach(function(c){cells.push(bidH(c));});
   for(k=0;k<cells.length;k+=4)rows.push('<tr>'+[0,1,2,3].map(function(j){return '<td>'+(cells[k+j]||"")+'</td>';}).join("")+'</tr>');
