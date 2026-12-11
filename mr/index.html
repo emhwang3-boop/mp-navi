@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:sy
 #top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#4B5AFD;font-weight:700;max-width:480px;margin:0 auto;font-size:15px}
 #clk{font:italic 900 22px "Courier New",monospace;color:#FF2A2A;text-shadow:0 0 6px rgba(255,30,30,.7);min-width:1px}
 #wrap{position:relative;max-width:480px;margin:0 auto}
-canvas{display:block;margin:0 auto;touch-action:none;border-radius:12px;background:#000}
+canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px;background:#000}
 #msg{position:absolute;left:50%;top:34%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;text-align:center;font-size:18px;font-weight:800;color:#555;pointer-events:none;white-space:pre-line}
 #msg.fin{top:auto;bottom:16px}
 #msg:not(:empty){background:#fff;border:3px solid #B5B5B5;border-radius:22px;padding:6px 16px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
@@ -68,7 +68,8 @@ function hud(){sbar();document.getElementById("info").textContent=tr("scn",{n:SC
 setInterval(function(){if(started&&!over){try{parent.postMessage({mrT:mss(elT)},"*");}catch(e){}hud();}},1000);
 function acc(k,v){P.ad[k]=Math.max(0,Math.min(25,v));}
 function failS(why){miss++;beepBad();msg(why+"\n"+tr("retry",{p:15}),1800);sc.dead=1;setTimeout(function(){go(SCN,1);},1800);}
-function go(n,again){SCN=n;BR=Math.round(W*0.12*(n===0?0.5:1));BY=H-BR*1.22-10;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
+function go(n,again){SCN=n;cv.style.touchAction=n===5?"none":"pan-y";   /* 12-11 조준(상하좌우 끌기) 장면만 스크롤 막음 */
+BR=Math.round(W*0.12*(n===0?0.5:1));BY=H-BR*1.22-10;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
 function next(){if(SCN<9)go(SCN+1);}
 /* ── 그림 그리기 도우미 ── */
 function cover(im,z,fx,fy){z=z||1;if(!im.complete||!im.naturalWidth)return null;var s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*s,h=im.naturalHeight*s,x=(W-w)*(fx==null?0.5:fx),y=(H-h)*(fy==null?0.5:fy);cx.drawImage(im,x,y,w,h);return{x:x,y:y,w:w,h:h};}
