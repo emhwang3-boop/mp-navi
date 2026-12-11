@@ -84,7 +84,7 @@ function tone(f0,f1,dur,vol,type,dl){var a=ac(),t=a.currentTime+(dl||0),o=a.crea
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);}
 function ding(){try{[660,880,1320].forEach(function(f,i){tone(f,f,0.3,0.22,"sine",i*0.09);});}catch(e){}}
 var ENG=null;   /* 기내 프로펠러 소리 (비행 중 계속) */
-var ENGB=null;fetch("engine.mp3?v=1211").then(function(r){return r.arrayBuffer();}).then(function(x){ENGB=x;}).catch(function(){});
+var ENGB=null;fetch("engine.mp3?v=1211c").then(function(r){return r.arrayBuffer();}).then(function(x){ENGB=x;}).catch(function(){});
 function engOn(){try{if(ENG||!ENGB)return;var a=ac(),g=a.createGain();g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.8);g.connect(a.destination);ENG={g:g,s:[]};
  var go=function(buf){if(!ENG||ENG.g!==g)return;var src=a.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=0.3;src.loopEnd=buf.duration-0.3;src.connect(g);src.start();ENG.s.push(src);};
  if(ENGB.duration)go(ENGB);else a.decodeAudioData(ENGB.slice(0),function(buf){ENGB=buf;go(buf);});}catch(e){}}
