@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Rocket to the Moon</title>
 <style>
+#play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;background:url(img/play.webp?v=1211) center/contain no-repeat;cursor:pointer;z-index:9;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
 #top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#4B5AFD;font-weight:700;max-width:480px;margin:0 auto;font-size:15px}
 #clk{font:italic 900 22px "Courier New",monospace;color:#FF2A2A;text-shadow:0 0 6px rgba(255,30,30,.7);min-width:1px}
@@ -19,7 +20,7 @@ canvas{display:block;margin:0 auto;touch-action:none;border-radius:12px;backgrou
 #hint{text-align:center;color:#999;font-size:13px;line-height:1.5;padding:6px 10px 14px;max-width:480px;margin:0 auto}
 </style></head><body>
 <div id="top"><div id="info"></div><div id="clk"></div><div id="tm"></div></div>
-<div id="wrap"><canvas id="c"></canvas><div id="msg"></div>
+<div id="wrap"><canvas id="c"></canvas><button id="play" aria-label="play"></button><div id="msg"></div>
 <div id="qz"><div class="qh"><span id="qn"></span><span id="qtm"></span></div><div class="qt" id="qt"></div><div id="qa"></div><div class="qf" id="qf"></div></div></div>
 <div id="hint"></div>
 <script src="i18n.js?v=1211a"></script>
@@ -35,7 +36,7 @@ var NF=new Intl.NumberFormat(LG==="ar"?"ar-u-nu-latn":LG==="zhs"?"zh-CN":LG==="z
 var IM={};["s01_sunbg","earth","moon","s02_launchpad","s02_cockpit_face","s02_liftoff","s03_maxq","s03_stage1","s03_stage2","s03_stage3","s04_orbit","s05_tomoon","s06_dash_empty","meteor","s07_lunarorbit","s07_moonsurface","s07_reveal","s08_empty","astro","s09_ground","lander","x_fail","s10_dooropen","s10_ladder","s10_footprint","s10_flag","btn"].forEach(function(n){IM[n]=new Image();IM[n].src="img/"+n+".webp?v=1211b";});
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,BX,BY,BR;
 function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||40;H=Math.max(460,Math.min(Math.round(W*1.72),innerHeight-44-hh));
- S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);BR=Math.round(W*0.12);BX=W/2;BY=H-BR*1.22-10;setTimeout(postH,0);}
+ S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);BR=Math.round(W*0.12*(SCN===0?0.5:1));BX=W/2;BY=H-BR*1.22-10;setTimeout(postH,0);}
 function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({mrH:hh},"*");}catch(e){}}
 size();addEventListener("resize",size);
 /* ── 소리 (코드 합성) ── */
@@ -61,7 +62,7 @@ function hud(){document.getElementById("info").textContent=tr("scn",{n:SCN+1})+"
 setInterval(function(){if(started&&!over){try{parent.postMessage({mrT:mss(elT)},"*");}catch(e){}hud();}},1000);
 function acc(k,v){P.ad[k]=Math.max(0,Math.min(25,v));}
 function failS(why){miss++;beepBad();msg(why+"\n"+tr("retry",{p:15}),1800);sc.dead=1;setTimeout(function(){go(SCN,1);},1800);}
-function go(n,again){SCN=n;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
+function go(n,again){SCN=n;BR=Math.round(W*0.12*(n===0?0.5:1));BY=H-BR*1.22-10;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
 function next(){if(SCN<9)go(SCN+1);}
 /* ── 그림 그리기 도우미 ── */
 function cover(im,z,fx,fy){z=z||1;if(!im.complete||!im.naturalWidth)return null;var s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*s,h=im.naturalHeight*s,x=(W-w)*(fx==null?0.5:fx),y=(H-h)*(fy==null?0.5:fy);cx.drawImage(im,x,y,w,h);return{x:x,y:y,w:w,h:h};}
@@ -245,11 +246,13 @@ addEventListener("pointercancel",function(){btnHold=0;ptr=null;});
 addEventListener("keydown",function(e){if(e.code==="Space"&&!paused&&sc&&sc.btn&&!e.repeat){e.preventDefault();ac();btnT=tAll;btnHold=1;sc.press&&sc.press();}});
 addEventListener("keyup",function(e){if(e.code==="Space"&&btnHold){btnHold=0;sc&&sc.rel&&sc.rel();}});
 addEventListener("message",function(e){var d=e.data||{};if(d.mrgo){if(typeof d.mrl==="number"&&d.mrl>=0&&d.mrl<4)lv=d.mrl;restart();return;}if(typeof d.mrl==="number"&&d.mrl>=0&&d.mrl<4&&d.mrl!==lv){lv=d.mrl;restart();}});
-function restart(){document.getElementById("qz").style.display="none";clearInterval(QTI);paused=0;msg("");btnHold=0;reset();}
+function restart(){document.getElementById("play").style.display="none";document.getElementById("qz").style.display="none";clearInterval(QTI);paused=0;msg("");btnHold=0;reset();}
 /* ── 돌리기 ── */
 var last=0;function loop(ts){var dt=Math.min(0.05,(ts-last)/1000||0);last=ts;tAll+=dt;if(started&&!over)elT+=dt;
  if(sc&&!paused&&!sc.dead){sc.t+=dt;sc.tick&&sc.tick(dt);}
  cx.clearRect(0,0,W,H);if(sc)sc.draw();if(fade>0){cx.fillStyle="rgba(0,0,0,"+Math.min(1,fade)+")";cx.fillRect(0,0,W,H);fade-=dt*1.6;}
  requestAnimationFrame(loop);}
-reset();requestAnimationFrame(loop);
+reset();started=0;paused=1;   /* 앱을 처음 열 때는 ▶ 단추를 눌러야 시작 */
+document.getElementById("play").onclick=function(){this.style.display="none";try{ac().resume();}catch(e){}elT=0;started=1;paused=0;};
+requestAnimationFrame(loop);
 </script></body></html>
