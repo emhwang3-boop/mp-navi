@@ -50,7 +50,7 @@ function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundin
 size();addEventListener("resize",size);
 // 상태
 var L,score,streak,over,state,P,lat,isl,ci,crates,pops,mapPts,pushT,tAll=0,introOn=0;
-function start(){var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LVS[lv];score=0;streak=0;over=0;tl0=0;pops=[];crates=[];ci=0;lat=0;pushT=-9;
+function start(){var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LVS[lv];engOff();score=0;streak=0;over=0;tl0=0;pops=[];crates=[];ci=0;lat=0;pushT=-9;
  var lead=simLand(c.h,c.v,function(){return{x:0,y:0};});L.lead=lead.y;
  isl=[];var y0=L.lead+c.v*8;
  for(var i=0;i<c.n;i++){var sp=c.w0+(c.w1-c.w0)*r(),dir=r()*360,ws=(lv==0&&i>0)?isl[0].ws:sp,wd=(lv==0&&i>0)?isl[0].wd:dir;   /* 초급 = 바람 한 가지, 중급부터 섬마다 바뀜 */
@@ -63,13 +63,13 @@ function tgtX(s){return s.x+(lv==3?8*Math.sin(tAll*0.6+s.ph):0);}   /* 전문가
 // 도입 영상 (제한시간 안 흐름)
 var vid=document.getElementById("vid");
 function showIntro(){introOn=1;document.getElementById("intro").style.display="block";try{vid.currentTime=0;}catch(e){}vid.muted=false;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;vid.play().catch(function(){endIntro();});});}
-function endIntro(){if(!introOn)return;introOn=0;try{vid.pause();}catch(e){}document.getElementById("intro").style.display="none";if(state=="intro"){state="fly";tl0=Date.now();}}
+function endIntro(){if(!introOn)return;introOn=0;try{vid.pause();}catch(e){}document.getElementById("intro").style.display="none";if(state=="intro"){state="fly";tl0=Date.now();engOn();}}
 vid.addEventListener("ended",endIntro);document.getElementById("skip").onclick=endIntro;
 // 시간
 function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}
 function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0})+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
 setInterval(function(){if(!over){upd();if(tl0&&tLeft()<=0&&state=="fly")finish(0);}},250);
-function finish(all){if(over)return;over=1;state="end";var b=all?Math.floor(tLeft()):0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
+function finish(all){if(over)return;over=1;state="end";engOff();var b=all?Math.floor(tLeft()):0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
  try{parent.postMessage({agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
 addEventListener("message",function(e){var d=e.data||{};if(d.aggo){if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4)lv=d.agl;start();return;}if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4&&d.agl!==lv){lv=d.agl;start();}});
 // 소리
@@ -80,6 +80,15 @@ function noise(dur,f0,f1,vol,type){var a=ac(),t=a.currentTime,n=a.createBuffer(1
 function tone(f0,f1,dur,vol,type,dl){var a=ac(),t=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);}
 function ding(){try{[660,880,1320].forEach(function(f,i){tone(f,f,0.3,0.22,"sine",i*0.09);});}catch(e){}}
+var ENG=null;   /* 기내 프로펠러 소리 (비행 중 계속) */
+function engOn(){try{if(ENG)return;var a=ac(),n=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ var src=a.createBufferSource();src.buffer=n;src.loop=true;var f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=320;
+ var o=a.createOscillator();o.type="sawtooth";o.frequency.value=62;var of=a.createBiquadFilter();of.type="lowpass";of.frequency.value=180;
+ var m=a.createGain();m.gain.value=0.5;var lfo=a.createOscillator();lfo.frequency.value=14;var lg=a.createGain();lg.gain.value=0.35;lfo.connect(lg);lg.connect(m.gain);
+ var g=a.createGain();g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.16,a.currentTime+0.8);
+ src.connect(f);f.connect(m);o.connect(of);of.connect(m);m.connect(g);g.connect(a.destination);src.start();o.start();lfo.start();ENG={g:g,s:[src,o,lfo]};}catch(e){}}
+function engOff(){if(!ENG)return;var e=ENG;ENG=null;try{var t=ac().currentTime;e.g.gain.setValueAtTime(e.g.gain.value,t);e.g.gain.exponentialRampToValueAtTime(0.001,t+1.2);e.s.forEach(function(x){x.stop(t+1.3);});}catch(x){}}
+document.addEventListener("visibilitychange",function(){if(document.hidden)engOff();else if(state=="fly"&&!over)engOn();});
 function thud(){try{tone(120,70,0.15,0.5);noise(0.1,600,150,0.3);}catch(e){}}
 // 입력: 노란 단추 = 투하, 그 밖은 좌우로 끌어 방향
 var dragX=null;
