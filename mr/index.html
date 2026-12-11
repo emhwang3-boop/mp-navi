@@ -55,7 +55,8 @@ function fanfare(){[523,659,784,1046,784,1046].forEach(function(f,i){setTimeout(
 /* 카운트다운 음성: 모든 언어 공통 영어 (en-US, 남성 목소리 우선) · 안 되면 삐 */
 var VO=null;function pickV(){try{var v=speechSynthesis.getVoices().filter(function(x){return/^en[-_]US/i.test(x.lang);});VO=v.filter(function(x){return/male|david|guy|daniel|alex|fred|mark|christopher|eric|roger/i.test(x.name)&&!/female/i.test(x.name);})[0]||v[0]||null;}catch(e){}}
 try{pickV();speechSynthesis.onvoiceschanged=pickV;}catch(e){}
-function say(w){try{if(!window.speechSynthesis||!VO){beepTick();return;}var u=new SpeechSynthesisUtterance(w);u.voice=VO;u.lang="en-US";u.rate=1.05;u.pitch=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){beepTick();}}
+function say(w){try{if(!window.speechSynthesis||!VO){beepTick();return;}var u=new SpeechSynthesisUtterance(w);u.voice=VO;u.lang="en-US";u.rate=1.05;u.pitch=0.9;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){beepTick();}}
+function sayWarm(){try{if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance("ready");u.volume=0;u.rate=2;if(VO)u.voice=VO;u.lang="en-US";speechSynthesis.speak(u);}catch(e){}}   /* 12-11 폰에서 첫 낱말(Five)이 잘리지 않게 누를 때 음성 엔진을 미리 깨움 */
 /* ── 판 상태 ── */
 var SCN,sc,t0,tAll=0,elT=0,paused=0,over=0,miss=0,P,fade=0,msgT=0,btnT=-9,btnHold=0,ptr=null,started=0;
 function reset(){FSC=null;document.getElementById("msg").classList.remove("fin");P={fuel:0,quiz:0,acc:0,qd:{},ad:{}};miss=0;elT=0;over=0;started=1;go(0);}
@@ -119,7 +120,7 @@ function(){var o={btn:tr("b1"),th:2.4,ph:0.6,ok:0},TOL=[35,25,15,9][lv];
   spr(IM.earth,E.x,E.y,W*0.075,-tAll*0.6);var mx=E.x-o.r*Math.cos(o.th),my=E.y+o.r*Math.sin(o.th);spr(IM.moon,mx,my,W*0.04,0);
   if(lv<2){var d=Math.round(384000-21000*Math.cos(o.th));txt(tr("dist",{d:nf(Math.round(d/100)*100)}),W/2,28,15,d<366000?"#8f8":"#fff");}
   drawBtn(o.btn);};
- o.press=function(){if(o.ok)return;var d=Math.abs(((o.th+Math.PI)%(2*Math.PI))-Math.PI)*180/Math.PI;if(d<=TOL){o.ok=1;o.btn=null;ding();acc("a1",25*(1-d/TOL)+5);msg(tr("good"),1200);setTimeout(function(){quiz("q1",next);},1200);}else{miss++;beepBad();msg(tr("w1"),1400);}};
+ o.press=function(){sayWarm();if(o.ok)return;var d=Math.abs(((o.th+Math.PI)%(2*Math.PI))-Math.PI)*180/Math.PI;if(d<=TOL){o.ok=1;o.btn=null;ding();acc("a1",25*(1-d/TOL)+5);msg(tr("good"),1200);setTimeout(function(){quiz("q1",next);},1200);}else{miss++;beepBad();msg(tr("w1"),1400);}};
  return o;},
 /* 2 발사 센터 — 카운트다운 5·4·3·2·1 → 0에 발사 */
 function(){var o={btn:null,ph:"q",cd:0,said:-1,win:[1,0.5,0.3,0.15][lv],fly:0};
@@ -264,6 +265,6 @@ var last=0;function loop(ts){var dt=Math.min(0.05,(ts-last)/1000||0);last=ts;tAl
  cx.clearRect(0,0,W,H);if(sc)sc.draw();if(fade>0){cx.fillStyle="rgba(0,0,0,"+Math.min(1,fade)+")";cx.fillRect(0,0,W,H);fade-=dt*1.6;}
  requestAnimationFrame(loop);}
 reset();started=0;paused=1;   /* 앱을 처음 열 때는 ▶ 단추를 눌러야 시작 */
-document.getElementById("play").onclick=function(){this.style.display="none";try{ac().resume();}catch(e){}elT=0;started=1;paused=0;};
+document.getElementById("play").onclick=function(){this.style.display="none";try{ac().resume();}catch(e){}sayWarm();elT=0;started=1;paused=0;};
 requestAnimationFrame(loop);
 </script></body></html>
