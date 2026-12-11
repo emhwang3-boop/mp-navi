@@ -81,12 +81,10 @@ function tone(f0,f1,dur,vol,type,dl){var a=ac(),t=a.currentTime+(dl||0),o=a.crea
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);}
 function ding(){try{[660,880,1320].forEach(function(f,i){tone(f,f,0.3,0.22,"sine",i*0.09);});}catch(e){}}
 var ENG=null;   /* 기내 프로펠러 소리 (비행 중 계속) */
-function engOn(){try{if(ENG)return;var a=ac(),n=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- var src=a.createBufferSource();src.buffer=n;src.loop=true;var f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=320;
- var o=a.createOscillator();o.type="sawtooth";o.frequency.value=62;var of=a.createBiquadFilter();of.type="lowpass";of.frequency.value=180;
- var m=a.createGain();m.gain.value=0.5;var lfo=a.createOscillator();lfo.frequency.value=14;var lg=a.createGain();lg.gain.value=0.35;lfo.connect(lg);lg.connect(m.gain);
- var g=a.createGain();g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.16,a.currentTime+0.8);
- src.connect(f);f.connect(m);o.connect(of);of.connect(m);m.connect(g);g.connect(a.destination);src.start();o.start();lfo.start();ENG={g:g,s:[src,o,lfo]};}catch(e){}}
+var ENGB=null;fetch("engine.mp3?v=1211").then(function(r){return r.arrayBuffer();}).then(function(x){ENGB=x;}).catch(function(){});
+function engOn(){try{if(ENG||!ENGB)return;var a=ac(),g=a.createGain();g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.8);g.connect(a.destination);ENG={g:g,s:[]};
+ var go=function(buf){if(!ENG||ENG.g!==g)return;var src=a.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=0.3;src.loopEnd=buf.duration-0.3;src.connect(g);src.start();ENG.s.push(src);};
+ if(ENGB.duration)go(ENGB);else a.decodeAudioData(ENGB.slice(0),function(buf){ENGB=buf;go(buf);});}catch(e){}}
 function engOff(){if(!ENG)return;var e=ENG;ENG=null;try{var t=ac().currentTime;e.g.gain.setValueAtTime(e.g.gain.value,t);e.g.gain.exponentialRampToValueAtTime(0.001,t+1.2);e.s.forEach(function(x){x.stop(t+1.3);});}catch(x){}}
 document.addEventListener("visibilitychange",function(){if(document.hidden)engOff();else if(state=="fly"&&!over)engOn();});
 function thud(){try{tone(120,70,0.15,0.5);noise(0.1,600,150,0.3);}catch(e){}}
