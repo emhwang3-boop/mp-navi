@@ -8,6 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:sy
 #wrap{position:relative;max-width:480px;margin:0 auto}
 canvas{display:block;margin:0 auto;touch-action:none;border-radius:12px;background:#000}
 #msg{position:absolute;left:50%;top:34%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;text-align:center;font-size:18px;font-weight:800;color:#555;pointer-events:none;white-space:pre-line}
+#msg.fin{top:auto;bottom:16px}
 #msg:not(:empty){background:#fff;border:3px solid #B5B5B5;border-radius:22px;padding:6px 16px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 #qz{position:absolute;left:10px;right:10px;bottom:12px;background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:none;color:#222}
 #qz .qh{font-size:12px;font-weight:800;color:#4B5AFD;margin-bottom:4px;display:flex;justify-content:space-between}
@@ -57,7 +58,7 @@ try{pickV();speechSynthesis.onvoiceschanged=pickV;}catch(e){}
 function say(w){try{if(!window.speechSynthesis||!VO){beepTick();return;}var u=new SpeechSynthesisUtterance(w);u.voice=VO;u.lang="en-US";u.rate=1.05;u.pitch=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){beepTick();}}
 /* ── 판 상태 ── */
 var SCN,sc,t0,tAll=0,elT=0,paused=0,over=0,miss=0,P,fade=0,msgT=0,btnT=-9,btnHold=0,ptr=null,started=0;
-function reset(){FSC=null;P={fuel:0,quiz:0,acc:0,qd:{},ad:{}};miss=0;elT=0;over=0;started=1;go(0);}
+function reset(){FSC=null;document.getElementById("msg").classList.remove("fin");P={fuel:0,quiz:0,acc:0,qd:{},ad:{}};miss=0;elT=0;over=0;started=1;go(0);}
 function msg(s,ms){var e=document.getElementById("msg");e.textContent=s||"";clearTimeout(msgT);if(s&&ms)msgT=setTimeout(function(){e.textContent="";},ms);}
 function mss(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
 function sbL(){var e=tr("end"),a=e.split("{p}")[0].trim(),i=Math.max(a.lastIndexOf("!"),a.lastIndexOf("\uff01"));a=a.slice(i+1).trim();var g=tr("bd").split(" \u00b7 "),f=function(k){for(var j=0;j<g.length;j++)if(g[j].indexOf(k)>=0)return g[j].replace(k,"").replace("\u2212","").trim();return "";};return[a,f("{d}"),f("{e}")];}
@@ -244,7 +245,7 @@ function(){var o={st:0,k:9,ims:["s10_dooropen","s10_ladder","s10_footprint","s10
  return o;}
 ];
 function finish(){over=1;var q=0,a=0;for(var k in P.qd)q+=P.qd[k];for(var k2 in P.ad)a+=P.ad[k2];q=Math.round(q);a=Math.round(a);var tb=Math.max(0,Math.min(150,Math.round((600-elT)/2))),pen=miss*15,f=Math.round(P.fuel);
- var score=Math.max(0,Math.min(1000,f+q+a+tb-pen));FSC=score;sbar();setTimeout(function(){msg(tr("end",{p:score}));},900);
+ var score=Math.max(0,Math.min(1000,f+q+a+tb-pen));FSC=score;sbar();setTimeout(function(){document.getElementById("msg").classList.add("fin");msg(tr("end",{p:score}));},900);   /* 12-11 임무 성공 글자는 화면 아래쪽 */
  try{parent.postMessage({mrEnd:1,sc:score,lv:lv,t:Math.round(elT)},"*");}catch(e){}}
 /* ── 입력 ── */
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
