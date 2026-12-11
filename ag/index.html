@@ -18,7 +18,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
 <div id="intro"><video id="vid" src="intro.mp4?v=1211a" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
-<script src="i18n.js?v=1211b"></script>
+<script src="i18n.js?v=1211c"></script>
 <script>
 /* 12-11 보급 비행 (Supply Drop) — 설계서 tour_icons/airdrop/게임규칙_초안_1211.md
    물리: 투하 순간 비행기 속도 그대로 + 중력 9.81 + 공기 저항(속도² 비례) + 바람(상대 속도로 계산)
@@ -27,7 +27,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=AGT[LG]||AGT.en;function tr(k,o){var s=TX[k]||AGT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("skip").textContent=tr("skip");
 var lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0;
-var img={};["sea","island","floor","scope","crew","crew_push","chute_top","map","plane","gauges","crate","cloud"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1211c";});
+var img={};["sea","island","floor","scope","crew","crew_push","chute_top","map","plane","gauges","crate","cloud","arrow_l","arrow_r"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1211c";});
 // 단계별 값: 섬 수, 섬 사이 비행 시간(초), 고도(m), 속도(m/s), 바람(m/s 최소·최대), 섬 옆 어긋남(m)
 var LVS=[{n:4,gap:14,h:100,v:55,w0:1.5,w1:3,dx:10},{n:6,gap:11,h:150,v:60,w0:2,w1:4,dx:16},{n:8,gap:9,h:200,v:65,w0:3,w1:5,dx:20},{n:10,gap:8,h:220,v:70,w0:3,w1:6,dx:22}];
 var G=9.81,K0=0.0025,VT=18,KC=G/(VT*VT),TF=1.2,TO=0.7,DT=1/120,RT=24;   /* RT = 과녁 바깥 반지름(m) */
@@ -94,13 +94,19 @@ function thud(){try{tone(120,70,0.15,0.5);noise(0.1,600,150,0.3);}catch(e){}}
 // 입력: 노란 단추 = 투하, 그 밖은 좌우로 끌어 방향
 var dragX=null;
 function cpos(x,y){var r=cv.getBoundingClientRect();return{x:x-r.left,y:y-r.top};}
-function down(p){if(over||state!="fly")return 0;if(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15){drop();return 1;}if(p.y<H-GH-4){dragX=p.x;return 1;}return 0;}
+var AR=0;   /* 12-11 ◀ ▶ 단추 — 누르고 있는 동안 조준경이 좌우로 움직임 */
+function arPos(d){return{x:SCX+d*SR*0.86,y:SCY,r:Math.max(22,SR*0.14)};}
+function arHit(p){for(var d=-1;d<=1;d+=2){var a=arPos(d);if(Math.hypot(p.x-a.x,p.y-a.y)<a.r*1.2)return d;}return 0;}
+function drawArr(){if(state!="fly"||over)return;for(var d=-1;d<=1;d+=2){var a=arPos(d),n=d<0?"arrow_l":"arrow_r",k=AR==d?0.9:1,r=a.r*1.15*k;   /* 단추 그림 = 나노바나나 arrow_btn.png */
+ if(ok(n)){cx.save();if(AR==d)cx.filter="brightness(1.25)";cx.drawImage(img[n],a.x-r,a.y-r,r*2,r*2);cx.restore();}}}
+function down(p){if(over||state!="fly")return 0;if(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15){drop();return 1;}var ah=arHit(p);if(ah){AR=ah;return 1;}if(p.y<H-GH-4){dragX=p.x;return 1;}return 0;}
 function move(p){if(dragX==null)return;lat=Math.max(-45,Math.min(45,lat+(p.x-dragX)/K*0.6));dragX=p.x;}
-cv.addEventListener("touchstart",function(e){var t=e.touches[0];if(down(cpos(t.clientX,t.clientY)))e.preventDefault();},{passive:false});
-cv.addEventListener("touchmove",function(e){if(dragX!=null){e.preventDefault();var t=e.touches[0];move(cpos(t.clientX,t.clientY));}},{passive:false});
-cv.addEventListener("touchend",function(){dragX=null;});
+cv.addEventListener("touchstart",function(e){var t=e.touches[0],p=cpos(t.clientX,t.clientY);var onB=state=="fly"&&(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15||arHit(p));if(down(p)&&onB)e.preventDefault();},{passive:false});   /* 12-11 투하 단추만 막고, 위아래 끌기는 화면 스크롤 */
+cv.addEventListener("touchmove",function(e){if(dragX!=null){var t=e.touches[0];move(cpos(t.clientX,t.clientY));}},{passive:true});
+cv.addEventListener("touchcancel",function(){dragX=null;AR=0;});
+cv.addEventListener("touchend",function(){dragX=null;AR=0;});
 cv.addEventListener("mousedown",function(e){down(cpos(e.clientX,e.clientY));});
-addEventListener("mousemove",function(e){move(cpos(e.clientX,e.clientY));});addEventListener("mouseup",function(){dragX=null;});
+addEventListener("mousemove",function(e){move(cpos(e.clientX,e.clientY));});addEventListener("mouseup",function(){dragX=null;AR=0;});
 addEventListener("keydown",function(e){if(e.code=="Space"){e.preventDefault();if(state=="fly")drop();}if(e.code=="ArrowLeft")lat-=2;if(e.code=="ArrowRight")lat+=2;});
 var btnT=-9;
 function drop(){if(ci>=isl.length)return;ac();var s=isl[ci];s.dropped=1;ci++;btnT=tAll;pushT=tAll;
@@ -115,7 +121,7 @@ function pop(t,c,x,y,s){pops.push({t:t,c:c,x:x,y:y,s:s,a:0});}
 var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;b.className="on";clearTimeout(bT);bT=setTimeout(function(){b.className="";},2400);}
 // 진행
 var acc=0,last=performance.now();
-function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();requestAnimationFrame(tick);}
+function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(AR&&state=="fly"&&!over)lat=Math.max(-45,Math.min(45,lat+AR*20*dt));if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();drawArr();requestAnimationFrame(tick);}
 function stepAll(){tAll+=DT;P+=L.v*DT;
  crates.forEach(function(k){if(!k.done){stepC(k.c,wv(k.s,k.c.t));if(k.c.z<=0){k.c.z=0;k.done=1;land(k);}}});
  if(ci<isl.length&&!over){var s=isl[ci];if(s.y<P+L.lead-RT*3){s.res="miss";s.pts=0;ci++;streak=0;whisper(tr("gone"));upd();}}   /* 투하 없이 지나간 섬 */
