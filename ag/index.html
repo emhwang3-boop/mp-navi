@@ -235,4 +235,5 @@ function miniMap(x0,y0){im("map",x0,y0,BOX,BOX);var p=mapPts.map(function(q){ret
  var px=a[0]+(b[0]-a[0])*fr,py=a[1]+(b[1]-a[1])*fr,an=Math.atan2(b[1]-a[1],b[0]-a[0]),pw=BOX*0.26,ph=pw*63/96;
  cx.save();cx.translate(px,py);if(Math.cos(an)>0){cx.rotate(an);cx.scale(-1,1);}else cx.rotate(an+Math.PI);im("plane",-pw/2,-ph/2,pw,ph);cx.restore();}   /* 비행기 그림 머리 = 왼쪽 → 진행 방향으로 돌림 */
 start();requestAnimationFrame(tick);
-</script></body></html>
+</script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("top").getBoundingClientRect(),z=document.getElementById("wrap"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#play,#skip'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
+</body></html>
