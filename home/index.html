@@ -1794,6 +1794,7 @@ Promise.all([jget("regions.json"),jget("info.json"),mapLoad(NAVI_ROOT)]).then(fu
       if(o.id==="itB"){ var bg=o.querySelector(".big"); if(bg) bg.remove(); else o.remove(); return true; }   /* 🗣 통역 — 큰 글씨 → 판 차례로 (10-19) */
       if(o.classList.contains("trsheet")){ if(window.TRIP&&TRIP.close) TRIP.close(o.id); else o.remove(); return true; }
       o.remove(); if(o.id==="gfBox") document.documentElement.classList.remove("gflock"); if(o.id==="nrBox") document.documentElement.classList.remove("nrlock"); return true; }
+    if(window.GMBACK&&GMBACK()) return true;   /* 12-12 게임앱만 — 게임 화면에서 뒤로가기 = 홈 화면 (투어앱엔 GMBACK 없음) */
     var mm=document.getElementById("mm"); if(mm&&!mm.hidden){ mm.hidden=true; return true; }
     var r=document.getElementById("res"); if(r&&r.firstElementChild){ resClear(); return true; }
     if(window.DET){ detSet(false); return true; }
@@ -2018,7 +2019,7 @@ document.addEventListener("click",function(e){ try{ if(!DET||!_nm||!e.target.clo
 <script src="pg.js?v=1207l94b"></script>
 <script src="review.js?v=1110fx"></script>
 <script src="board.js?v=1110fx"></script>
-<script src="event.js?v=1212f"></script>
+<script src="event.js?v=1212g"></script>
 <script src="billboard.js?v=1021pl"></script>
 <script src="airport_i18n.js?v=1110fx"></script>
 <script src="airport.js?v=1111ap"></script>
@@ -2196,7 +2197,7 @@ document.addEventListener("click",function(e){ try{ if(!DET||!_nm||!e.target.clo
 <script>
 /* 버전 (사장님 11-07 「버전으로 관리하자」 「가」 1.0.5 모양) — 올릴 때마다 배포 도구(navi_fast)가 끝자리를 하나 올린다(version.json · 아래 APPV 를 같이)
    ⋮ 메뉴 맨 아래 「버전 1.0.5」 → 누르면 서버 최신(version.json)과 비교 · 쓰는 중 새 판이 올라오면 위에 「새 버전이 있어요 [새로 받기]」(10분마다·화면으로 돌아올 때 확인) */
-var APPV="1.0.202";
+var APPV="1.0.203";
 (function(){ var L6=function(o){ return o[window.LANG]||o.en; }, W={v:{ko:"버전",en:"Version",ja:"バージョン",zhs:"版本",zht:"版本",es:"Versión"},
   ok:{ko:"최신 버전이에요",en:"You're on the latest version",ja:"最新バージョンです",zhs:"已是最新版本",zht:"已是最新版本",es:"Tienes la última versión"},
   nw:{ko:"새 버전이 있어요",en:"A new version is available",ja:"新しいバージョンがあります",zhs:"有新版本",zht:"有新版本",es:"Hay una nueva versión"},
