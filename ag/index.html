@@ -18,7 +18,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
 <div id="intro"><video id="vid" src="intro.mp4?v=1211a" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
-<script src="i18n.js?v=1211c"></script>
+<script src="i18n.js?v=1212f"></script>
 <script>
 /* 12-11 보급 비행 (Supply Drop) — 설계서 tour_icons/airdrop/게임규칙_초안_1211.md
    물리: 투하 순간 비행기 속도 그대로 + 중력 9.81 + 공기 저항(속도² 비례) + 바람(상대 속도로 계산)
@@ -27,9 +27,9 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=AGT[LG]||AGT.en;function tr(k,o){var s=TX[k]||AGT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("skip").textContent=tr("skip");
 var lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0;
-var img={};["sea","island","cockpit","plane","gauges","crate","cloud","tri_y","tri_o","tri_r"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1212d";});
+var img={};["sea","island","cockpit","plane","gauges","crate","cloud","tri_y","tri_o","tri_r","chute_top","gull","boat","balloon","gust"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1212f";});
 // 단계별 값: 섬 수, 섬 사이 비행 시간(초), 고도(m), 속도(m/s), 바람(m/s 최소·최대), 섬 옆 어긋남(m)
-var LVS=[{n:4,gap:14,h:100,v:44,w0:1.5,w1:3,dx:10},{n:6,gap:11,h:150,v:48,w0:2,w1:4,dx:16},{n:8,gap:9,h:200,v:52,w0:3,w1:5,dx:20},{n:10,gap:8,h:220,v:56,w0:3,w1:6,dx:22}];
+var LVS=[{n:4,gap:10,h:100,v:44,w0:1.5,w1:3,dx:10},{n:6,gap:9,h:150,v:48,w0:2,w1:4,dx:16},{n:8,gap:8,h:200,v:52,w0:3,w1:5,dx:20},{n:10,gap:7,h:220,v:56,w0:3,w1:6,dx:22}];
 var G=9.81,K0=0.0025,VT=18,KC=G/(VT*VT),TF=1.2,TO=0.7,DT=1/120,RT=24;   /* RT = 과녁 바깥 반지름(m) */
 // 그날 같은 판은 누구나 같게: 날짜·단계·판 번호로 씨앗
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -53,12 +53,20 @@ size();addEventListener("resize",size);
 var L,score,streak,over,state,P,lat,isl,ci,crates,pops,mapPts,pushT,tAll=0,introOn=0;
 function start(){var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LVS[lv];engOff();score=0;streak=0;over=0;tl0=0;pops=[];crates=[];ci=0;lat=0;pushT=-9;
  var lead=simLand(c.h,c.v,function(){return{x:0,y:0};});L.lead=lead.y;
- isl=[];var y0=L.lead+c.v*8;
+ isl=[];var y0=L.lead+c.v*5;
  for(var i=0;i<c.n;i++){var sp=c.w0+(c.w1-c.w0)*r(),dir=r()*360,ws=(lv==0&&i>0)?isl[0].ws:sp,wd=(lv==0&&i>0)?isl[0].wd:dir;   /* 초급 = 바람 한 가지, 중급부터 섬마다 바뀜 */
   isl.push({y:y0+i*c.gap*c.v,x:(r()*2-1)*c.dx,ws:ws,wd:wd,rot:r()*Math.PI*2,fl:r()<0.5,cl:lv>=2&&r()<0.7?{x:(r()*2-1)*30,y:(r()*2-1)*25,s:0.8+r()*0.5}:null,ph:r()*6,res:null,pts:0});}
+ isl.forEach(function(s){var sg=r()<0.5?-1:1;   /* 12-12 훼방꾼: 초급 갈매기 가끔 · 중급 갈매기+배 · 고급 +열기구 · 전문가 갈매기 떼+배+열기구+돌풍 */
+  s.gull=(lv>0||r()<0.5)?{n:[3,4,5,8][lv],ph:(r()*2-1)*1.2,vx:sg*[10,12,13,15][lv],dy:(r()*2-1)*12}:null;
+  s.ship=lv>=1&&r()<0.8?{off:(r()<0.5?-1:1)*(100+r()*25),vy:(r()<0.5?-1:1)*(3+r()*2),y:(r()*2-1)*40,ph:r()*2-1}:null;   /* 배는 섬 옆 바다에서 오르내림 */
+  s.bal=lv>=2&&r()<0.6?{dx:(r()*2-1),ph:r()*6}:null;
+  s.gust=lv==3&&r()<0.6?{dn:0,t0:-9,a:(r()<0.5?-1:1)*(30+r()*30)}:null;});
  isl.forEach(function(s){var w=wv(s,0);s.pd=simLand(c.h,c.v,function(){return w;});s.pd.y-=L.lead;});   /* 바람 때문에 밀리는 만큼(점선) */
  mapPts=[];var a0=r()*6.28;for(var j=0;j<c.n;j++){var an=a0+j/c.n*6.283,rr=0.28+r()*0.1;mapPts.push([0.5+Math.cos(an)*rr,0.5+Math.sin(an)*rr*0.9]);}
  P=0;state="intro";document.getElementById("msg").textContent="";upd();showIntro();}
+function tP(s){return(P+L.lead-s.y)/L.v;}   /* 이 섬 과녁에 닿기까지(음수=전) 초 */
+function gullPos(s,j){var g=s.gull,t=tP(s),cx2=tgtX(s)+g.vx*(t+g.ph),sg=g.vx>0?1:-1;return{x:cx2-sg*j*9,y:s.y+g.dy+((j%2)?1:-1)*Math.ceil(j/2)*7};}
+function shipPos(s){var h=s.ship,t=tP(s);return{x:s.x+h.off,y:s.y+h.y+h.vy*(t+h.ph*3)};}
 function wv(s,t){var d=s.wd;if(lv==3)d+=40*Math.sin(t*0.5+s.ph);d*=Math.PI/180;return{x:s.ws*Math.sin(d),y:s.ws*Math.cos(d)};}   /* 전문가 = 떨어지는 도중에도 바람 방향이 바뀜 */
 function tgtX(s){return s.x+(lv==3?8*Math.sin(tAll*0.6+s.ph):0);}   /* 전문가 = 과녁이 좌우로 움직임 */
 // 도입 영상 (제한시간 안 흐름)
@@ -70,9 +78,9 @@ document.getElementById("play").onclick=function(){try{ac().resume();}catch(e){}
 vid.addEventListener("ended",endIntro);document.getElementById("skip").onclick=endIntro;
 // 시간
 function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}
-function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0})+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
-setInterval(function(){if(!over){upd();if(tl0&&tLeft()<=0&&state=="fly")finish(0);}},250);
-function finish(all){if(over)return;over=1;state="end";engOff();var b=all?Math.floor(tLeft()):0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
+function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0});}   /* 12-12 제한 시간 없앰 */
+setInterval(function(){if(!over){upd();}},250);
+function finish(all){if(over)return;over=1;state="end";engOff();var b=0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
  try{parent.postMessage({agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
 addEventListener("message",function(e){var d=e.data||{};if(d.aggo){if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4)lv=d.agl;start();return;}if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4&&d.agl!==lv){lv=d.agl;start();}});
 // 소리
@@ -110,8 +118,9 @@ addEventListener("mousemove",function(e){move(cpos(e.clientX,e.clientY));});addE
 addEventListener("keydown",function(e){if(e.code=="Space"){e.preventDefault();if(state=="fly")drop();}if(e.code=="ArrowLeft")lat-=2;if(e.code=="ArrowRight")lat+=2;});
 var btnT=-9;
 function drop(){if(ci>=isl.length)return;ac();var s=isl[ci];s.dropped=1;ci++;btnT=tAll;pushT=tAll;
- crates.push({s:s,c:{x:lat,y:P,z:L.h,vx:0,vy:L.v,vz:0,t:0}});thud();try{noise(0.4,300,1200,0.15,"bandpass");}catch(e){}}
+ crates.push({s:s,ax:lat,ay:P+L.lead,c:{x:lat,y:P,z:L.h,vx:0,vy:L.v,vz:0,t:0}});thud();try{noise(0.4,300,1200,0.15,"bandpass");}catch(e){}}
 function land(k){var s=k.s,c=k.c,dx=c.x-tgtX(s),dy=c.y-s.y,d=Math.hypot(dx,dy),pts=d<RT*0.26?50:Math.max(0,Math.round(50*(1-(d-RT*0.26)/(RT*0.74))));   /* 한가운데(안쪽 빨간 원) 50점 → 바깥으로 줄어 과녁 밖 0점 */
+ if(s.ship){var sp2=shipPos(s);if(Math.hypot(c.x-sp2.x,c.y-sp2.y)<12){pts=0;score=Math.max(0,score-10);s.onShip=1;pop(tr("ship"),"#ff8a8a",0,0,s);try{tone(220,110,0.4,0.25,"square");}catch(e){}}}   /* 배에 떨어지면 10점 감점 */
  s.res=pts>0?"hit":"miss";s.pts=pts;s.lx=c.x;s.ly=c.y;
  if(pts>0){streak++;score+=pts;var t=tr("hit",{p:pts});if(streak>=2){score+=streak*5;t+=" · "+tr("strk",{n:streak,p:streak*5});}pop(t,"#FFE14D",0,0,s);ding();}
  else{streak=0;pop(tr("miss"),"#fff",0,0,s);try{tone(300,150,0.3,0.2,"triangle");}catch(e){}
@@ -123,7 +132,10 @@ var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;
 var acc=0,last=performance.now();
 function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(AR&&state=="fly"&&!over){ARh+=dt;var asp=ARh<0.2?0:ARh<0.8?30:30+30*Math.min(1,(ARh-0.8)/0.4);lat=Math.max(-45,Math.min(45,lat+AR*asp*dt));}if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();drawArr();requestAnimationFrame(tick);}
 function stepAll(){tAll+=DT;P+=L.v*DT;
- crates.forEach(function(k){if(!k.done){stepC(k.c,wv(k.s,k.c.t));if(k.c.z<=0){k.c.z=0;k.done=1;land(k);}}});
+ crates.forEach(function(k){if(!k.done){stepC(k.c,wv(k.s,k.c.t));var s=k.s,c=k.c;
+  if(s.gull&&!k.bump&&Math.abs(c.z-45)<12&&Math.abs(tP(s))<7)for(var j=0;j<s.gull.n;j++){var g=gullPos(s,j);if(Math.hypot(c.x-g.x,c.y-g.y)<8){k.bump=1;c.vx+=(c.x>=g.x?1:-1)*9;c.vy+=(Math.random()-0.5)*6;whisper(tr("gull"));try{tone(1500,900,0.12,0.18,"sawtooth");tone(1300,800,0.12,0.15,"sawtooth",0.15);}catch(e){}break;}}   /* 갈매기에 부딪히면 옆으로 튕김 */
+  if(c.z<=0){c.z=0;k.done=1;land(k);}}});
+ if(ci<isl.length&&!over){var gs=isl[ci].gust;if(gs&&!gs.dn&&tP(isl[ci])>-2.6){var s2=isl[ci];gs.dn=1;gs.t0=tAll;s2.ws*=1.7;s2.wd+=gs.a;var w2=wv(s2,0);s2.pd=simLand(L.h,L.v,function(){return w2;});s2.pd.y-=L.lead;whisper(tr("gust"));try{noise(1.1,300,2200,0.35,"bandpass");}catch(e){}}}   /* 전문가 돌풍: 섬 앞에서 바람이 세지고 방향이 바뀜 */
  if(ci<isl.length&&!over){var s=isl[ci];if(s.y<P+L.lead-RT*3){s.res="miss";s.pts=0;ci++;streak=0;whisper(tr("gone"));upd();}}   /* 투하 없이 지나간 섬 */
  if(!over&&ci>=isl.length&&crates.every(function(k){return k.done;})&&isl.every(function(s){return s.res;}))finish(1);
  pops.forEach(function(p){p.a+=DT;});pops=pops.filter(function(p){return p.a<1.8;});}
@@ -146,9 +158,16 @@ function draw(){cx.clearRect(0,0,W,H);if(!L)return;
  isl.forEach(function(s){if(!s.cl)return;var y=sy(s.y+s.cl.y),x=sx(s.x+s.cl.x),w=WR*2.4*s.cl.s,h=w*210/385;if(y<-h||y>H+h)return;cx.globalAlpha=0.92;im("cloud",x-w/2,y-h/2,w,h);cx.globalAlpha=1;});
  // 떨어질 자리 점선 (초급·중급)
  if(ci<isl.length&&state=="fly"){var s=isl[ci],px=SCX+s.pd.x*K,py=SCY-s.pd.y*K;cx.save();cx.setLineDash([5,5]);cx.strokeStyle="rgba(229,57,53,.95)";cx.lineWidth=2.5;if(lv<=1){cx.beginPath();cx.moveTo(SCX,SCY);cx.lineTo(px,py);cx.stroke();}cx.beginPath();cx.arc(px,py,RT*K*0.3,0,7);cx.stroke();cx.restore();}
- // 떨어지는 보급품 (높을수록 크게, 조준경 가운데에서 떨어질 자리로)
- crates.forEach(function(k){if(k.done)return;var c=k.c,u=1-c.z/L.h,gx=sx(c.x),gyy=sy(c.y),x=SCX+(gx-SCX)*u,y=SCY+(gyy-SCY)*u,sz=RT*K*(0.9+2.6*(1-u));if(c.t<TF){sz*=0.55;}
-  if(c.t<TF){var cs=sz;im("crate",x-cs*0.36,y-cs*0.5,cs*0.73,cs);}else im("crate",x-sz*0.36,y-sz*0.8,sz*0.73,sz);});
+ // 12-12 배·갈매기 (조준경)
+ isl.forEach(function(s){if(Math.abs(tP(s))>9)return;
+  if(s.ship){var sp=shipPos(s),bw=30*K,bh=bw*119/260;cx.save();cx.translate(sx(sp.x),sy(sp.y));cx.rotate(s.ship.vy>0?-Math.PI/2:Math.PI/2);im("boat",-bw/2,-bh/2,bw,bh);cx.restore();}
+  if(s.gull)for(var j=0;j<s.gull.n;j++){var g=gullPos(s,j),gw=16*K,fl=0.7+0.3*Math.sin(tAll*13+j*1.7);cx.save();cx.translate(sx(g.x),sy(g.y));cx.rotate(s.gull.vx>0?Math.PI/2:-Math.PI/2);cx.scale(fl,1);im("gull",-gw/2,-gw/2,gw,gw*196/200);cx.restore();}});
+ // 떨어지는 보급품: 투하한 자리에서 낙하산이 확 펴진 뒤 사라짐 (조준경을 따라오지 않음)
+ crates.forEach(function(k){if(k.done)return;var c=k.c,x=sx(k.ax),y=sy(k.ay);
+  if(c.t<TF){var cs=RT*K*1.3*(1-c.t/TF*0.35);im("crate",x-cs*0.36,y-cs*0.5,cs*0.73,cs);}
+  else if(c.t<TF+0.9){var q=(c.t-TF)/0.9,cz=SR*(0.5+1.1*Math.sqrt(q));cx.globalAlpha=Math.max(0,1-q*q);im("chute_top",x-cz/2,y-cz/2,cz,cz);cx.globalAlpha=1;}});
+ // 돌풍
+ isl.forEach(function(s){var g=s.gust;if(!g||tAll-g.t0>1.6)return;var q=(tAll-g.t0)/1.6,gw=SR*2.4,gh=gw*198/500;cx.globalAlpha=Math.sin(q*Math.PI)*0.9;cx.save();cx.translate(SCX+(q-0.5)*SR*1.6*(g.a>0?1:-1),SCY);if(g.a<0)cx.scale(-1,1);im("gust",-gw/2,-gh/2,gw,gh);cx.restore();cx.globalAlpha=1;});
  // 십자선 + 조준경 테두리
  cx.strokeStyle="rgba(30,30,30,.75)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(SCX-WR,SCY);cx.lineTo(SCX+WR,SCY);cx.moveTo(SCX,SCY-WR);cx.lineTo(SCX,SCY+WR);cx.stroke();
  cx.restore();
@@ -181,7 +200,8 @@ function drawFwd(){cx.imageSmoothingQuality="high";var hor=CY0+400*CS,rb=CY0+590
  var ism=RT*1.2/0.125;
  for(var i=isl.length-1;i>=0;i--){var s=isl[i],d=s.y-P;if(d<D0*0.55||d>3200)continue;var y=hor+A/d,w=ism*f/d,h=Math.min(w,ism*A/(d*d)),x=W/2+(s.x-lat)*f/d;
   cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(3200-d)/700));cx.translate(x,y);cx.rotate(0);im("island",-w/2,-h/2,w,h);cx.restore();
-  var tx=W/2+(tgtX(s)-lat)*f/d,rx=Math.max(2,RT*f/d),ry=Math.max(1,RT*A/(d*d));cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(3200-d)/700));cx.translate(tx,y);cx.scale(1,ry/rx);rings(0,0,rx);cx.restore();}}
+  var tx=W/2+(tgtX(s)-lat)*f/d,rx=Math.max(2,RT*f/d),ry=Math.max(1,RT*A/(d*d));cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(3200-d)/700));cx.translate(tx,y);cx.scale(1,ry/rx);rings(0,0,rx);cx.restore();
+  if(s.bal){var db=d-260;if(db>D0*0.35){var bx=s.x+s.bal.dx*90,bh=26*f/db,bw2=bh*201/300,byy=hor-f*12/db+Math.sin(tAll*0.8+s.bal.ph)*bh*0.05;cx.globalAlpha=Math.max(0,Math.min(1,(3000-db)/600));im("balloon",W/2+(bx-lat)*f/db-bw2/2,byy-bh/2,bw2,bh);cx.globalAlpha=1;}}}}   /* 12-12 고급부터 열기구가 섬 앞을 가림 */
 /* 12-12 바닥 지도 — 앞창 난간과 조준경 사이 틈 모양, 비행에 따라 앞으로 흘러감 */
 var MC=document.createElement("canvas");MC.width=320;MC.height=240;var mcx=MC.getContext("2d");
 function drawMap(){var c=L,Wm=MC.width,Hm=MC.height,ah=c.gap*c.v*2.4,bk=c.gap*c.v*0.4,MX=Math.max(50,c.dx*2.6),ref=P+L.lead;
