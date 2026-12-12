@@ -122,4 +122,5 @@ function draw(){var g=geo();cx.clearRect(0,0,W,H);
  cx.fillStyle="#999";cx.font="13px system-ui";cx.textAlign="center";if(!drag&&!fly&&!over&&shots===10&&!splats.length){var t1=T("h1"),t2=T("h2"),ls=[t1,t2],fs=12;cx.font=fs+"px system-ui";while(fs>8&&Math.max(cx.measureText(t1).width,cx.measureText(t2).width)>W-16){fs--;cx.font=fs+"px system-ui";}for(var li2=0;li2<ls.length;li2++)cx.fillText(ls[li2],W/2,H-8-(ls.length-1-li2)*15);}
  requestAnimationFrame(draw);}
 start();draw();
-</script></body></html>
+</script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("top").getBoundingClientRect(),z=document.getElementById("c"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#again'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
+</body></html>
