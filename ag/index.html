@@ -16,7 +16,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 </style></head><body>
 <div id="top"><div id="info"></div></div>
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
-<div id="intro"><video id="vid" src="intro.mp4?v=1211a" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
+<div id="intro"><video id="vid" src="intro.mp4?v=1212c" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
 <script src="i18n.js?v=1212g"></script>
 <script>
@@ -74,9 +74,9 @@ var vid=document.getElementById("vid");
 var FIRST=1;   /* 앱을 처음 열 때는 ▶ 단추를 눌러야 영상·소리 시작 */
 function warm(){try{var a=ac();if(ENGB&&!ENGB.duration&&!ENGB._d){ENGB._d=1;a.decodeAudioData(ENGB.slice(0),function(b){ENGB=b;});}}catch(e){}for(var n in img){try{if(img[n].decode)img[n].decode().catch(function(){});}catch(e){}}}   /* 12-12 영상 도는 동안 엔진 소리·그림을 미리 풀어 둠 — 전환 때 버벅임 없게 */
 function showIntro(){introOn=1;setTimeout(warm,300);document.getElementById("intro").style.display="block";if(FIRST){FIRST=0;try{vid.pause();vid.currentTime=0;}catch(e){}document.getElementById("play").style.display="block";document.getElementById("skip").style.display="none";return;}document.getElementById("play").style.display="none";document.getElementById("skip").style.display="";try{vid.currentTime=0;}catch(e){}vid.muted=false;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;vid.play().catch(function(){endIntro();});});}
-function endIntro(){if(!introOn)return;introOn=0;warm();var ie=document.getElementById("intro");ie.style.transition="opacity .3s";ie.style.opacity="0";setTimeout(function(){try{vid.pause();}catch(e){}ie.style.display="none";ie.style.opacity="1";ie.style.transition="";},320);if(state=="intro"){state="fly";tl0=Date.now();engOn();}}
+function endIntro(){if(!introOn)return;introOn=0;try{vid.pause();}catch(e){}warm();var ie=document.getElementById("intro");ie.style.transition="opacity .3s";ie.style.opacity="0";setTimeout(function(){try{vid.pause();}catch(e){}ie.style.display="none";ie.style.opacity="1";ie.style.transition="";},320);if(state=="intro"){state="fly";tl0=Date.now();engOn();}}
 document.getElementById("play").onclick=function(){try{ac().resume();}catch(e){}showIntro();};
-vid.addEventListener("ended",endIntro);document.getElementById("skip").onclick=endIntro;
+vid.addEventListener("ended",endIntro);(function vcut(){try{if(introOn&&vid.currentTime>=12.5)endIntro();}catch(e){}requestAnimationFrame(vcut);})();   /* 12-12 영상 끝 0.4초(옛 게임 화면이 겹쳐지는 장면)는 안 보이게 12.5초에서 끊음 */document.getElementById("skip").onclick=endIntro;
 // 시간
 function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}
 function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0});}   /* 12-12 제한 시간 없앰 */
