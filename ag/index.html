@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:sy
 #wrap{position:relative;max-width:480px;margin:0 auto}
 canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 #msg{position:absolute;left:50%;top:40%;transform:translateX(-50%);white-space:normal;max-width:calc(100% - 20px);width:max-content;text-align:center;font-size:20px;font-weight:800;color:#B5B5B5;pointer-events:none}#msg:not(:empty){background:#fff;border:3px solid #B5B5B5;border-radius:22px;padding:6px 16px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
-#bub{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #B5B5B5;border-radius:16px;padding:6px 12px;font-size:14px;font-weight:700;color:#777;max-width:80%;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#bub{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #B5B5B5;border-radius:16px;padding:6px 12px;font-size:14px;font-weight:700;color:#777;max-width:80%;text-align:center;opacity:0;transition:opacity .1s;pointer-events:none}
 #bub.on{opacity:1}
 #intro{position:absolute;inset:0;background:#000;display:none;border-radius:12px;overflow:hidden}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
@@ -46,7 +46,7 @@ function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint"
  GW=W-8;GH=GW*290/755;var GT=H-GH-4+GH*52/290;CS=Math.min(W/768,GT/1010);CX0=(W-768*CS)/2;CY0=GT-1265*CS;   /* 12-12 조종석 그림 좌표 → 화면: X=ix*CS, Y=CY0+iy*CS */
  SCX=CX0+383*CS;SCY=CY0+984*CS;SR=216*CS/0.8;WR=SR*0.6;SH=SR;   /* 조준경 = 바닥 둥근 유리 */
  K=WR*0.4/RT;var gx=4,gy=H-GH-4;BTN={x:gx+651/755*GW,y:gy+145.5/290*GH,r:57.5/755*GW};
- document.getElementById("bub").style.top=(SCY+WR+6)+"px";setTimeout(postH,0);}
+ document.getElementById("bub").style.top=Math.round(Math.max(W*0.075*2.6,CY0+300*CS+W*0.075*1.3))+"px";setTimeout(postH,0);}
 function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({agH:hh},"*");}catch(e){}}
 size();addEventListener("resize",size);
 // 상태
@@ -120,14 +120,14 @@ var btnT=-9;
 function drop(){if(ci>=isl.length)return;ac();var s=isl[ci];s.dropped=1;ci++;btnT=tAll;pushT=tAll;
  crates.push({s:s,t0:tAll,ax:lat,ay:P+L.lead,c:{x:lat,y:P,z:L.h,vx:0,vy:L.v,vz:0,t:0}});thud();try{noise(0.4,300,1200,0.15,"bandpass");}catch(e){}}
 function land(k){var s=k.s,c=k.c,dx=c.x-tgtX(s),dy=c.y-s.y,d=Math.hypot(dx,dy),pts=d<RT*0.26?50:Math.max(0,Math.round(50*(1-(d-RT*0.26)/(RT*0.74))));   /* 한가운데(안쪽 빨간 원) 50점 → 바깥으로 줄어 과녁 밖 0점 */
- if(s.ship){var sp2=shipPos(s);if(Math.hypot(c.x-sp2.x,c.y-sp2.y)<18){pts=0;score=Math.max(0,score-10);s.onShip=1;pop(tr("ship"),"#ff8a8a",0,0,s);try{tone(220,110,0.4,0.25,"square");}catch(e){}}}   /* 배에 떨어지면 10점 감점 */
+ if(s.ship){var sp2=shipPos(s);if(Math.hypot(c.x-sp2.x,c.y-sp2.y)<18){pts=0;score=Math.max(0,score-10);s.onShip=1;try{tone(220,110,0.4,0.25,"square");}catch(e){}}}   /* 배에 떨어지면 10점 감점 */
  s.res=pts>0?"hit":"miss";s.pts=pts;s.lx=c.x;s.ly=c.y;
- if(pts>0){streak++;score+=pts;var t=tr("hit",{p:pts});if(streak>=2){score+=streak*5;t+=" · "+tr("strk",{n:streak,p:streak*5});}pop(t,"#FFE14D",0,0,s);RES={t:tAll,s:t,c:"#FFE14D",ok:1};ding();}
- else{streak=0;pop(tr("miss"),"#fff",0,0,s);RES={t:tAll,s:s.onShip?tr("ship"):tr("miss"),c:"#ffffff",ok:0};try{tone(300,150,0.3,0.2,"triangle");}catch(e){}
+ if(pts>0){streak++;score+=pts;var t=tr("hit",{p:pts});if(streak>=2){score+=streak*5;t+=" · "+tr("strk",{n:streak,p:streak*5});}RES={t:tAll,s:t,c:"#FFE14D",ok:1};ding();}
+ else{streak=0;RES={t:tAll,s:s.onShip?tr("ship"):tr("miss"),c:"#ffffff",ok:0};try{tone(300,150,0.3,0.2,"triangle");}catch(e){}
   whisper(Math.abs(dy)>=Math.abs(dx)?tr(dy>0?"wl":"we"):tr(dx>0?"wL":"wR"));}
  upd();}
 function pop(t,c,x,y,s){pops.push({t:t,c:c,x:x,y:y,s:s,a:0});}
-var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;b.className="on";clearTimeout(bT);bT=setTimeout(function(){b.className="";},2400);}
+var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;b.className="on";clearTimeout(bT);bT=setTimeout(function(){b.className="";},500);}
 // 진행
 var acc=0,last=performance.now();
 function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(AR&&state=="fly"&&!over){ARh+=dt;var asp=ARh<0.2?0:ARh<0.8?30:30+30*Math.min(1,(ARh-0.8)/0.4);lat=Math.max(-45,Math.min(45,lat+AR*asp*dt));}if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();drawArr();requestAnimationFrame(tick);}
@@ -176,7 +176,7 @@ function draw(){cx.clearRect(0,0,W,H);if(!L)return;
  if(CX0>0.5){cx.fillStyle="#4a3220";cx.fillRect(0,0,CX0+2,H);cx.fillRect(W-CX0-2,0,CX0+2,H);}if(ok("cockpit")){var cb=CY0+1376*CS;cx.drawImage(img.cockpit,CX0,CY0,768*CS,1376*CS);if(cb<H)cx.drawImage(img.cockpit,0,1300,768,76,CX0,cb-1,768*CS,H-cb+1);}   /* 12-12 마루를 화면 아래 끝까지 연장 */
  drawMap();
  // 12-12 투하 결과 표시 (조준경 위 가운데, 1.8초)
- if(RES&&tAll-RES.t<1.8){var q=(tAll-RES.t)/1.8,fs=Math.round(W*0.075),by=SCY-SR*0.55,al2=q<0.8?1:(1-q)/0.2;cx.save();cx.globalAlpha=al2;cx.font="900 "+fs+"px system-ui";cx.textAlign="center";var tw=cx.measureText(RES.s).width+fs*1.2,th=fs*1.7,sc2=q<0.12?0.7+q/0.12*0.3:1;cx.translate(SCX,by);cx.scale(sc2,sc2);
+ if(RES&&tAll-RES.t<0.5){var q=(tAll-RES.t)/0.5,fs=Math.round(W*0.075),by=Math.max(fs*1.3,CY0+300*CS),al2=q<0.8?1:(1-q)/0.2;   /* 12-12 조준경을 가리지 않게 앞창 하늘 자리, 0.5초 */cx.save();cx.globalAlpha=al2;cx.font="900 "+fs+"px system-ui";cx.textAlign="center";var tw=cx.measureText(RES.s).width+fs*1.2,th=fs*1.7,sc2=q<0.2?0.8+q:1;cx.translate(SCX,by);cx.scale(sc2,sc2);
   cx.fillStyle=RES.ok?"rgba(30,120,50,.88)":"rgba(150,30,30,.88)";cx.beginPath();if(cx.roundRect)cx.roundRect(-tw/2,-th/2,tw,th,th/2);else cx.rect(-tw/2,-th/2,tw,th);cx.fill();cx.lineWidth=3;cx.strokeStyle="rgba(255,240,200,.9)";cx.stroke();
   cx.fillStyle=RES.c;cx.fillText(RES.s,0,fs*0.35);cx.restore();}
  // 점수 글자
