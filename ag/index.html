@@ -72,8 +72,9 @@ function tgtX(s){return s.x+(lv==3?8*Math.sin(tAll*0.6+s.ph):0);}   /* 전문가
 // 도입 영상 (제한시간 안 흐름)
 var vid=document.getElementById("vid");
 var FIRST=1;   /* 앱을 처음 열 때는 ▶ 단추를 눌러야 영상·소리 시작 */
-function showIntro(){introOn=1;document.getElementById("intro").style.display="block";if(FIRST){FIRST=0;try{vid.pause();vid.currentTime=0;}catch(e){}document.getElementById("play").style.display="block";document.getElementById("skip").style.display="none";return;}document.getElementById("play").style.display="none";document.getElementById("skip").style.display="";try{vid.currentTime=0;}catch(e){}vid.muted=false;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;vid.play().catch(function(){endIntro();});});}
-function endIntro(){if(!introOn)return;introOn=0;try{vid.pause();}catch(e){}document.getElementById("intro").style.display="none";if(state=="intro"){state="fly";tl0=Date.now();engOn();}}
+function warm(){try{var a=ac();if(ENGB&&!ENGB.duration&&!ENGB._d){ENGB._d=1;a.decodeAudioData(ENGB.slice(0),function(b){ENGB=b;});}}catch(e){}for(var n in img){try{if(img[n].decode)img[n].decode().catch(function(){});}catch(e){}}}   /* 12-12 영상 도는 동안 엔진 소리·그림을 미리 풀어 둠 — 전환 때 버벅임 없게 */
+function showIntro(){introOn=1;setTimeout(warm,300);document.getElementById("intro").style.display="block";if(FIRST){FIRST=0;try{vid.pause();vid.currentTime=0;}catch(e){}document.getElementById("play").style.display="block";document.getElementById("skip").style.display="none";return;}document.getElementById("play").style.display="none";document.getElementById("skip").style.display="";try{vid.currentTime=0;}catch(e){}vid.muted=false;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;vid.play().catch(function(){endIntro();});});}
+function endIntro(){if(!introOn)return;introOn=0;warm();var ie=document.getElementById("intro");ie.style.transition="opacity .3s";ie.style.opacity="0";setTimeout(function(){try{vid.pause();}catch(e){}ie.style.display="none";ie.style.opacity="1";ie.style.transition="";},320);if(state=="intro"){state="fly";tl0=Date.now();engOn();}}
 document.getElementById("play").onclick=function(){try{ac().resume();}catch(e){}showIntro();};
 vid.addEventListener("ended",endIntro);document.getElementById("skip").onclick=endIntro;
 // 시간
@@ -200,7 +201,7 @@ function drawFwd(){cx.imageSmoothingQuality="high";var hor=CY0+400*CS,rb=CY0+590
  if(ok("cloud")){cx.globalAlpha=0.9;for(var i=0;i<4;i++){var cw=W*(0.38+0.08*(i%2)),chh=cw*210/385,x=(((i*0.37+tAll*0.006*(i+1))%1.5)-0.25)*W-lat*0.3,y=top+(hor-top)*(0.1+0.2*i);im("cloud",x-cw/2,y-chh/2,cw,chh);}cx.globalAlpha=1;}
  var D0=150,A=(rb-hor)*D0,f=A/L.h;
  if(ok("sea")){try{if(!SPAT)SPAT=cx.createPattern(img.sea,"repeat");var ih=img.sea.naturalHeight,iw=img.sea.naturalWidth,ppm=iw/(W*1.1/K);
-  for(var y=hor+1;y<rb;y+=2){var d=A/(y-hor),kx=f/d/ppm,v=(((-(P+d)*ppm)%ih)+ih)%ih;SPAT.setTransform(new DOMMatrix([kx,0,0,1,W/2-lat*ppm*kx,y-v]));cx.fillStyle=SPAT;cx.fillRect(0,y,W,2.5);}}catch(e){cx.fillStyle="#27abc2";cx.fillRect(0,hor,W,rb-hor);}}
+  var SST=W<600?3:2;for(var y=hor+1;y<rb;y+=SST){var d=A/(y-hor),kx=f/d/ppm,v=(((-(P+d)*ppm)%ih)+ih)%ih;SPAT.setTransform(new DOMMatrix([kx,0,0,1,W/2-lat*ppm*kx,y-v]));cx.fillStyle=SPAT;cx.fillRect(0,y,W,SST+0.5);}}catch(e){cx.fillStyle="#27abc2";cx.fillRect(0,hor,W,rb-hor);}}
  else{cx.fillStyle="#27abc2";cx.fillRect(0,hor,W,rb-hor);}
  var hz=cx.createLinearGradient(0,hor,0,hor+(rb-hor)*0.6);hz.addColorStop(0,"rgba(190,228,240,1)");hz.addColorStop(0.35,"rgba(120,200,225,.75)");hz.addColorStop(1,"rgba(60,170,200,0)");cx.fillStyle=hz;cx.fillRect(0,hor,W,(rb-hor)*0.6);
  var ism=RT*1.2/0.25;
