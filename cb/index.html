@@ -16,7 +16,7 @@ canvas{display:block;margin:0 auto}
 var LG=(new URLSearchParams(location.search).get("l")||"ko"),TX=CBT[LG]||CBT.en;function T(k,o){var s=TX[k]||CBT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";
 var LV=[[TX.lv[0],1],[TX.lv[1],1.35],[TX.lv[2],1.75],[TX.lv[3],2.2]],lv=Math.max(0,Math.min(3,+(new URLSearchParams(location.search).get("lv")||0)||0));
-var img={};["cannon","ball","splat1","splat2","board5","cannon_top","spark","gift","handle","soldier","soldier_fire","sign","koi","pole","h1","h2","h3","h4","obs","obsko"].forEach(function(n){img[n]=new Image();img[n].src=n+".png";});
+var img={};["ball","splat1","splat2","board5","cannon_top","spark","gift","handle","soldier","soldier_fire","sign","koi","pole","h1","h2","h3","h4","obs","obsko"].forEach(function(n){img[n]=new Image();img[n].src=n+".png";});
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S;
 function size(){W=Math.min(innerWidth,480);H=innerHeight-44;S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);}
 size();addEventListener("resize",size);
