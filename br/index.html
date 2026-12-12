@@ -5,7 +5,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 #app{max-width:480px;margin:0 auto;padding:0 4px 10px}
 #modes{display:flex;gap:6px;padding:8px 2px 4px}
 #modes button{flex:1 1 0;min-width:0;hyphens:auto;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:14px;padding:7px 2px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}
-#modes button.on{background:#4B5AFD;color:#fff}
+#modes button.on{background:#4B5AFD;color:#fff}html[lang=ko] #modes button{word-break:keep-all}
 #md{font-size:12px;color:#888;text-align:center;padding:2px 6px 6px;line-height:1.4}
 #info{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#4B5AFD;font-size:12.5px;padding:2px 4px 6px;min-height:20px}
 #info>span:first-child{white-space:nowrap}
@@ -263,4 +263,5 @@ function mpPanel(p){var h="";
 addEventListener("message",function(e){var d=e.data||{};if(d.brAcc){MP.acc=d.brAcc;if(MP.cb){var f=MP.cb;MP.cb=null;f();}return;}if(MODE==3&&(d.brgo||typeof d.brl==="number")){if(typeof d.brl==="number"&&d.brl>=0&&d.brl<4)lv=d.brl;return;}if(d.brDup){if(G&&G.mode==1&&G.phase==="final"){G.dupWait=0;G.dup=d.brDup;paint();}return;}if(d.brDupNo){if(G&&G.dupWait){G.dupWait=0;paint();}return;}if(d.brgo){if(typeof d.brl==="number"&&d.brl>=0&&d.brl<4)lv=d.brl;start();return;}if(typeof d.brl==="number"&&d.brl>=0&&d.brl<4&&d.brl!==lv){lv=d.brl;start();}});
 addEventListener("resize",function(){if(G)paint();});
 modesPaint();start();
-</script></body></html>
+</script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("info").getBoundingClientRect(),z=document.getElementById("panel"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#modes button,#bNx,#bAg'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
+</body></html>
