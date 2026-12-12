@@ -4,12 +4,12 @@
 html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#333;-webkit-user-select:none;user-select:none}
 #app{max-width:480px;margin:0 auto;padding:0 4px 10px}
 #modes{display:flex;gap:6px;padding:8px 2px 4px}
-#modes button{flex:1;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:14px;padding:7px 2px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}
+#modes button{flex:1 1 0;min-width:0;hyphens:auto;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:14px;padding:7px 2px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}
 #modes button.on{background:#4B5AFD;color:#fff}
 #md{font-size:12px;color:#888;text-align:center;padding:2px 6px 6px;line-height:1.4}
 #info{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#4B5AFD;font-size:12.5px;padding:2px 4px 6px;min-height:20px}
 #info>span:first-child{white-space:nowrap}
-#info>span{flex:1 1 0}#info .mid{flex:1.4 1 0;color:#444;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}#info .ct{text-align:right}
+#info>span{flex:1 1 0}#info .mid{flex:1.4 1 0;color:#444;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}#info .ct{text-align:right;white-space:nowrap}#info{display:grid!important;grid-template-columns:fit-content(34%) minmax(0,1fr) auto;column-gap:8px;line-height:1.2}#info>span:first-child{white-space:normal!important;text-align:left}#info .mid{min-width:0;display:block!important;white-space:normal!important;text-align:center;line-height:1.2}#info .mid *{display:inline}
 #tbl{position:relative;background:url(img/felt.webp?v=1211) center/100% 100% no-repeat;border-radius:16px;overflow:hidden}
 .av{position:absolute;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .av img{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -64,7 +64,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 <script>
 /* 12-11 브리지 (Bridge) — 세 방식(① 컴퓨터와 한 판 ② 오늘의 같은 패 ③ 플레이 퍼즐) × 네 단계 · 엔진 engine.js · 문구 i18n.js(19개 언어)
    그림 = 나노바나나(img/) · 카드 앞면 숫자·글자는 코드로 얹음 · 바깥(event.js)과 postMessage: {brH} 높이 · {brEnd,m,lv,sc} 점수 / 받기 {brl} 단계 · {brgo} 새 판 */
-var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=BRT[LG]||BRT.en;
+var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=BRT[LG]||BRT.en;try{document.documentElement.lang={zhs:"zh-Hans",zht:"zh-Hant"}[LG]||LG;}catch(e){}   /* 12-12 긴 낱말(독일어 등) 줄 끝 하이픈 나눔이 되게 */
 function tr(k,o){var s=TX[k]!=null?TX[k]:BRT.en[k];if(typeof s!=="string")return s;for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";
 var E=BRE,lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),MODE=0;try{MODE=Math.max(0,Math.min(3,+(localStorage.getItem("mpv_br_m")||0)||0));}catch(e){}
@@ -81,7 +81,10 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 /* ── 화면 크기 ── */
 var W,CW,CH,TH;
 function dims(){W=Math.min(472,document.getElementById("app").clientWidth-8);CW=Math.floor(Math.min(62,W/6.6));CH=Math.round(CW*1.42);TH=Math.round(CH*2+CW*0.62*1.42+CH*1.9+50);document.getElementById("tbl").style.height=TH+"px";}
-function postH(){try{parent.postMessage({brH:Math.ceil(document.getElementById("app").getBoundingClientRect().bottom+8)},"*");}catch(e){}}
+function modeFit(){var w=document.getElementById("modes");if(!w)return;var bs=[].slice.call(w.querySelectorAll("button")),k=bs.map(function(x){return x.textContent;}).join("|")+"|"+w.offsetWidth;if(w._k===k)return;w._k=k;   /* 12-12 긴 언어(러시아어 등) = 세 줄까지, 넘치면 네 단추 같은 크기로 글자를 줄임 */
+ for(var f=13;f>=8.5;f-=0.5){bs.forEach(function(x){x.style.fontSize=f+"px";});if(bs.every(function(x){return x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=Math.ceil(f*1.2)*3+18;}))break;}}
+addEventListener("resize",function(){setTimeout(modeFit,50);});
+function postH(){try{modeFit();}catch(e){}try{parent.postMessage({brH:Math.ceil(document.getElementById("app").getBoundingClientRect().bottom+8)},"*");}catch(e){}}
 
 /* ── 모드 단추 ── */
 function modesPaint(){var m=document.getElementById("modes");m.innerHTML=[0,1,2,3].map(function(i){return '<button type="button" data-m="'+i+'"'+(i==MODE?' class="on"':'')+'>'+esc(tr("m")[i])+'</button>';}).join("");document.getElementById("md").textContent=tr("md")[MODE];
@@ -182,7 +185,7 @@ function infoPaint(){var i=document.getElementById("info"),l="",r="",mid="";
   else if(G.mode==2&&G.pz)r=tr("tk",{a:G.ns,b:G.ew});
 
   if(G.mode!=2&&G.phase==="bid")r=esc(tr("dl"))+' '+esc(nm(G.dealer))+(E.vulOf(G.boardNo,0)?' · '+esc(tr("dir")[0])+'/'+esc(tr("dir")[2])+' '+esc(tr("vul")):'')+(E.vulOf(G.boardNo,1)?' · '+esc(tr("dir")[1])+'/'+esc(tr("dir")[3])+' '+esc(tr("vul")):'');
-  i.innerHTML='<span>'+esc(l)+(l?' · ':'')+'<span id="tm">'+esc(tr("el",{t:mss(elapsed())}))+'</span></span><span class="mid">'+mid+'</span><span class="ct">'+r+'</span>';}
+  i.innerHTML='<span>'+esc(l)+(l?' · ':'')+'<span id="tm">'+esc(tr("el",{t:mss(elapsed())}))+'</span></span><span class="mid">'+mid+'</span><span class="ct">'+r+'</span>';var m=i.querySelector('.mid');if(m){m.style.fontSize='';for(var f=12.5;f>=9&&m.scrollHeight>Math.ceil(f*1.2)*(f<=11.5?2:1)+2;f-=0.5)m.style.fontSize=f+'px';}}   /* 12-12 남북·동서 점수는 한 줄 그대로, 가운데 계약 글자를 줄여서 맞춤 */
 function aucH(){var cols=[3,0,1,2],rows=[],cells=[];for(var k=0;k<(G.dealer+1)%4;k++)cells.push("");
   var off=cols.indexOf(G.dealer);cells=[];for(k=0;k<off;k++)cells.push("");G.calls.forEach(function(c){cells.push(bidH(c));});
   for(k=0;k<cells.length;k+=4)rows.push('<tr>'+[0,1,2,3].map(function(j){return '<td>'+(cells[k+j]||"")+'</td>';}).join("")+'</tr>');
