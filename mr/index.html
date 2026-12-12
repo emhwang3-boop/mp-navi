@@ -191,14 +191,13 @@ function(){var o={btn:null,ph:"q",phi:0,TOL:[30,22,15,11][lv],burn:0,out:0};
   if(o.ph==="esc"){o.out+=dt;if(o.out>2.2&&!o.nx){o.nx=1;next();}}};
  o.draw=function(){cover(IM.s04_orbit,1.06+0.02*Math.sin(tAll*0.3),0.5,0.5);var Cx=W/2,Cy=H*0.42,R=W*0.3;
   cx.save();cx.strokeStyle="rgba(255,255,255,.7)";cx.lineWidth=1;cx.beginPath();cx.arc(Cx,Cy,R,0,7);cx.stroke();
-  var tz=Math.PI/2,tl=o.TOL*Math.PI/180*(lv===1?1.6:1);if(lv<=1){cx.strokeStyle=lv===0?"rgba(255,230,80,"+(0.6+0.3*Math.sin(tAll*6))+")":"rgba(255,230,80,.45)";cx.lineWidth=lv===0?8:5;cx.beginPath();cx.arc(Cx,Cy,R,tz-tl,tz+tl);cx.stroke();}
+  var tz=Math.PI/2,tl=o.TOL*Math.PI/180;{cx.strokeStyle=lv===0?"rgba(255,230,80,"+(0.6+0.3*Math.sin(tAll*6))+")":"rgba(255,230,80,.45)";cx.lineWidth=lv===0?8:5;cx.beginPath();cx.arc(Cx,Cy,R,tz-tl,tz+tl);cx.stroke();}
   cx.restore();spr(IM.earth,Cx,Cy,W*0.26,-tAll*0.15);spr(IM.moon,Cx,26,W*0.08);txt(tr("moonDir"),Cx+W*0.09,32,12,"#ddd","left");
   var rr=R+(o.ph==="esc"?o.out*o.out*W*0.12:0),px=Cx+Math.cos(o.phi)*rr,py=Cy+Math.sin(o.phi)*rr;cx.fillStyle="#fff";cx.beginPath();cx.arc(px,py,5,0,7);cx.fill();
   if(o.ph==="hold"||o.ph==="esc"){var g=cx.createRadialGradient(px,py,1,px,py,14);g.addColorStop(0,"rgba(120,180,255,.9)");g.addColorStop(1,"rgba(120,180,255,0)");cx.fillStyle=g;cx.beginPath();cx.arc(px,py,14,0,7);cx.fill();}
-  if(lv===3&&(o.ph==="hold"||o.ph==="orb")){bar(W*0.2,H*0.72,W*0.6,16,o.burn/4.5,"#74c0fc",tr("dv",{v:nf(Math.round(o.burn*100)/100)}));}
-  if(lv>=2&&o.ph==="orb")txt(tr("h4b"),W/2,H*0.7,13,"#fff");drawBtn(o.btn);};
+    if(lv>=2&&o.ph==="orb")txt(tr("h4b"),W/2,H*0.7,13,"#fff");drawBtn(o.btn);};
  function ang(){var d=((o.phi-Math.PI/2)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(d)*180/Math.PI;}
- o.press=function(){if(o.ph!=="orb")return;if(lv===3){o.ph="hold";o.a0=ang();tone(120,0.3,"sawtooth",0.08);return;}var d=ang();if(d<=o.TOL){o.ph="esc";o.btn=null;roar();acc("a4",25*(1-d/o.TOL)+3);msg(tr("good"),1000);}else{o.ph="x";o.btn=null;failS(tr("w4"));}};
+ o.press=function(){if(o.ph!=="orb")return;var d=ang();if(d<=o.TOL){o.ph="esc";o.btn=null;roar();acc("a4",25*(1-d/o.TOL)+3);msg(tr("good"),1000);}else{o.ph="x";o.btn=null;failS(tr("w4"));}};
  o.rel=function(){if(o.ph!=="hold")return;var d=o.a0,e=Math.abs(o.burn-3.1);if(d<=o.TOL&&e<=0.15){o.ph="esc";o.btn=null;roar();acc("a4",12.5*(1-d/o.TOL)+12.5*(1-e/0.15)+3);msg(tr("good"),1000);}else{o.ph="x";o.btn=null;failS(d>o.TOL?tr("w4"):tr("w4b",{v:nf(Math.round(o.burn*100)/100)}));}};
  return o;},
 /* 5 달로 가는 우주선 — 거리 38만 4천 km */
