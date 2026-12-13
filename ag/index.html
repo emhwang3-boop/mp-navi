@@ -107,15 +107,16 @@ var dragX=null;
 function cpos(x,y){var r=cv.getBoundingClientRect();return{x:x-r.left,y:y-r.top};}
 var AR=0,ARh=0;   /* 12-11 ◀ ▶ 단추 — 누르고 있는 동안 조준경이 좌우로 움직임 */
 function arPos(d){var tx=CX0+(d<0?97:670)*CS,ty=CY0+937*CS;return{x:tx,y:CY0+915*CS,r:Math.max(30,62*CS),tx:tx,ty:ty};}   /* 12-12 확정 그림: 레버 받침 + 음각 ◀ ▶ (97,937)·(670,937) */   /* 12-12 놋쇠 레버: by=받침 중심, y·r=누르는 자리 */
-function arHit(p){for(var d=-1;d<=1;d+=2){var a=arPos(d);if(Math.hypot(p.x-a.x,p.y-a.y)<a.r*1.2)return d;}return 0;}
+function arHit(p){for(var d=-1;d<=1;d+=2){var a=arPos(d);if(Math.hypot(p.x-a.tx,p.y-a.ty)<a.r*1.7)return d;}return 0;}
 function drawArr(){if(!ok("tri_g"))return;for(var d=-1;d<=1;d+=2){var a=arPos(d),on=AR==d&&state=="fly"&&!over,z=60*CS*(on?1.12:1);   /* 12-13 좌우 삼각형 2배 · 밝은 초록(바나나 그림) · 누르면 조금 커짐 */
  cx.save();cx.translate(a.tx,a.ty);if(d<0)cx.scale(-1,1);if(on){cx.shadowColor="#39ff14";cx.shadowBlur=18*CS;}cx.drawImage(img.tri_g,-z/2,-z/2,z,z);cx.restore();}}
 function down(p){if(over||state!="fly")return 0;if(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15){drop();return 1;}var ah=arHit(p);if(ah){AR=ah;ARh=0;lat=Math.max(-45,Math.min(45,lat+ah*3));return 1;}if(p.y<H-GH-4){dragX=p.x;return 1;}return 0;}
 function move(p){if(dragX==null)return;lat=Math.max(-45,Math.min(45,lat+(p.x-dragX)/K*0.6));dragX=p.x;}
-cv.addEventListener("touchstart",function(e){var t=e.touches[0],p=cpos(t.clientX,t.clientY);var onB=state=="fly"&&(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15||arHit(p));if(down(p)&&onB)e.preventDefault();},{passive:false});   /* 12-11 투하 단추만 막고, 위아래 끌기는 화면 스크롤 */
-cv.addEventListener("touchmove",function(e){if(dragX!=null){var t=e.touches[0];move(cpos(t.clientX,t.clientY));}},{passive:true});
-cv.addEventListener("touchcancel",function(){dragX=null;AR=0;});
-cv.addEventListener("touchend",function(){dragX=null;AR=0;});
+var ARid=null,DRid=null;   /* 12-13 손가락마다 따로: 삼각형 누른 손가락·끄는 손가락 */
+cv.addEventListener("touchstart",function(e){for(var q=0;q<e.changedTouches.length;q++){var t=e.changedTouches[q],p=cpos(t.clientX,t.clientY);var ah=state=="fly"&&arHit(p),onB=state=="fly"&&(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15||ah);if(!ah&&AR&&!onB)continue;var hadD=dragX;if(down(p)){if(ah)ARid=t.identifier;else if(dragX!=null&&hadD==null)DRid=t.identifier;if(onB)e.preventDefault();}}},{passive:false});   /* 12-11 투하 단추만 막고, 위아래 끌기는 화면 스크롤 */
+cv.addEventListener("touchmove",function(e){if(dragX!=null){for(var q=0;q<e.touches.length;q++){var t=e.touches[q];if(t.identifier==DRid){move(cpos(t.clientX,t.clientY));break;}}}},{passive:true});
+function tEnd(e){for(var q=0;q<e.changedTouches.length;q++){var id=e.changedTouches[q].identifier;if(id==ARid){AR=0;ARid=null;}if(id==DRid){dragX=null;DRid=null;}}if(!e.touches.length){AR=0;ARid=null;dragX=null;DRid=null;}}
+cv.addEventListener("touchcancel",tEnd);cv.addEventListener("touchend",tEnd);
 cv.addEventListener("mousedown",function(e){down(cpos(e.clientX,e.clientY));});
 addEventListener("mousemove",function(e){move(cpos(e.clientX,e.clientY));});addEventListener("mouseup",function(){dragX=null;AR=0;});
 addEventListener("keydown",function(e){if(e.code=="Space"){e.preventDefault();if(state=="fly")drop();}if(e.code=="ArrowLeft")lat-=2;if(e.code=="ArrowRight")lat+=2;});
@@ -133,7 +134,7 @@ function pop(t,c,x,y,s){pops.push({t:t,c:c,x:x,y:y,s:s,a:0});}
 var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;b.className="on";clearTimeout(bT);bT=setTimeout(function(){b.className="";},500);}
 // 진행
 var acc=0,last=performance.now();
-function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(AR&&state=="fly"&&!over){ARh+=dt;var asp=ARh<0.2?0:ARh<0.8?30:30+30*Math.min(1,(ARh-0.8)/0.4);lat=Math.max(-45,Math.min(45,lat+AR*asp*dt));}if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();drawArr();requestAnimationFrame(tick);}
+function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(AR&&state=="fly"&&!over){ARh+=dt;var asp=ARh<0.6?30:30+30*Math.min(1,(ARh-0.6)/0.4);   /* 12-13 처음 멈춤 없앰 */lat=Math.max(-45,Math.min(45,lat+AR*asp*dt));}if(state=="fly"||state=="end"){acc+=dt;while(acc>=DT){acc-=DT;stepAll();}}draw();drawArr();requestAnimationFrame(tick);}
 function stepAll(){tAll+=DT;P+=L.v*DT;
  crates.forEach(function(k){for(var wq=0;wq<[3,5,7,10][lv]&&!k.done;wq++){stepC(k.c,wv(k.s,k.c.t));var s=k.s,c=k.c;   /* 12-12 낙하 시간만 빠르게(난이도별 3·5·7·10배) — 떨어지는 곳은 그대로 */
   if(s.gull&&!k.bump&&Math.abs(c.z-45)<12&&Math.abs(tP(s))<7)for(var j=0;j<s.gull.n;j++){var g=gullPos(s,j);if(Math.hypot(c.x-g.x,c.y-g.y)<12){k.bump=1;c.vx+=(c.x>=g.x?1:-1)*9;c.vy+=(Math.random()-0.5)*6;whisper(tr("gull"));try{tone(1500,900,0.12,0.18,"sawtooth");tone(1300,800,0.12,0.15,"sawtooth",0.15);}catch(e){}break;}}   /* 갈매기에 부딪히면 옆으로 튕김 */
