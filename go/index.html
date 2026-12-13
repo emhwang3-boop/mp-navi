@@ -6,7 +6,8 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 #modes{display:flex;gap:6px;padding:8px 2px 4px}
 #modes button{flex:1 1 0;min-width:0;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:14px;padding:7px 2px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}
 #modes button.on{background:#4B5AFD;color:#fff}html[lang=ko] #modes button{word-break:keep-all}
-#info{padding:19px 0 0}
+#info{padding:19px 0 0;position:relative}
+#spk{position:absolute;right:6px;top:calc(19px + min(66vw,284px)*444/720*0.42);width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;z-index:5;-webkit-tap-highlight-color:transparent}#spk img{width:100%;height:100%;display:block;pointer-events:none}   /* 12-13 사장님 오목 전용 소리 끄기(go_mute) — 시계 오른쪽 · 나노바나나 스피커 그림 on/off */
 #clk{position:relative;width:min(66%,284px);margin:0 auto;aspect-ratio:720/444}
 #clk img{position:absolute;display:block;pointer-events:none}
 #clk .body{left:0;top:0;width:100%;height:100%;z-index:1}
@@ -44,7 +45,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 #fl{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:3px solid #4B5AFD;border-radius:16px;padding:8px 14px;font-weight:900;color:#4B5AFD;display:none;z-index:9}
 </style></head><body><div id="app">
 <div id="modes"></div>
-<div id="info"><div id="clk"><img class="bt" id="bB" src="btn_b.webp?v=1213c" alt=""><img class="bt" id="bW" src="btn_w.webp?v=1213c" alt=""><img class="body" src="clock_body.webp?v=1213c" alt=""><div class="ring" id="rL"></div><div class="ring" id="rR"></div><img class="hd" id="hL" src="hand.webp?v=1213" alt=""><img class="hd" id="hR" src="hand.webp?v=1213" alt=""></div>
+<div id="info"><button id="spk" type="button" aria-label="sound"><img id="spkI" src="spk_on.webp?v=1213m" alt=""></button><div id="clk"><img class="bt" id="bB" src="btn_b.webp?v=1213c" alt=""><img class="bt" id="bW" src="btn_w.webp?v=1213c" alt=""><img class="body" src="clock_body.webp?v=1213c" alt=""><div class="ring" id="rL"></div><div class="ring" id="rR"></div><img class="hd" id="hL" src="hand.webp?v=1213" alt=""><img class="hd" id="hR" src="hand.webp?v=1213" alt=""></div>
 <div id="who"><span id="wL"></span><span id="wR"></span></div></div>
 <div id="msg"></div>
 <div id="bd"><canvas id="cv" width="1680" height="1680"></canvas></div>
@@ -122,7 +123,10 @@ function whoPaint(){var nm=G&&G.nm||[tr("me"),tr("com")];$("wL").innerHTML='<b s
 function newGame(){TOK++;HID++;G={mode:0,hn:0,hint:-1,lv:lv,b:new Array(NN).fill(0),turn:1,me:1,hist:[],over:null,t0:0,started:0,last:-1,line:null,nm:[tr("me"),tr("com")]};z1();paint();}
 function moves(p){var n=0;for(var i=0;i<NN;i++)if(G.b[i]===p)n++;return n;}
 /* 12-13 사장님 효과음 — 돌 놓을 때(나·컴퓨터·대결 상대) go_stone · 이기면 go_win · 지면(30초 시간패 포함) go_lose · ☰ 메뉴 「소리」(pz_snd) 끄면 안 남 */
-var SAC=null,SBUF={};function sndOn(){try{return localStorage.getItem("pz_snd")!=="0";}catch(e){return true;}}
+var SAC=null,SBUF={};function goMute(){try{return localStorage.getItem("go_mute")==="1";}catch(e){return false;}}
+function sndOn(){if(goMute())return false;try{return localStorage.getItem("pz_snd")!=="0";}catch(e){return true;}}
+function spkPaint(){var i=document.getElementById("spkI");if(i)i.src=(goMute()?"spk_off":"spk_on")+".webp?v=1213m";}
+(function(){var b=document.getElementById("spk");if(!b)return;b.onclick=function(e){e.stopPropagation();try{localStorage.setItem("go_mute",goMute()?"0":"1");}catch(x){}spkPaint();};spkPaint();new Image().src="spk_off.webp?v=1213m";})();
 function sAC(){if(!SAC)try{SAC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}return SAC;}
 ["stone","win","lose"].forEach(function(k){fetch("go_"+k+".mp3?v=1213s").then(function(r){return r.arrayBuffer();}).then(function(x){SBUF[k]=x;}).catch(function(){});});
 function sfx(k,dl){window.SFXLOG&&SFXLOG.push(k);if(!sndOn())return;try{var a=sAC(),x=SBUF[k];if(!a||!x)return;if(a.state==="suspended")a.resume();var go=function(b){var o=a.createBufferSource();o.buffer=b;o.connect(a.destination);o.start(a.currentTime+(dl||0));};if(x.duration)go(x);else if(!x._d){x._d=1;a.decodeAudioData(x.slice(0),function(b){SBUF[k]=b;go(b);});}}catch(e){}}
