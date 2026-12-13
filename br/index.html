@@ -59,7 +59,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 <div id="tbl"><div id="msg"></div></div>
 <div id="panel"></div>
 </div>
-<script src="i18n.js?v=1212r"></script>
+<script src="i18n.js?v=1213go"></script>
 <script src="engine.js?v=1211h"></script>
 <script>
 /* 12-11 브리지 (Bridge) — 세 방식(① 컴퓨터와 한 판 ② 오늘의 같은 패 ③ 플레이 퍼즐) × 네 단계 · 엔진 engine.js · 문구 i18n.js(19개 언어)
@@ -191,7 +191,7 @@ function aucH(){var cols=[3,0,1,2],rows=[],cells=[];for(var k=0;k<(G.dealer+1)%4
   for(k=0;k<cells.length;k+=4)rows.push('<tr>'+[0,1,2,3].map(function(j){return '<td>'+(cells[k+j]||"")+'</td>';}).join("")+'</tr>');
   return '<table id="auc"><tr>'+cols.map(function(p){return '<th'+(p==2?' style="background:#FFD43B;color:#333"':'')+'>'+esc(nm(p))+'</th>';}).join("")+'</tr>'+(rows.join("")||'<tr><td colspan="4"></td></tr>')+'</table>';}
 function panelPaint(){var p=document.getElementById("panel"),h="";
-  if(G.mode==3&&(G.phase==="lobby"||G.phase==="nolog"||G.phase==="wait"||G.phase==="conn")){mpPanel(p);return;}
+  if(G.mode==3&&(G.phase==="lobby"||G.phase==="nolog"||G.phase==="wait"||G.phase==="conn"||G.phase==="nick"||G.phase==="full")){mpPanel(p);return;}
   if(G.mode==3&&G.phase==="end"&&G.last&&G.last.po)h='<div class="res"><div class="big">'+esc(tr("po").split(" — ")[0])+'</div></div>'+(G.ready?'<div id="tip">'+esc(tr("qnx"))+'</div>':'<div class="btns"><button type="button" class="g" id="bNx">'+esc(tr("next"))+'</button></div>');
   else if(G.mode==2){if(G.phase==="pzmk")h='<div id="tip">'+esc(tr("mk"))+'</div>';
     else if(G.phase==="final")h='<div class="res"><div class="big">'+esc(tr("pzE",{k:G.pzok,m:PZN,t:mss(elapsed()),p:G.total}))+'</div></div><div class="btns"><button type="button" class="g" id="bAg">'+esc(tr("again"))+'</button></div>';
@@ -221,13 +221,14 @@ function mpBlank(ph){G.phase=ph;G.H=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.
 function mpStart(){G={mode:3,lv:lv,board:0,res:[],hist:[]};mpBlank("conn");tickOn();paint();
   mpAcc(function(){if(G.mode!=3)return;if(!MP.acc.sess||/^g1\./.test(MP.acc.sess)){mpBlank("nolog");paint();return;}
     mpPost("/npg/brr/rec").then(function(j){if(j&&j.ok){MP.rec=j;}else if(j&&j.err){mpBlank("nolog");}if(G.phase==="lobby"||G.phase==="nolog")paint();}).catch(function(){});
-    if(MP.room0){var r=MP.room0;MP.room0="";mpJoin(r);}else{mpBlank("lobby");paint();}});}
+    mpPost("/npg/nick").then(function(j){if(G.mode!=3)return;if(j&&j.ok&&!j.nk){mpBlank("nick");paint();return;}mpGo();}).catch(function(){mpGo();});});}   /* 12-13 처음 대결이면 닉네임부터 */
+function mpGo(){if(MP.room0){var r=MP.room0;MP.room0="";mpJoin(r);}else{mpBlank("lobby");paint();}}
 function mpClose(){MP.left=1;if(MP.ws){try{MP.ws.close();}catch(e){}}MP.ws=null;MP.room="";}
 function mpSend(o){if(MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o));}
 function mpLeave(){mpSend({t:"leave"});mpClose();MP.err="";mpBlank("lobby");paint();mpPost("/npg/brr/rec").then(function(j){if(j&&j.ok){MP.rec=j;if(G.phase==="lobby")paint();}}).catch(function(){});}
 function mpJoin(room){mpClose();MP.left=0;MP.got=0;MP.room=room;MP.err="";if(G.phase!=="wait")mpBlank("conn");paint();
   var ws=new WebSocket(MP.acc.hub.replace(/^http/,"ws")+"/npg/brr/ws?room="+room+"&sess="+encodeURIComponent(MP.acc.sess));MP.ws=ws;
-  ws.onmessage=function(e){if(ws!==MP.ws)return;var m;try{m=JSON.parse(e.data);}catch(er){return;}if(m.t==="err"){if(m.err==="taken"||m.err==="busy")flash(tr("qtaken"),1500);return;}if(m.t==="st"){MP.got=1;MP.fail=0;mpState(m);}};
+  ws.onmessage=function(e){if(ws!==MP.ws)return;var m;try{m=JSON.parse(e.data);}catch(er){return;}if(m.t==="full"){MP.left=1;MP.ws=null;MP.room="";try{ws.close();}catch(er){}mpBlank("full");paint();return;}if(m.t==="err"){if(m.err==="taken"||m.err==="busy")flash(tr("qtaken"),1500);return;}if(m.t==="st"){MP.got=1;MP.fail=0;mpState(m);}};
   ws.onclose=function(){if(ws!==MP.ws||MP.left||G.mode!=3)return;MP.ws=null;if(!MP.got){MP.fail++;if(MP.fail>=2){MP.fail=0;MP.room="";MP.err=tr("qnf");mpBlank("lobby");paint();return;}}
     flash(tr("qoff"),1800);setTimeout(function(){if(!MP.left&&G.mode==3&&MP.room===room)mpJoin(room);},2000);};}
 function mpState(v){var me=v.me>=0?v.me:2,rot=function(p){return (p-me+6)%4;};G.me=me;G.mySeat=v.me;G.seats=[null,null,null,null];v.seats.forEach(function(x,s){G.seats[rot(s)]=x;});G.rawSeats=v.seats;
@@ -243,6 +244,8 @@ function mpCopy(t){var ok=function(){flash(tr("qcp"),1000);};try{navigator.clipb
   function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok();}catch(er){}document.body.removeChild(a);}}
 function mpPanel(p){var h="";
   if(G.phase==="conn")h='<div id="tip">'+esc(tr("qconn"))+'</div>';
+  else if(G.phase==="full")h='<div class="res"><div class="big">'+esc(tr("qfull"))+'</div></div><div class="btns"><button type="button" class="g" id="qBk">'+esc(tr("qback"))+'</button></div>';   /* 12-13 */
+  else if(G.phase==="nick")h='<div id="tip"><b>'+esc(tr("qnk"))+'</b></div>'+(MP.err?'<div id="tip" style="color:#E03131">'+esc(MP.err)+'</div>':'')+'<div class="mpi"><input id="qNk" maxlength="20" placeholder="'+esc(tr("qnkph"))+'"><button type="button" class="w" id="qNkOk" style="flex:0 0 32%;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:12px;font-weight:900;font-size:15px">'+esc(tr("qnkok"))+'</button></div>';
   else if(G.phase==="nolog")h='<div class="res">'+esc(tr("qlogin"))+'</div>';
   else if(G.phase==="lobby"){h=(MP.rec?'<div id="tip">'+esc(tr("qwl",{n:MP.rec.n,w:MP.rec.w}))+'</div>':'')+(MP.err?'<div id="tip" style="color:#E03131">'+esc(MP.err)+'</div>':'')+
     '<div class="btns"><button type="button" class="g" id="qMk">'+esc(tr("qmk"))+'</button><button type="button" id="qAny">'+esc(tr("qany"))+'</button></div>'+
@@ -256,6 +259,9 @@ function mpPanel(p){var h="";
   if(g("qMk"))g("qMk").onclick=function(){mpPost("/npg/brr/new").then(function(j){if(j&&j.ok)mpJoin(j.room);else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnf");panelPaint();}}).catch(function(){});};
   if(g("qAny"))g("qAny").onclick=function(){mpPost("/npg/brr/any").then(function(j){if(j&&j.ok)mpJoin(j.room);else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnf");panelPaint();}}).catch(function(){});};
   if(g("qJn"))g("qJn").onclick=function(){var v=(g("qNo").value||"").replace(/\D/g,"");if(/^\d{4}$/.test(v))mpJoin(v);else{MP.err=tr("qnf");panelPaint();}};
+  if(g("qBk"))g("qBk").onclick=function(){MP.err="";mpBlank("lobby");paint();};
+  if(g("qNkOk"))g("qNkOk").onclick=function(){var v=(g("qNk").value||"").replace(/\s+/g," ").trim();if(!v||Array.from(v).length>10){MP.err=tr("qnkbad");panelPaint();return;}
+    mpPost("/npg/nick",{nk:v}).then(function(j){if(j&&j.ok){MP.err="";mpGo();}else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnkbad");panelPaint();}}).catch(function(){});};
   if(g("qLk"))g("qLk").onclick=function(){mpCopy(mpLink());};
   if(g("bLv"))g("bLv").onclick=mpLeave;
   [].forEach.call(p.querySelectorAll("[data-st]"),function(b){b.onclick=function(){mpSend({t:"seat",s:+b.dataset.st});};});}
