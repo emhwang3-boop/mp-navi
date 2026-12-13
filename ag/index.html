@@ -39,6 +39,8 @@ function roundNo(){var k="ag_r_"+today()+"_"+lv,n=0;try{n=+(localStorage.getItem
 function kAt(t){return t<TF?K0:(t<TF+TO?K0+(KC-K0)*(t-TF)/TO:KC);}
 function stepC(c,w){var rx=c.vx-w.x,ry=c.vy-w.y,rz=c.vz,sp=Math.sqrt(rx*rx+ry*ry+rz*rz),k=kAt(c.t);
  c.vx-=k*sp*rx*DT;c.vy-=k*sp*ry*DT;c.vz+=(-G-k*sp*rz)*DT;c.x+=c.vx*DT;c.y+=c.vy*DT;c.z+=c.vz*DT;c.t+=DT;}
+function pdIn(pd){if(!K)return 1;var ex=pd.x*K/(208*CS),ey=pd.y*K/(166*CS);return ex*ex+ey*ey<=1;}   /* 12-13 점선 동그라미 가운데가 보이는 조준경 유리(놋쇠 테 안쪽 타원, 가로 약 208·세로 약 166) 안에 있는지 = 동그라미 절반 이상 보임 */
+function fitPd(s,h,v,lead){for(var i=0;i<60;i++){var w=wv(s,0);s.pd=simLand(h,v,function(){return w;});s.pd.y-=lead;if(lv<2||pdIn(s.pd))break;s.ws*=0.94;}}   /* 12-13 고급·전문가: 바람·돌풍이 동그라미를 조준경 밖으로 밀어내지 않게 바람 세기만 줄임(동그라미 = 실제 떨어질 자리 그대로) */
 function simLand(h,v,wf){var c={x:0,y:0,z:h,vx:0,vy:v,vz:0,t:0};while(c.z>0&&c.t<60)stepC(c,wf(c.t));return{x:c.x,y:c.y,t:c.t};}
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,K,SCX,SCY,SR,WR,SH,BOX=0,GH,GW,BTN,CS,CY0,CX0=0;
 function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||50;H=Math.max(420,Math.min(Math.round(W*1.78),innerHeight-44-hh));
@@ -61,7 +63,7 @@ function start(){RES=null;var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LV
   s.ship=lv>=1&&r()<0.8?{off:(r()<0.5?-1:1)*(48+r()*20),vy:(r()<0.5?-1:1)*(3+r()*2),y:(r()*2-1)*40,ph:r()*2-1}:null;   /* 배는 섬 옆 바다에서 오르내림 */
   s.bal=lv>=2&&r()<0.6?{dx:(r()*2-1),ph:r()*6}:null;
   s.gust=lv==3&&r()<0.6?{dn:0,t0:-9,a:(r()<0.5?-1:1)*(30+r()*30)}:null;});
- isl.forEach(function(s){var w=wv(s,0);s.pd=simLand(c.h,c.v,function(){return w;});s.pd.y-=L.lead;});   /* 바람 때문에 밀리는 만큼(점선) */
+ isl.forEach(function(s){fitPd(s,c.h,c.v,L.lead);});   /* 바람 때문에 밀리는 만큼(점선) */
  mapPts=[];var a0=r()*6.28;for(var j=0;j<c.n;j++){var an=a0+j/c.n*6.283,rr=0.28+r()*0.1;mapPts.push([0.5+Math.cos(an)*rr,0.5+Math.sin(an)*rr*0.9]);}
  P=0;state="intro";document.getElementById("msg").textContent="";upd();showIntro();}
 function tP(s){return(P+L.lead-s.y)/L.v;}   /* 이 섬 과녁에 닿기까지(음수=전) 초 */
@@ -136,7 +138,7 @@ function stepAll(){tAll+=DT;P+=L.v*DT;
  crates.forEach(function(k){for(var wq=0;wq<[3,5,7,10][lv]&&!k.done;wq++){stepC(k.c,wv(k.s,k.c.t));var s=k.s,c=k.c;   /* 12-12 낙하 시간만 빠르게(난이도별 3·5·7·10배) — 떨어지는 곳은 그대로 */
   if(s.gull&&!k.bump&&Math.abs(c.z-45)<12&&Math.abs(tP(s))<7)for(var j=0;j<s.gull.n;j++){var g=gullPos(s,j);if(Math.hypot(c.x-g.x,c.y-g.y)<12){k.bump=1;c.vx+=(c.x>=g.x?1:-1)*9;c.vy+=(Math.random()-0.5)*6;whisper(tr("gull"));try{tone(1500,900,0.12,0.18,"sawtooth");tone(1300,800,0.12,0.15,"sawtooth",0.15);}catch(e){}break;}}   /* 갈매기에 부딪히면 옆으로 튕김 */
   if(c.z<=0){c.z=0;k.done=1;land(k);}}});
- if(ci<isl.length&&!over){var gs=isl[ci].gust;if(gs&&!gs.dn&&tP(isl[ci])>-2.6){var s2=isl[ci];gs.dn=1;gs.t0=tAll;s2.ws*=1.7;s2.wd+=gs.a;var w2=wv(s2,0);s2.pd=simLand(L.h,L.v,function(){return w2;});s2.pd.y-=L.lead;whisper(tr("gust"));try{noise(1.1,300,2200,0.35,"bandpass");}catch(e){}}}   /* 전문가 돌풍: 섬 앞에서 바람이 세지고 방향이 바뀜 */
+ if(ci<isl.length&&!over){var gs=isl[ci].gust;if(gs&&!gs.dn&&tP(isl[ci])>-2.6){var s2=isl[ci];gs.dn=1;gs.t0=tAll;s2.ws*=1.7;s2.wd+=gs.a;fitPd(s2,L.h,L.v,L.lead);whisper(tr("gust"));try{noise(1.1,300,2200,0.35,"bandpass");}catch(e){}}}   /* 전문가 돌풍: 섬 앞에서 바람이 세지고 방향이 바뀜 */
  if(ci<isl.length&&!over){var s=isl[ci];if(s.y<P+L.lead-RT*3){s.res="miss";s.pts=0;ci++;streak=0;whisper(tr("gone"));upd();}}   /* 투하 없이 지나간 섬 */
  if(!over&&ci>=isl.length&&crates.every(function(k){return k.done;})&&isl.every(function(s){return s.res;}))finish(1);
  pops.forEach(function(p){p.a+=DT;});pops=pops.filter(function(p){return p.a<1.8;});}
