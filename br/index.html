@@ -49,6 +49,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 .res{background:#fff;border-radius:14px;padding:10px;text-align:center;font-weight:800;line-height:1.6;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .res .big{font-size:20px;color:#4B5AFD}
 #tm{font-variant-numeric:tabular-nums}
+.rh{font-weight:900;color:#4B5AFD;font-size:14px;padding:8px 4px 0}.rl{background:#fff;border-radius:14px;overflow:hidden;margin:6px 0;border:2px solid #E6E8FF}.rl div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #eef}.rl div:first-child{border-top:0}.rl span{flex:1 1 auto;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl .rn{flex:0 0 auto;font-weight:900;color:#4B5AFD;font-size:14px}.rl button{border:0;border-radius:10px;background:#4B5AFD;color:#fff;font-weight:900;padding:7px 14px;font-size:14px}
 .mpi{display:flex;gap:6px;margin-top:6px}.mpi input{flex:1;min-width:0;border:2px solid #d5d9ff;border-radius:12px;padding:9px;font-size:16px;font-weight:800;text-align:center}
 .mpl{font-size:12px;color:#888;text-align:center;word-break:break-all;padding:4px}
 .st4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.st4 button{border:2px solid #4B5AFD;background:#fff;color:#1b2050;border-radius:12px;padding:10px 4px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.3}.st4 button.me{background:#FFD43B;border-color:#FFB000}.st4 button:disabled{opacity:.55;cursor:default}
@@ -59,7 +60,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 <div id="tbl"><div id="msg"></div></div>
 <div id="panel"></div>
 </div>
-<script src="i18n.js?v=1213go"></script>
+<script src="i18n.js?v=1213bl"></script>
 <script src="engine.js?v=1211h"></script>
 <script>
 /* 12-11 브리지 (Bridge) — 세 방식(① 컴퓨터와 한 판 ② 오늘의 같은 패 ③ 플레이 퍼즐) × 네 단계 · 엔진 engine.js · 문구 i18n.js(19개 언어)
@@ -222,14 +223,17 @@ function mpStart(){G={mode:3,lv:lv,board:0,res:[],hist:[]};mpBlank("conn");tickO
   mpAcc(function(){if(G.mode!=3)return;if(!MP.acc.sess||/^g1\./.test(MP.acc.sess)){mpBlank("nolog");paint();return;}
     mpPost("/npg/brr/rec").then(function(j){if(j&&j.ok){MP.rec=j;}else if(j&&j.err){mpBlank("nolog");}if(G.phase==="lobby"||G.phase==="nolog")paint();}).catch(function(){});
     mpPost("/npg/nick").then(function(j){if(G.mode!=3)return;if(j&&j.ok&&!j.nk){mpBlank("nick");paint();return;}mpGo();}).catch(function(){mpGo();});});}   /* 12-13 처음 대결이면 닉네임부터 */
-function mpGo(){if(MP.room0){var r=MP.room0;MP.room0="";mpJoin(r);}else{mpBlank("lobby");paint();}}
+function mpGo(){if(MP.room0){var r=MP.room0;MP.room0="";mpJoin(r);}else{mpBlank("lobby");paint();mpList();}}
+/* 12-13 빈방 목록 — 오목 대결과 같은 짜임(5초마다 새로 고침, 로비에 있을 때만) */
+function mpList(){if(G.mode!=3||!MP.acc)return;mpPost("/npg/brr/list").then(function(j){if(j&&j.ok){MP.rooms=j.rooms||[];MP.rec={ok:1,n:j.n||0,w:j.w||0};}else if(j&&j.err==="login"){mpBlank("nolog");}if(G.mode==3&&(G.phase==="lobby"||G.phase==="nolog"))paint();}).catch(function(){});}
+setInterval(function(){if(G&&G.mode==3&&G.phase==="lobby"&&!document.hidden)mpList();},5000);
 function mpClose(){MP.left=1;if(MP.ws){try{MP.ws.close();}catch(e){}}MP.ws=null;MP.room="";}
 function mpSend(o){if(MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o));}
-function mpLeave(){mpSend({t:"leave"});mpClose();MP.err="";mpBlank("lobby");paint();mpPost("/npg/brr/rec").then(function(j){if(j&&j.ok){MP.rec=j;if(G.phase==="lobby")paint();}}).catch(function(){});}
+function mpLeave(){mpSend({t:"leave"});mpClose();MP.err="";mpBlank("lobby");paint();mpList();}
 function mpJoin(room){mpClose();MP.left=0;MP.got=0;MP.room=room;MP.err="";if(G.phase!=="wait")mpBlank("conn");paint();
   var ws=new WebSocket(MP.acc.hub.replace(/^http/,"ws")+"/npg/brr/ws?room="+room+"&sess="+encodeURIComponent(MP.acc.sess));MP.ws=ws;
   ws.onmessage=function(e){if(ws!==MP.ws)return;var m;try{m=JSON.parse(e.data);}catch(er){return;}if(m.t==="full"){MP.left=1;MP.ws=null;MP.room="";try{ws.close();}catch(er){}mpBlank("full");paint();return;}if(m.t==="err"){if(m.err==="taken"||m.err==="busy")flash(tr("qtaken"),1500);return;}if(m.t==="st"){MP.got=1;MP.fail=0;mpState(m);}};
-  ws.onclose=function(){if(ws!==MP.ws||MP.left||G.mode!=3)return;MP.ws=null;if(!MP.got){MP.fail++;if(MP.fail>=2){MP.fail=0;MP.room="";MP.err=tr("qnf");mpBlank("lobby");paint();return;}}
+  ws.onclose=function(){if(ws!==MP.ws||MP.left||G.mode!=3)return;MP.ws=null;if(!MP.got){MP.fail++;if(MP.fail>=2){MP.fail=0;MP.room="";MP.err=tr("qnf");mpBlank("lobby");paint();mpList();return;}}
     flash(tr("qoff"),1800);setTimeout(function(){if(!MP.left&&G.mode==3&&MP.room===room)mpJoin(room);},2000);};}
 function mpState(v){var me=v.me>=0?v.me:2,rot=function(p){return (p-me+6)%4;};G.me=me;G.mySeat=v.me;G.seats=[null,null,null,null];v.seats.forEach(function(x,s){G.seats[rot(s)]=x;});G.rawSeats=v.seats;
   if(v.phase==="wait"||v.me<0){G.phase="wait";G.H=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.HN=[0,0,0,0];G.calls=[];G.trick=[];G.ct=null;G.t0=G.tEnd=Date.now();paint();return;}
@@ -248,18 +252,21 @@ function mpPanel(p){var h="";
   else if(G.phase==="nick")h='<div id="tip"><b>'+esc(tr("qnk"))+'</b></div>'+(MP.err?'<div id="tip" style="color:#E03131">'+esc(MP.err)+'</div>':'')+'<div class="mpi"><input id="qNk" maxlength="20" placeholder="'+esc(tr("qnkph"))+'"><button type="button" class="w" id="qNkOk" style="flex:0 0 32%;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:12px;font-weight:900;font-size:15px">'+esc(tr("qnkok"))+'</button></div>';
   else if(G.phase==="nolog")h='<div class="res">'+esc(tr("qlogin"))+'</div>';
   else if(G.phase==="lobby"){h=(MP.rec?'<div id="tip">'+esc(tr("qwl",{n:MP.rec.n,w:MP.rec.w}))+'</div>':'')+(MP.err?'<div id="tip" style="color:#E03131">'+esc(MP.err)+'</div>':'')+
-    '<div class="btns"><button type="button" class="g" id="qMk">'+esc(tr("qmk"))+'</button><button type="button" id="qAny">'+esc(tr("qany"))+'</button></div>'+
-    '<div class="mpi"><input id="qNo" inputmode="numeric" maxlength="4" placeholder="'+esc(tr("qno"))+'"><button type="button" class="w" id="qJn" style="flex:0 0 32%;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:12px;font-weight:900;font-size:15px">'+esc(tr("qjn"))+'</button></div>';}
+    '<div class="btns"><button type="button" class="g" id="qMk">'+esc(tr("qmk"))+'</button></div>'+
+    '<div class="mpi"><input id="qNo" inputmode="numeric" maxlength="4" placeholder="'+esc(tr("qno"))+'"><button type="button" class="w" id="qJn" style="flex:0 0 32%;border:2px solid #4B5AFD;background:#fff;color:#4B5AFD;border-radius:12px;font-weight:900;font-size:15px">'+esc(tr("qjn"))+'</button></div>'+
+    '<div class="rh">'+esc(tr("qrooms"))+'</div>'+((MP.rooms||[]).length?'<div class="rl">'+MP.rooms.map(function(r){return '<div><span>'+esc(tr("qroom",{n:r.room}))+' · '+esc(String(r.nm||"").split("@")[0])+'</span><b class="rn">'+(+r.n||0)+'/4</b><button type="button" data-rj="'+esc(r.room)+'">'+esc(tr("qjn"))+'</button></div>';}).join("")+'</div>':'<div id="tip">'+esc(tr("qnone"))+'</div>');}
   else if(G.phase==="wait"){var S=G.rawSeats||[null,null,null,null],n=S.filter(Boolean).length,dir=tr("dir");
     h='<div class="res"><div class="big">'+esc(tr("qroom",{n:MP.room}))+'</div><div>'+esc(tr("qwait",{n:n}))+'</div></div>'+(G.mySeat<0?'<div id="tip"><b>'+esc(tr("qseat"))+'</b></div>':'')+
     '<div class="st4">'+[0,2,3,1].map(function(s){var x=S[s],mine=s===G.mySeat;return '<button type="button" data-st="'+s+'"'+(mine?' class="me"':'')+(x&&!mine?' disabled':'')+'>'+esc(dir[s])+'<br>'+esc(x?String(x.nm||"").split("@")[0]:tr("qempty"))+'</button>';}).join("")+'</div>'+
+    (G.mySeat>=0&&n<4?'<div class="btns"><button type="button" class="g" id="qGo">'+esc(tr("qstart"))+'</button></div>':'')+
     '<div class="btns"><button type="button" class="w" id="qLk">'+esc(tr("qlink"))+'</button></div><div class="mpl">'+esc(mpLink())+'</div>'+
     '<div class="btns"><button type="button" class="w" id="bLv">'+esc(tr("qout"))+'</button></div>';}
   p.innerHTML=h;var g=function(i){return document.getElementById(i);};
   if(g("qMk"))g("qMk").onclick=function(){mpPost("/npg/brr/new").then(function(j){if(j&&j.ok)mpJoin(j.room);else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnf");panelPaint();}}).catch(function(){});};
-  if(g("qAny"))g("qAny").onclick=function(){mpPost("/npg/brr/any").then(function(j){if(j&&j.ok)mpJoin(j.room);else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnf");panelPaint();}}).catch(function(){});};
+  if(g("qGo"))g("qGo").onclick=function(){mpSend({t:"start"});};
+  [].forEach.call(p.querySelectorAll("[data-rj]"),function(b){b.onclick=function(){mpJoin(b.dataset.rj);};});
   if(g("qJn"))g("qJn").onclick=function(){var v=(g("qNo").value||"").replace(/\D/g,"");if(/^\d{4}$/.test(v))mpJoin(v);else{MP.err=tr("qnf");panelPaint();}};
-  if(g("qBk"))g("qBk").onclick=function(){MP.err="";mpBlank("lobby");paint();};
+  if(g("qBk"))g("qBk").onclick=function(){MP.err="";mpBlank("lobby");paint();mpList();};
   if(g("qNkOk"))g("qNkOk").onclick=function(){var v=(g("qNk").value||"").replace(/\s+/g," ").trim();if(!v||Array.from(v).length>10){MP.err=tr("qnkbad");panelPaint();return;}
     mpPost("/npg/nick",{nk:v}).then(function(j){if(j&&j.ok){MP.err="";mpGo();}else{MP.err=tr(j&&j.err==="login"?"qlogin":"qnkbad");panelPaint();}}).catch(function(){});};
   if(g("qLk"))g("qLk").onclick=function(){mpCopy(mpLink());};
