@@ -25,7 +25,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 #who b{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid #333}
 #msg{text-align:center;font-weight:900;color:#4B5AFD;font-size:14px;min-height:20px;padding:0 4px 2px}
 #msg.bad{color:#E03131}
-#bd{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;touch-action:none;overflow:hidden;border-radius:12px}
+#bd{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;touch-action:pan-y;overflow:hidden;border-radius:12px}
 #cv{transform-origin:0 0}#cv.anim{transition:transform .35s ease}
 #cv{width:100%;height:100%;display:block;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #panel{padding:8px 2px}
@@ -89,19 +89,18 @@ try{localStorage.removeItem("go_zoom");}catch(e){}   /* 12-13 사장님 「나�
 function z1(){Z.s=1;Z.x=0;Z.y=0;try{zApply();}catch(e){}}
 function zW(){return BD.clientWidth;}
 function zClamp(){var w=zW();Z.s=Math.max(1,Math.min(3,Z.s));Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(w-w*Z.s,Z.y));}
-function zApply(an){zClamp();CV.classList.toggle("anim",!!an);CV.style.transform="translate("+Z.x+"px,"+Z.y+"px) scale("+Z.s+")"}
+function zApply(an){zClamp();CV.classList.toggle("anim",!!an);CV.style.transform="translate("+Z.x+"px,"+Z.y+"px) scale("+Z.s+")";BD.style.touchAction=Z.s>1.01?"none":"pan-y";}   /* 12-13 1배에선 위아래 밀기를 폰에 맡김(부드럽게·잔상 없음), 확대 중엔 판 안에서 밀기 */
 function zAt(ns,px,py,an){var r=BD.getBoundingClientRect(),lx=px-r.left,ly=py-r.top,bx=(lx-Z.x)/Z.s,by=(ly-Z.y)/Z.s;Z.s=Math.max(1,Math.min(3,ns));Z.x=lx-bx*Z.s;Z.y=ly-by*Z.s;zApply(an);}
 function zShow(i){if(i<0||Z.s<=1)return;var w=zW(),p=xy(i),bx=p[0]/840*w,by=p[1]/840*w,sx=bx*Z.s+Z.x,sy=by*Z.s+Z.y,m=w*0.12;if(sx>m&&sx<w-m&&sy>m&&sy<w-m)return;Z.x=w/2-bx*Z.s;Z.y=w/2-by*Z.s;zApply(1);}
 BD.addEventListener("pointerdown",function(e){BD.setPointerCapture&&BD.setPointerCapture(e.pointerId);PT[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:Date.now(),mv:0};
   var k=Object.keys(PT);if(k.length===2){var a=PT[k[0]],b=PT[k[1]];PINCH={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:Z.s};a.mv=b.mv=99;}});
 /* 12-13 사장님 「한 손가락 끌기 = 화면 이동, 돌 놓기와 헷갈리지 않게」 — 8px 넘게 움직이면 그 손가락은 끝까지 끌기(돌 없음) · 넘는 순간 처음 자리부터의 거리를 한꺼번에 반영 · 1배에선 바깥 화면(evBox)을 위아래로 */
-function outScroll(dy){if(parent!==window){try{var b=parent.document.getElementById("evBox");if(b){b.scrollTop-=dy;return;}}catch(er){}try{parent.postMessage({goDy:dy},"*");}catch(er){}return;}try{window.scrollBy(0,-dy);}catch(er){}}   /* 12-13 게임앱(다른 주소) 안에선 바깥 화면을 직접 못 움직임 → 바깥에 「이만큼 움직여 줘」 */
 BD.addEventListener("pointermove",function(e){var p=PT[e.pointerId];if(!p)return;var dx,dy;
   if(!p.mv&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8){p.mv=1;dx=e.clientX-p.x0;dy=e.clientY-p.y0;}else{dx=e.clientX-p.x;dy=e.clientY-p.y;}
   p.x=e.clientX;p.y=e.clientY;
   var k=Object.keys(PT);if(k.length>=2&&PINCH){var a=PT[k[0]],b=PT[k[1]];var d=Math.hypot(a.x-b.x,a.y-b.y);zAt(PINCH.s*d/PINCH.d,(a.x+b.x)/2,(a.y+b.y)/2,0);return;}
   if(!p.mv||k.length>1)return;
-  if(Z.s>1){var ox=Z.x,oy=Z.y;Z.x+=dx;Z.y+=dy;zApply(0);var ry=dy-(Z.y-oy);if(Math.abs(ry)>0.5&&Math.abs(dy)>Math.abs(dx))outScroll(ry);}else outScroll(dy);});
+  if(Z.s>1){Z.x+=dx;Z.y+=dy;zApply(0);}});
 function ptEnd(e){var p=PT[e.pointerId];if(!p)return;delete PT[e.pointerId];if(Object.keys(PT).length<2)PINCH=null;
   if(p.mv||Date.now()-p.t>600||e.type==="pointercancel")return;
   var now=Date.now();if(TAPP&&now-TAPT<300&&Math.hypot(e.clientX-TAPP[0],e.clientY-TAPP[1])<40){clearTimeout(TAPTO);TAPP=null;if(Z.s>1.05){Z.s=1;Z.x=0;Z.y=0;zApply(1);}else zAt(2,e.clientX,e.clientY,1);return;}
