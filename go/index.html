@@ -95,7 +95,7 @@ function zShow(i){if(i<0||Z.s<=1)return;var w=zW(),p=xy(i),bx=p[0]/840*w,by=p[1]
 BD.addEventListener("pointerdown",function(e){BD.setPointerCapture&&BD.setPointerCapture(e.pointerId);PT[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:Date.now(),mv:0};
   var k=Object.keys(PT);if(k.length===2){var a=PT[k[0]],b=PT[k[1]];PINCH={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:Z.s};a.mv=b.mv=99;}});
 /* 12-13 사장님 「한 손가락 끌기 = 화면 이동, 돌 놓기와 헷갈리지 않게」 — 8px 넘게 움직이면 그 손가락은 끝까지 끌기(돌 없음) · 넘는 순간 처음 자리부터의 거리를 한꺼번에 반영 · 1배에선 바깥 화면(evBox)을 위아래로 */
-function outScroll(dy){try{var b=parent.document.getElementById("evBox");if(b&&parent!==window){b.scrollTop-=dy;return;}}catch(er){}try{window.scrollBy(0,-dy);}catch(er){}}
+function outScroll(dy){if(parent!==window){try{var b=parent.document.getElementById("evBox");if(b){b.scrollTop-=dy;return;}}catch(er){}try{parent.postMessage({goDy:dy},"*");}catch(er){}return;}try{window.scrollBy(0,-dy);}catch(er){}}   /* 12-13 게임앱(다른 주소) 안에선 바깥 화면을 직접 못 움직임 → 바깥에 「이만큼 움직여 줘」 */
 BD.addEventListener("pointermove",function(e){var p=PT[e.pointerId];if(!p)return;var dx,dy;
   if(!p.mv&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8){p.mv=1;dx=e.clientX-p.x0;dy=e.clientY-p.y0;}else{dx=e.clientX-p.x;dy=e.clientY-p.y;}
   p.x=e.clientX;p.y=e.clientY;
