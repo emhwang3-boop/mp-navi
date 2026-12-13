@@ -27,7 +27,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=AGT[LG]||AGT.en;function tr(k,o){var s=TX[k]||AGT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("skip").textContent=tr("skip");
 var lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0;
-var img={};["sea","island","cockpit","plane","gauges","crate","cloud","tri_y","tri_o","tri_r","chute_top","gull","boat","balloon","gust"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1212g";});
+var img={};["sea","island","cockpit","plane","gauges","crate","cloud","tri_y","tri_o","tri_r","tri_g","chute_top","gull","boat","balloon","gust"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1212g";});
 // 단계별 값: 섬 수, 섬 사이 비행 시간(초), 고도(m), 속도(m/s), 바람(m/s 최소·최대), 섬 옆 어긋남(m)
 var LVS=[{n:4,gap:5,h:100,v:44,w0:1.5,w1:3,dx:10},{n:6,gap:4,h:150,v:48,w0:2,w1:4,dx:16},{n:8,gap:3,h:200,v:52,w0:3,w1:5,dx:20},{n:10,gap:2.6,h:220,v:56,w0:3,w1:6,dx:22}];
 var G=9.81,K0=0.0025,VT=18,KC=G/(VT*VT),TF=1.2,TO=0.7,DT=1/120,RT=24;   /* RT = 과녁 바깥 반지름(m) */
@@ -108,8 +108,8 @@ function cpos(x,y){var r=cv.getBoundingClientRect();return{x:x-r.left,y:y-r.top}
 var AR=0,ARh=0;   /* 12-11 ◀ ▶ 단추 — 누르고 있는 동안 조준경이 좌우로 움직임 */
 function arPos(d){var tx=CX0+(d<0?97:670)*CS,ty=CY0+937*CS;return{x:tx,y:CY0+915*CS,r:Math.max(30,62*CS),tx:tx,ty:ty};}   /* 12-12 확정 그림: 레버 받침 + 음각 ◀ ▶ (97,937)·(670,937) */   /* 12-12 놋쇠 레버: by=받침 중심, y·r=누르는 자리 */
 function arHit(p){for(var d=-1;d<=1;d+=2){var a=arPos(d);if(Math.hypot(p.x-a.x,p.y-a.y)<a.r*1.2)return d;}return 0;}
-function drawArr(){if(state!="fly"||over||!AR)return;var a=arPos(AR),n=ARh<0.2?"tri_y":ARh<0.8?"tri_o":"tri_r",z=50*CS;if(!ok(n))return;   /* 누르는 동안 음각 삼각형 안에 불빛(바나나 그림) */
- cx.save();cx.translate(a.tx,a.ty);if(AR<0)cx.scale(-1,1);cx.drawImage(img[n],-z/2,-z/2,z,z);cx.restore();}
+function drawArr(){if(!ok("tri_g"))return;for(var d=-1;d<=1;d+=2){var a=arPos(d),on=AR==d&&state=="fly"&&!over,z=60*CS*(on?1.12:1);   /* 12-13 좌우 삼각형 2배 · 밝은 초록(바나나 그림) · 누르면 조금 커짐 */
+ cx.save();cx.translate(a.tx,a.ty);if(d<0)cx.scale(-1,1);if(on){cx.shadowColor="#39ff14";cx.shadowBlur=18*CS;}cx.drawImage(img.tri_g,-z/2,-z/2,z,z);cx.restore();}}
 function down(p){if(over||state!="fly")return 0;if(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15){drop();return 1;}var ah=arHit(p);if(ah){AR=ah;ARh=0;lat=Math.max(-45,Math.min(45,lat+ah*3));return 1;}if(p.y<H-GH-4){dragX=p.x;return 1;}return 0;}
 function move(p){if(dragX==null)return;lat=Math.max(-45,Math.min(45,lat+(p.x-dragX)/K*0.6));dragX=p.x;}
 cv.addEventListener("touchstart",function(e){var t=e.touches[0],p=cpos(t.clientX,t.clientY);var onB=state=="fly"&&(Math.hypot(p.x-BTN.x,p.y-BTN.y)<BTN.r*1.15||arHit(p));if(down(p)&&onB)e.preventDefault();},{passive:false});   /* 12-11 투하 단추만 막고, 위아래 끌기는 화면 스크롤 */
