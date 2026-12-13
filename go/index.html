@@ -51,8 +51,8 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 <div id="panel"></div>
 <div id="fl"></div>
 </div>
-<script src="i18n.js?v=1213go"></script>
-<script src="engine.js?v=1213go"></script>
+<script src="i18n.js?v=1213gs"></script>
+<script src="engine.js?v=1213gs"></script>
 <script>
 /* 12-13 오목 — 게임앱 · 자유 오목 15×15 · 흑 먼저 · 한 수 30초(넘기면 시간패) · 판이 꽉 차면 무승부
    ① 컴퓨터 대국(초급~전문가, 사람 = 흑, 컴퓨터 생각은 기기 웹워커) ② 대결(허브 /npg/gor/* · 웹소켓 /npg/gor/ws · 방 만든 사람이 첫 판 흑, 다음 판부터 흑백 바꿈)
@@ -79,7 +79,8 @@ function draw(){var c=CX,b=G?G.b:new Array(NN).fill(0);c.setTransform(2,0,0,2,0,
     if(b[i]===1){g.addColorStop(0,"#666");g.addColorStop(1,"#111");}else{g.addColorStop(0,"#fff");g.addColorStop(1,"#cfcfcf");}
     c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],R,0,7);c.fill();if(b[i]===2){c.strokeStyle="#999";c.lineWidth=1.5;c.stroke();}}
   if(G&&G.last>=0&&b[G.last]){var q=xy(G.last);c.fillStyle="#E03131";c.beginPath();c.arc(q[0],q[1],R*.28,0,7);c.fill();}
-  if(G&&G.line){c.strokeStyle="#4B5AFD";c.lineWidth=5;G.line.forEach(function(i){var q=xy(i);c.beginPath();c.arc(q[0],q[1],R+3,0,7);c.stroke();});}}
+  if(G&&G.line){c.strokeStyle="#4B5AFD";c.lineWidth=5;G.line.forEach(function(i){var q=xy(i);c.beginPath();c.arc(q[0],q[1],R+3,0,7);c.stroke();});}
+  if(G&&G.hint>=0&&!b[G.hint]&&!G.over&&(Date.now()%800)<520){var q=xy(G.hint),h=CELL*0.5,L2=CELL*0.2;c.strokeStyle="#E03131";c.lineWidth=5;c.lineCap="square";[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(d){var x=q[0]+d[0]*h,y=q[1]+d[1]*h;c.beginPath();c.moveTo(x-d[0]*L2,y);c.lineTo(x,y);c.lineTo(x,y-d[1]*L2);c.stroke();});c.lineCap="butt";}}
 function cellAt(cx,cy){var r=CV.getBoundingClientRect(),x=(cx-r.left)/r.width*840,y=(cy-r.top)/r.height*840,cc=Math.round((x-PAD)/CELL),rr=Math.round((y-PAD)/CELL);return (cc<0||cc>=N||rr<0||rr>=N)?-1:rr*N+cc;}
 /* 12-13 사장님 「어르신용 판 확대·축소」 — 두 손가락 1~3배 · 확대 중 한 손가락 끌기 = 판 이동 · 두 번 톡 = 그 자리 2배/원래대로 · (12-13 정정 「＋/－ 단추는 만들지 마」 — 단추 없음) · 손가락이 거의 안 움직이고 뗐을 때만 돌 · 배율은 기기에 저장(go_zoom) */
 var BD=$("bd"),Z={s:1,x:0,y:0},PT={},PINCH=null,TAPT=0,TAPP=null,TAPTO=0;
@@ -92,9 +93,14 @@ function zAt(ns,px,py,an){var r=BD.getBoundingClientRect(),lx=px-r.left,ly=py-r.
 function zShow(i){if(i<0||Z.s<=1)return;var w=zW(),p=xy(i),bx=p[0]/840*w,by=p[1]/840*w,sx=bx*Z.s+Z.x,sy=by*Z.s+Z.y,m=w*0.12;if(sx>m&&sx<w-m&&sy>m&&sy<w-m)return;Z.x=w/2-bx*Z.s;Z.y=w/2-by*Z.s;zApply(1);}
 BD.addEventListener("pointerdown",function(e){BD.setPointerCapture&&BD.setPointerCapture(e.pointerId);PT[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:Date.now(),mv:0};
   var k=Object.keys(PT);if(k.length===2){var a=PT[k[0]],b=PT[k[1]];PINCH={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:Z.s};a.mv=b.mv=99;}});
-BD.addEventListener("pointermove",function(e){var p=PT[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.x0,p.y-p.y0)>8)p.mv=Math.max(p.mv,1);
+/* 12-13 사장님 「한 손가락 끌기 = 화면 이동, 돌 놓기와 헷갈리지 않게」 — 8px 넘게 움직이면 그 손가락은 끝까지 끌기(돌 없음) · 넘는 순간 처음 자리부터의 거리를 한꺼번에 반영 · 1배에선 바깥 화면(evBox)을 위아래로 */
+function outScroll(dy){try{var b=parent.document.getElementById("evBox");if(b&&parent!==window){b.scrollTop-=dy;return;}}catch(er){}try{window.scrollBy(0,-dy);}catch(er){}}
+BD.addEventListener("pointermove",function(e){var p=PT[e.pointerId];if(!p)return;var dx,dy;
+  if(!p.mv&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8){p.mv=1;dx=e.clientX-p.x0;dy=e.clientY-p.y0;}else{dx=e.clientX-p.x;dy=e.clientY-p.y;}
+  p.x=e.clientX;p.y=e.clientY;
   var k=Object.keys(PT);if(k.length>=2&&PINCH){var a=PT[k[0]],b=PT[k[1]];var d=Math.hypot(a.x-b.x,a.y-b.y);zAt(PINCH.s*d/PINCH.d,(a.x+b.x)/2,(a.y+b.y)/2,0);return;}
-  if(p.mv&&Z.s>1){Z.x+=dx;Z.y+=dy;zApply(0);}});
+  if(!p.mv||k.length>1)return;
+  if(Z.s>1){var ox=Z.x,oy=Z.y;Z.x+=dx;Z.y+=dy;zApply(0);var ry=dy-(Z.y-oy);if(Math.abs(ry)>0.5&&Math.abs(dy)>Math.abs(dx))outScroll(ry);}else outScroll(dy);});
 function ptEnd(e){var p=PT[e.pointerId];if(!p)return;delete PT[e.pointerId];if(Object.keys(PT).length<2)PINCH=null;
   if(p.mv||Date.now()-p.t>600||e.type==="pointercancel")return;
   var now=Date.now();if(TAPP&&now-TAPT<300&&Math.hypot(e.clientX-TAPP[0],e.clientY-TAPP[1])<40){clearTimeout(TAPTO);TAPP=null;if(Z.s>1.05){Z.s=1;Z.x=0;Z.y=0;zApply(1);}else zAt(2,e.clientX,e.clientY,1);return;}
@@ -109,13 +115,25 @@ function clockPaint(){var run=G&&!G.over&&G.t0?G.turn:0,el=run?Math.min(LIM,Date
   var live=G&&!G.over&&(G.mode!==1||G.ph==="play");var hot=run&&LIM-el<10000;$("rL").className="ring"+(live&&tb===1?(hot?" hot":" on"):"");$("rR").className="ring"+(live&&tb===2?(hot?" hot":" on"):"");
   var sL=$("sL"),sR=$("sR");if(sL)sL.textContent=run===1?Math.ceil((LIM-el)/1000):"";if(sR)sR.textContent=run===2?Math.ceil((LIM-el)/1000):"";
   if(run&&el>=LIM&&MODE===0)timeOut();}
-setInterval(function(){if(G)clockPaint();},100);
+setInterval(function(){if(G)clockPaint();if(G&&G.hint>=0&&!G.over)draw();},100);
 function whoPaint(){var nm=G&&G.nm||[tr("me"),tr("com")];$("wL").innerHTML='<b style="background:#111"></b>'+esc(nm[0]||"")+' <i id="sL"></i>';$("wR").innerHTML='<b style="background:#fff"></b>'+esc(nm[1]||"")+' <i id="sR"></i>';}
 
 /* ── ① 컴퓨터 대국 ── */
-function newGame(){TOK++;G={mode:0,lv:lv,b:new Array(NN).fill(0),turn:1,me:1,hist:[],over:null,t0:0,started:0,last:-1,line:null,nm:[tr("me"),tr("com")]};z1();paint();}
+function newGame(){TOK++;HID++;G={mode:0,hn:0,hint:-1,lv:lv,b:new Array(NN).fill(0),turn:1,me:1,hist:[],over:null,t0:0,started:0,last:-1,line:null,nm:[tr("me"),tr("com")]};z1();paint();}
 function moves(p){var n=0;for(var i=0;i<NN;i++)if(G.b[i]===p)n++;return n;}
-function place(i,p){G.b[i]=p;G.hist.push(i);G.last=i;G.started=1;if(p!==G.me)setTimeout(function(){zShow(i);},0);
+/* 12-13 사장님 효과음 — 돌 놓을 때(나·컴퓨터·대결 상대) go_stone · 이기면 go_win · 지면(30초 시간패 포함) go_lose · ☰ 메뉴 「소리」(pz_snd) 끄면 안 남 */
+var SAC=null,SBUF={};function sndOn(){try{return localStorage.getItem("pz_snd")!=="0";}catch(e){return true;}}
+function sAC(){if(!SAC)try{SAC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}return SAC;}
+["stone","win","lose"].forEach(function(k){fetch("go_"+k+".mp3?v=1213s").then(function(r){return r.arrayBuffer();}).then(function(x){SBUF[k]=x;}).catch(function(){});});
+function sfx(k,dl){window.SFXLOG&&SFXLOG.push(k);if(!sndOn())return;try{var a=sAC(),x=SBUF[k];if(!a||!x)return;if(a.state==="suspended")a.resume();var go=function(b){var o=a.createBufferSource();o.buffer=b;o.connect(a.destination);o.start(a.currentTime+(dl||0));};if(x.duration)go(x);else if(!x._d){x._d=1;a.decodeAudioData(x.slice(0),function(b){SBUF[k]=b;go(b);});}}catch(e){}}
+addEventListener("pointerdown",function(){var a=sAC();if(a&&a.state==="suspended")a.resume();for(var k in SBUF){var x=SBUF[k];if(a&&x&&!x.duration&&!x._d){x._d=1;(function(k){a.decodeAudioData(x.slice(0),function(b){SBUF[k]=b;});})(k);}}},true);
+function endSfx(o){if(/^(win|tWin|lWin)$/.test(o))sfx("win",0.25);else if(/^(lose|tLose)$/.test(o))sfx("lose",0.25);}
+/* 12-13 사장님 힌트 — 컴퓨터 대국만 한 판 3번(모든 단계) · 전문가 엔진(웹워커)이 내 차례 최선 수를 찾아 그 자리에 빨간 네 모서리(⌜⌝⌞⌟) 깜빡임 · 돌 놓을 때까지 · 돌은 직접 놓아야 함 · 점수 영향 없음 */
+var HW=null,HID=0;function hLeft(){return Math.max(0,3-(G.hn||0));}
+function hint(){if(!G||G.over||G.mode!==0||G.turn!==G.me||hLeft()<=0||G.hBusy)return;G.hn=(G.hn||0)+1;G.hBusy=1;var g=G,b=G.b.slice(),id=++HID;paint();
+  var got=function(i){if(G!==g||id!==HID)return;g.hBusy=0;if(!g.over&&g.turn===g.me&&i>=0&&!g.b[i]){g.hint=i;zShow(i);}paint();};
+  try{if(!HW){HW=new Worker("engine.js?v=1213gs");HW.onerror=function(){HW=null;};}HW.onmessage=function(e){var d=e.data;if(d&&d.id===HID)got(d.i);};HW.postMessage({b:b,p:g.me,lv:3,id:id});}catch(e){setTimeout(function(){got(GE.choose(b,g.me,3));},30);}}
+function place(i,p){G.hint=-1;sfx("stone");G.b[i]=p;G.hist.push(i);G.last=i;G.started=1;if(p!==G.me)setTimeout(function(){zShow(i);},0);
   if(GE.isWin(G.b,i,p)){G.line=GE.winLine(G.b,i,p);return end(p===G.me?"win":"lose");}
   if(G.hist.length>=NN)return end("draw");
   G.turn=3-p;G.t0=Date.now();paint();if(p!==G.me)zShow(i);
@@ -123,18 +141,18 @@ function place(i,p){G.b[i]=p;G.hist.push(i);G.last=i;G.started=1;if(p!==G.me)set
 function tap(i){if(MODE===1)return mpTap(i);if(!G||G.over||G.turn!==G.me||G.b[i])return;place(i,G.me);}
 function comMove(){var tk=++TOK,b=G.b.slice(),p=G.turn,t=Date.now();
   var done=function(i){if(tk!==TOK||!G||G.over)return;var w=Math.max(0,450-(Date.now()-t));setTimeout(function(){if(tk!==TOK||!G||G.over)return;if(G.b[i])i=G.b.indexOf(0);place(i,p);},w);};
-  try{if(!WK){WK=new Worker("engine.js?v=1213go");WK.onmessage=function(e){var d=e.data;if(d&&d.id===WID&&WK._cb){var f=WK._cb;WK._cb=null;f(d.i);}};WK.onerror=function(){WK=null;};}
+  try{if(!WK){WK=new Worker("engine.js?v=1213gs");WK.onmessage=function(e){var d=e.data;if(d&&d.id===WID&&WK._cb){var f=WK._cb;WK._cb=null;f(d.i);}};WK.onerror=function(){WK=null;};}
     WID++;WK._cb=done;WK.postMessage({b:b,p:p,lv:G.lv,id:WID});}catch(e){setTimeout(function(){done(GE.choose(b,p,G.lv));},30);}}
 function unLeft(){return G.lv>=2?Math.max(0,3-(G.un||0)):99;}   /* 12-13 사장님 고급·전문가 무르기 한 판 3번 · 초급·중급 무제한 */
-function undo(){if(!G||G.over||G.mode!==0||G.turn!==G.me||G.hist.length<2||unLeft()<=0)return;G.un=(G.un||0)+1;TOK++;for(var k=0;k<2;k++){var i=G.hist.pop();G.b[i]=0;}G.last=G.hist.length?G.hist[G.hist.length-1]:-1;G.t0=G.hist.length?Date.now():0;G.started=G.hist.length?1:0;paint();}
+function undo(){if(!G||G.over||G.mode!==0||G.turn!==G.me||G.hist.length<2||unLeft()<=0||G.hBusy)return;G.hint=-1;G.un=(G.un||0)+1;TOK++;for(var k=0;k<2;k++){var i=G.hist.pop();G.b[i]=0;}G.last=G.hist.length?G.hist[G.hist.length-1]:-1;G.t0=G.hist.length?Date.now():0;G.started=G.hist.length?1:0;paint();}
 function timeOut(){if(!G||G.over)return;end(G.turn===G.me?"tLose":"tWin");}
-function end(why){G.over=why;G.t0=0;TOK++;paint();if(G.mode===0){var w=why==="win"||why==="tWin"?1:why==="draw"?-1:0;try{parent.postMessage({goEnd:1,m:0,lv:G.lv,win:w,mv:moves(G.me)},"*");}catch(e){}}}
+function end(why){G.over=why;endSfx(why);G.t0=0;TOK++;paint();if(G.mode===0){var w=why==="win"||why==="tWin"?1:why==="draw"?-1:0;try{parent.postMessage({goEnd:1,m:0,lv:G.lv,win:w,mv:moves(G.me)},"*");}catch(e){}}}
 function endTxt(){var o=G.over;if(o==="win")return tr("win",{n:moves(G.me)});return tr(o);}
 
 function paint(){modes();whoPaint();draw();clockPaint();var m=$("msg"),p=$("panel"),h="";m.className="";
   if(MODE===0){if(G.over){m.textContent=endTxt();if(/lose|tLose/.test(G.over))m.className="bad";h=EMB?'':'<div class="btns"><button type="button" id="bNx">'+esc(tr("again"))+'</button></div>';}
-    else{m.textContent=G.turn===G.me?tr("tMe"):tr("tCom");var ul=unLeft();h='<div class="btns"><button type="button" class="w" id="bUn"'+(G.turn===G.me&&G.hist.length>=2&&ul>0?'':' disabled')+'>'+esc(tr("undo"))+(G.lv>=2?' ('+ul+')':'')+'</button></div>';}
-    p.innerHTML=h;if($("bNx"))$("bNx").onclick=newGame;if($("bUn"))$("bUn").onclick=undo;}
+    else{m.textContent=G.turn===G.me?tr("tMe"):tr("tCom");var ul=unLeft();h='<div class="btns"><button type="button" class="w" id="bUn"'+(G.turn===G.me&&G.hist.length>=2&&ul>0?'':' disabled')+'>'+esc(tr("undo"))+(G.lv>=2?' ('+ul+')':'')+'</button><button type="button" class="w" id="bHt"'+(G.turn===G.me&&hLeft()>0&&!G.hBusy?'':' disabled')+'>💡 '+esc(tr("hint"))+' ('+hLeft()+')</button></div>';}
+    p.innerHTML=h;if($("bNx"))$("bNx").onclick=newGame;if($("bUn"))$("bUn").onclick=undo;if($("bHt"))$("bHt").onclick=hint;}
   else mpPanel(m,p);
   setTimeout(postH,0);}
 
@@ -156,14 +174,14 @@ function mpJoin(room){mpClose();MP.left=0;MP.got=0;MP.room=room;MP.err="";blank(
   ws.onmessage=function(e){if(ws!==MP.ws)return;var m;try{m=JSON.parse(e.data);}catch(er){return;}if(m.t==="err"){if(m.err==="busy"||m.err==="full"){var em=tr(m.err);MP.left=1;flash(em,1600);mpLeave();MP.err=em;paint();}return;}if(m.t==="st"){MP.got=1;MP.fail=0;mpState(m);}};
   ws.onclose=function(){if(ws!==MP.ws||MP.left||MODE!==1)return;MP.ws=null;if(!MP.got){MP.fail++;if(MP.fail>=2){MP.fail=0;MP.room="";MP.err=tr("nf");blank("lobby");paint();mpList();return;}}
     flash(tr("off"),1800);setTimeout(function(){if(!MP.left&&MODE===1&&MP.room===room)mpJoin(room);},2000);};}
-function mpState(v){if(v.me<0){MP.err=tr("busy");mpLeave();return;}
+function mpState(v){if(v.me<0){MP.err=tr("busy");mpLeave();return;}if(G&&G.mode===1&&G.room===v.room&&v.last>=0&&v.last!==G.last&&v.b[v.last]&&v.b[v.last]!==v.col[v.me])sfx("stone");
   var was=G&&G.over;if(!(v.mv>0)&&(!G||G.mv>0||G.ph!==v.ph))z1();G={mode:1,ph:v.ph,room:v.room,b:v.b,turn:v.turn,me:v.col[v.me],seat:v.me,over:null,started:v.mv>0,last:v.last,line:v.res&&v.res.line||null,ready:v.ready,mv:v.mv,res:v.res,
     t0:v.ph==="play"?Date.now()-v.el:0,nm:[null,null]};
   for(var s=0;s<2;s++){var c=v.col[s],x=v.seats[s];G.nm[c-1]=x?(s===v.me?tr("me"):String(x.nm||tr("opp")).split("@")[0]):"…";}
   if(v.last>=0&&v.b[v.last]&&v.b[v.last]!==G.me)setTimeout(function(){zShow(v.last);},0);
-  if(v.ph==="end"&&v.res){var r=v.res,iw=r.w===v.me;G.over=r.why==="full"?"draw":r.why==="time"?(iw?"tWin":"tLose"):r.why==="left"?(iw?"lWin":"lose"):(iw?"win":"lose");if(MP.endK!==MP.room+":"+r.why+":"+v.b.join("")){MP.endK=MP.room+":"+r.why+":"+v.b.join("");try{parent.postMessage({goEnd:1,m:1,lv:lv,win:iw?1:r.why==="full"?-1:0,mv:0},"*");}catch(e){}}}else if(v.ph!=="end")MP.endK="";
+  if(v.ph==="end"&&v.res){var r=v.res,iw=r.w===v.me;G.over=r.why==="full"?"draw":r.why==="time"?(iw?"tWin":"tLose"):r.why==="left"?(iw?"lWin":"lose"):(iw?"win":"lose");if(MP.endK!==MP.room+":"+r.why+":"+v.b.join("")){MP.endK=MP.room+":"+r.why+":"+v.b.join("");endSfx(G.over);try{parent.postMessage({goEnd:1,m:1,lv:lv,win:iw?1:r.why==="full"?-1:0,mv:0},"*");}catch(e){}}}else if(v.ph!=="end")MP.endK="";
   paint();}
-function mpTap(i){if(!G||G.ph!=="play"||G.turn!==G.me||G.b[i])return;G.b[i]=G.me;G.last=i;draw();mpSend({t:"mv",i:i});}
+function mpTap(i){if(!G||G.ph!=="play"||G.turn!==G.me||G.b[i])return;sfx("stone");G.b[i]=G.me;G.last=i;draw();mpSend({t:"mv",i:i});}
 function mpLink(){var u=(MP.acc&&MP.acc.url)||location.href.split("?")[0];return u+(u.indexOf("?")<0?"?":"&")+"tab=go&goroom="+MP.room;}
 function mpCopy(t){var ok=function(){flash(tr("cp"),1000);};try{navigator.clipboard.writeText(t).then(ok,fb);}catch(e){fb();}
   function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok();}catch(er){}document.body.removeChild(a);}}
@@ -192,5 +210,5 @@ addEventListener("message",function(e){var d=e.data||{};if(d.goAcc){MP.acc=d.goA
   if(typeof d.gol==="number"&&d.gol>=0&&d.gol<4){var ch=d.gol!==lv;lv=d.gol;if(MODE===0&&(ch||d.gogo))newGame();return;}if(d.gogo&&MODE===0)newGame();else if(d.gogo&&MODE===1&&G&&G.ph==="end")mpSend({t:"next"});});var EMB=(function(){try{return window.parent!==window;}catch(e){return true;}})();
 addEventListener("resize",postH);
 var _rm=(Q.get("room")||"").replace(/\D/g,"");if(/^\d{4}$/.test(_rm)){MP.room0=_rm;MODE=1;modes();mpStart();}else{newGame();}
-</script><script>/* 게임앱 — [시계 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 (브리지와 같은 방식) */(function(){function R(){var a=document.getElementById("info").getBoundingClientRect(),z=document.getElementById("bd").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(z.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#modes button,#bNx,[data-rj],#qMk'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
+</script><script>/* 게임앱 — [시계 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 (브리지와 같은 방식) */(function(){function R(){var a=document.getElementById("info").getBoundingClientRect(),z=document.getElementById("bd").getBoundingClientRect(),bot=z.bottom,rm=0;try{var eb=parent.document.getElementById("evBox");rm=eb?eb.clientHeight-60:parent.innerHeight-120;}catch(e){rm=(screen.height||640)-200;}if(rm>0&&bot-a.top+16>rm)bot=Math.max(z.top+z.height/2+40,Math.min(bot,a.top+rm-16));return [Math.round(a.top+scrollY),Math.round(bot+scrollY)];}   /* 12-13 사장님 「첫 화면에 시계와 판 가운데가 보이게」 — 다 안 들어가면 아래 끝을 판 가운데 쪽으로 */function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}setTimeout(function(){P(1);},300);document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#modes button,#bNx,[data-rj],#qMk'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
 </body></html>
