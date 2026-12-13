@@ -37,8 +37,9 @@ P.step=function(b,hp,df){var dt=P.DT,sp=Math.hypot(b.vx,b.vy),oy=b.y,ev=null;
  if(P.seg(b,hp.x,hp.y-0.15,hp.x,hp.y+P.BOARDH,P.E_BOARD))ev="board";
  var fx=hp.x-2*P.RIM-0.03,bx=hp.x-0.03;           // 앞 테·뒤 테
  if(P.hit(b,fx,hp.y,P.RIMR,P.E_RIM)||P.hit(b,bx,hp.y,P.RIMR,P.E_RIM)){b.rim=1;ev="rim";}
- if(df){for(var s=-1;s<=1;s+=2)if(P.hit(b,df.x+s*0.10,df.top,0.08,P.E_HAND)){b.hand=1;ev="hand";}
-  if(P.seg(b,df.x,0,df.x,df.top-0.12,P.E_HAND)){b.hand=1;ev="hand";}}
+ if(df&&!b.hand){for(var s=-1;s<=1;s+=2)if(P.hit(b,df.x+s*0.10,df.top,0.08,P.E_HAND)){b.hand=1;ev="hand";}
+  if(P.seg(b,df.x,0,df.x,df.top-0.12,P.E_HAND)){b.hand=1;ev="hand";}
+  if(b.hand){b.vx*=0.3;if(b.vy>0)b.vy=0;}}   // 12-13 수비수에 한 번 맞으면 손끝에서 통통거리지 않고 바로 바닥으로
  if(oy>=hp.y&&b.y<hp.y&&b.vy<0&&b.x>fx&&b.x<bx&&!b.goal){b.goal=1;ev="goal";}
  if(b.y<P.R){b.y=P.R;if(b.vy<0){b.vy=-b.vy*P.E_FLOOR;b.vx*=P.MU;}if(Math.abs(b.vy)<0.6)b.done=1;ev=ev||"floor";}
  if(b.x<-0.5||b.x>5.2)b.done=1;
