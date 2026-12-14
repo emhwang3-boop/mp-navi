@@ -13,7 +13,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 #play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;background:url(play.webp?v=1211) center/contain no-repeat;display:none;cursor:pointer;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 #skip{position:absolute;right:10px;bottom:12px;border:0;border-radius:16px;padding:7px 14px;background:rgba(255,255,255,.9);color:#4B5AFD;font-weight:800;font-size:14px}
 #hint{text-align:center;color:#B5B5B5;font-size:13px;line-height:1.5;padding:6px 0 14px}
-</style></head><body>
+#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */</style></head><body>
 <div id="top"><div id="info"></div></div>
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
 <div id="intro"><video id="vid" src="intro.mp4?v=1212c" poster="poster.webp?v=1214" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
@@ -49,7 +49,7 @@ function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint"
  SCX=CX0+383*CS;SCY=CY0+984*CS;SR=216*CS/0.8;WR=SR*0.6;SH=SR;   /* 조준경 = 바닥 둥근 유리 */
  K=WR*0.4/RT;var gx=4,gy=H-GH-4;BTN={x:gx+651/755*GW,y:gy+145.5/290*GH,r:57.5/755*GW};
  document.getElementById("bub").style.top=Math.round(Math.max(W*0.075*2.6,CY0+300*CS+W*0.075*1.3))+"px";setTimeout(postH,0);}
-function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({agH:hh},"*");}catch(e){}}
+function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({agH:hh,agB:Math.ceil(document.getElementById("c").getBoundingClientRect().bottom+4)},"*");}catch(e){}}
 size();addEventListener("resize",function(){size();try{if(isl&&L&&lv>=2)for(var i=ci;i<isl.length;i++)fitPd(isl[i],L.h,L.v,L.lead);}catch(e){}});   /* 12-13 화면 크기 바뀌면 남은 섬 동그라미 다시 맞춤 */
 // 상태
 var RES=null,L,score,streak,over,state,P,lat,isl,ci,crates,pops,mapPts,pushT,tAll=0,introOn=0;
