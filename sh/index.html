@@ -14,7 +14,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y}
 #ref.on{opacity:1;transform:none}
 #ref img{height:92px}
 #bub{background:#fff;border:2px solid #B5B5B5;border-radius:16px 16px 4px 16px;padding:6px 10px;font-size:14px;font-weight:700;color:#777;margin-bottom:58px;max-width:170px}
-</style></head><body>
+#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */</style></head><body>
 <div id="top"><div id="info"></div><div id="lv" style="display:none"></div></div>
 <div id="wrap"><canvas id="c"></canvas><div id="msg"></div><button id="again"></button>
 <div id="ref"><div id="bub"></div><img src="referee.png" alt=""></div></div>
@@ -30,7 +30,7 @@ var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,s,ox,gy;
 var WX0=-0.05,WX1=4.65,WY1=4.15;
 function size(){W=Math.min(innerWidth,480);s=Math.min(W/(WX1-WX0),(innerHeight-40-(document.getElementById("hint").offsetHeight||50))/(WY1+0.35));H=Math.round(s*(WY1+0.35));
  S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);ox=(W-s*(WX1-WX0))/2-WX0*s;gy=H-0.35*s;setTimeout(postH,0);}
-function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({shH:hh},"*");}catch(e){}}   /* 12-10 사장님 「아래 여백이 너무 넓다」 — 실제 높이를 부모에 알려 액자 높이를 맞춤 */
+function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({shH:hh,shB:Math.ceil(document.getElementById("c").getBoundingClientRect().bottom+4)},"*");}catch(e){}}   /* 12-10 사장님 「아래 여백이 너무 넓다」 — 실제 높이를 부모에 알려 액자 높이를 맞춤 */
 size();addEventListener("resize",size);
 function X(x){return ox+x*s;}function Y(y){return gy-y*s;}
 // 상태
