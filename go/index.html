@@ -65,7 +65,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 var N=15,NN=225,LIM=30000,lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),MODE=0,G=null,MP={acc:null,ws:null,room:"",rooms:[],rec:null,err:"",fail:0,left:0},TOK=0,WK=null,WID=0;
 var $=function(i){return document.getElementById(i);};
 function flash(t,ms){var f=$("fl");f.textContent=t;f.style.display="block";clearTimeout(flash.t);flash.t=setTimeout(function(){f.style.display="none";},ms||1200);}
-function postH(){try{parent.postMessage({goH:Math.ceil($("app").getBoundingClientRect().bottom+8)},"*");}catch(e){}}
+function postH(){try{parent.postMessage({goH:Math.ceil($("app").getBoundingClientRect().bottom+8),goB:Math.ceil($("bd").getBoundingClientRect().bottom+4)},"*");}catch(e){}}
 function modes(){$("modes").innerHTML=tr("m").map(function(m,i){return '<button type="button" data-m="'+i+'"'+(i===MODE?' class="on"':'')+'>'+esc(m)+'</button>';}).join("");
   [].forEach.call($("modes").querySelectorAll("button"),function(b){b.onclick=function(){var m=+b.dataset.m;if(m===MODE)return;if(MODE===1)mpLeave(1);MODE=m;modes();if(m===0)newGame();else mpStart();};});}
 
