@@ -24,7 +24,8 @@ canvas{display:block;margin:0 auto;touch-action:pan-y}
 /* 화면 = phys.js 의 미터 세계를 그대로 그린다. 계산은 phys.js (공식 목록은 그 파일 맨 위). */
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=SHT[LG]||SHT.en;function tr(k,o){var s=TX[k]||SHT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("again").textContent=tr("again");
-var LV=TX.lv,lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0,tlP=0,tlPs=0;
+var LV=TX.lv,lv=3,   /* 12-17 늘 전문가(단계 고르기 없앰) */
+ TLIM=120,tl0=0,tlP=0,tlPs=0;
 var img={};["hoop","hoop_top","plank","fulcrum","ball","tower","player","player_drop","weight","defender"].forEach(function(n){img[n]=new Image();img[n].src=n+".png?v=1210f";});
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,s,ox,gy;
 var WX0=-0.05,WX1=4.65,WY1=4.15;
@@ -48,7 +49,7 @@ setInterval(function(){if(!over){upd();if(tl0&&tLeft()<=0&&state=="ready")finish
 function finish(){over=1;try{parent.postMessage({shEnd:1,sc:score,lv:lv},"*")}catch(e){}buzz();document.getElementById("msg").textContent=tr("end",{p:score});document.getElementById("again").style.display="block";}
 document.getElementById("again").onclick=start;
 var lvd=document.getElementById("lv");LV.forEach(function(l,i){var b=document.createElement("button");b.textContent=l;b.onclick=function(){lv=i;mark();start();};lvd.appendChild(b);});
-addEventListener("message",function(e){var d=e.data||{};if(d.shgo){if(typeof d.shl==="number"&&d.shl>=0&&d.shl<4){lv=d.shl;mark();}start();return;}if(typeof d.shl==="number"&&d.shl>=0&&d.shl<4&&d.shl!==lv){lv=d.shl;mark();start();}});
+addEventListener("message",function(e){var d=e.data||{};if(d.shgo){start();return;}});
 function mark(){[].forEach.call(lvd.children,function(b,i){b.className=i===lv?"on":"";});}mark();
 // 소리 (Web Audio)
 var AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
