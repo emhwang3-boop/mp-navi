@@ -18,7 +18,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
 <div id="intro"><video id="vid" src="intro.mp4?v=1212c" poster="poster.webp?v=1214" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
-<script src="i18n.js?v=1212g"></script>
+<script src="i18n.js?v=1217xp"></script>
 <script>
 /* 12-11 보급 비행 (Supply Drop) — 설계서 tour_icons/airdrop/게임규칙_초안_1211.md
    물리: 투하 순간 비행기 속도 그대로 + 중력 9.81 + 공기 저항(속도² 비례) + 바람(상대 속도로 계산)
@@ -26,7 +26,8 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
    화면: 조준경 가운데 십자선 = 바람이 없을 때 떨어질 자리. 바람에 밀리는 만큼은 사람이 보정(초급·중급은 빨간 점선) */
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=AGT[LG]||AGT.en;function tr(k,o){var s=TX[k]||AGT.en[k];for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";document.getElementById("h1").textContent=tr("h1");document.getElementById("h2").textContent=tr("h2");document.getElementById("skip").textContent=tr("skip");
-var lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0)),TLIM=120,tl0=0;
+var lv=3,   /* 12-17 늘 전문가(단계 고르기 없앰) */
+ TLIM=120,tl0=0;
 var img={};["sea","island","cockpit","plane","gauges","crate","cloud","tri_y","tri_o","tri_r","tri_g","chute_top","gull","boat","balloon","gust"].forEach(function(n){img[n]=new Image();img[n].src=n+"."+(n=="plane"?"png":"webp")+"?v=1212g";});
 // 단계별 값: 섬 수, 섬 사이 비행 시간(초), 고도(m), 속도(m/s), 바람(m/s 최소·최대), 섬 옆 어긋남(m)
 var LVS=[{n:4,gap:5,h:100,v:44,w0:1.5,w1:3,dx:10},{n:6,gap:4,h:150,v:48,w0:2,w1:4,dx:16},{n:8,gap:3,h:200,v:52,w0:3,w1:5,dx:20},{n:10,gap:2.6,h:220,v:56,w0:3,w1:6,dx:22}];
@@ -85,7 +86,7 @@ function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s
 setInterval(function(){if(!over){upd();}},250);
 function finish(all){if(over)return;over=1;state="end";engOff();var b=0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
  try{parent.postMessage({agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
-addEventListener("message",function(e){var d=e.data||{};if(d.aggo){if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4)lv=d.agl;start();return;}if(typeof d.agl==="number"&&d.agl>=0&&d.agl<4&&d.agl!==lv){lv=d.agl;start();}});
+addEventListener("message",function(e){var d=e.data||{};if(d.aggo){start();return;}});
 // 소리
 var AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
 function noise(dur,f0,f1,vol,type){var a=ac(),t=a.currentTime,n=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -162,8 +163,8 @@ function draw(){cx.clearRect(0,0,W,H);if(!L)return;
   if(s.lx!=null){var cs=RT*K*0.9;im("crate",sx(s.lx)-cs*0.36,sy(s.ly)-cs*0.8,cs*0.73,cs);}});
  // 구름 (고급부터 조준경을 가림)
  isl.forEach(function(s){if(!s.cl)return;var y=sy(s.y+s.cl.y),x=sx(s.x+s.cl.x),w=WR*2.4*s.cl.s,h=w*210/385;if(y<-h||y>H+h)return;cx.globalAlpha=0.92;im("cloud",x-w/2,y-h/2,w,h);cx.globalAlpha=1;});
- // 떨어질 자리 점선 (초급·중급)
- if(ci<isl.length&&state=="fly"){var s=isl[ci],px=SCX+s.pd.x*K,py=SCY-s.pd.y*K;cx.save();cx.setLineDash([5,5]);cx.strokeStyle="rgba(45,45,45,.95)";cx.lineWidth=2.5;if(lv<=1){cx.beginPath();cx.moveTo(SCX,SCY);cx.lineTo(px,py);cx.stroke();}var rr=Math.max(14,RT*K*0.42);cx.setLineDash([]);cx.lineWidth=6;cx.strokeStyle="rgba(255,255,255,.75)";cx.beginPath();cx.arc(px,py,rr,0,7);cx.stroke();cx.setLineDash([6,5]);cx.lineWidth=3.2;cx.strokeStyle="rgba(20,20,20,1)";cx.beginPath();cx.arc(px,py,rr,0,7);cx.stroke();cx.restore();}   /* 12-13 사장님 「조금만 더 크고 눈에 잘 띄게」 — 반지름 0.3→0.42(최소 14px)·흰 테두리 받침·굵게 */
+ // 떨어질 자리 점선 — 12-17 사장님 「보급비행 점선 줄을 넣어줘」: 전문가에도 빨간 점선 줄(십자선 → 동그라미) + 점선 동그라미
+ if(ci<isl.length&&state=="fly"){var s=isl[ci],px=SCX+s.pd.x*K,py=SCY-s.pd.y*K;cx.save();cx.setLineDash([5,5]);cx.strokeStyle="rgba(45,45,45,.95)";cx.lineWidth=2.5;cx.strokeStyle="rgba(230,30,30,.95)";{cx.beginPath();cx.moveTo(SCX,SCY);cx.lineTo(px,py);cx.stroke();}var rr=Math.max(14,RT*K*0.42);cx.setLineDash([]);cx.lineWidth=6;cx.strokeStyle="rgba(255,255,255,.75)";cx.beginPath();cx.arc(px,py,rr,0,7);cx.stroke();cx.setLineDash([6,5]);cx.lineWidth=3.2;cx.strokeStyle="rgba(20,20,20,1)";cx.beginPath();cx.arc(px,py,rr,0,7);cx.stroke();cx.restore();}   /* 12-13 사장님 「조금만 더 크고 눈에 잘 띄게」 — 반지름 0.3→0.42(최소 14px)·흰 테두리 받침·굵게 */
  // 12-12 배·갈매기 (조준경) — 그림자로 또렷하게
  cx.save();cx.shadowColor="rgba(0,0,0,.55)";cx.shadowBlur=6;cx.shadowOffsetY=3;
  isl.forEach(function(s){if(Math.abs(tP(s))>9)return;
