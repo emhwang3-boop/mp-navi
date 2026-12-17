@@ -34,7 +34,7 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px;backgro
 var Q=new URLSearchParams(location.search),LG=Q.get("l")||"ko",TX=MRT[LG]||MRT.en;
 function tr(k,o){var s=TX[k]!=null?TX[k]:MRT.en[k];if(s==null)return k;for(var q in o)s=s.split("{"+q+"}").join(o[q]);return s;}
 if(LG==="ar")document.documentElement.dir="rtl";
-var lv=Math.max(0,Math.min(3,+(Q.get("lv")||0)||0));
+var lv=3;   /* 12-17 늘 전문가(단계 고르기 없앰) */
 /* 12-13 모선 강화(체력 1.5배·드론 떼·레이저 연속) — 시뮬레이터로 맞춘 값(고급 약 55%·전문가 약 45% 통과) */
 var MS2={hp:22.5,s0:[1,1,0.25,0.6],si:[9,9,2.15,4.4],sn:[0,0,8,6],sv:[0,0,1.15,1.05],sd:[0,0,0.58,0.3],ln:[0,0,6,4],lg:[0,0,0.29,0.32],lw:[0,0,0.42,0.48],ld:[0,0,0.68,0.35]};
 var NF=new Intl.NumberFormat(LG==="ar"?"ar-u-nu-latn":LG==="zhs"?"zh-CN":LG==="zht"?"zh-TW":LG,{maximumFractionDigits:2});function nf(x){try{return NF.format(x);}catch(e){return String(x);}}
@@ -366,7 +366,7 @@ addEventListener("pointerup",function(e){if(sc&&sc.up)sc.up(e);if(btnHold){btnHo
 addEventListener("pointercancel",function(){btnHold=0;ptr=null;if(sc&&sc.up)sc.up();});
 addEventListener("keydown",function(e){if(e.code==="Space"&&!paused&&sc&&sc.btn&&!e.repeat){e.preventDefault();ac();btnT=tAll;btnHold=1;sc.press&&sc.press();}});
 addEventListener("keyup",function(e){if(e.code==="Space"&&btnHold){btnHold=0;sc&&sc.rel&&sc.rel();}});
-addEventListener("message",function(e){var d=e.data||{};if(d.mrgo){if(typeof d.mrl==="number"&&d.mrl>=0&&d.mrl<4)lv=d.mrl;restart();return;}if(typeof d.mrl==="number"&&d.mrl>=0&&d.mrl<4&&d.mrl!==lv){lv=d.mrl;restart();}});
+addEventListener("message",function(e){var d=e.data||{};if(d.mrgo){restart();return;}});
 function restart(){document.getElementById("play").style.display="none";document.getElementById("qz").style.display="none";clearInterval(QTI);paused=0;msg("");btnHold=0;reset();}
 /* ── 돌리기 ── */
 var last=0;function loop(ts){var dt=Math.min(0.05,(ts-last)/1000||0);last=ts;tAll+=dt;if(started&&!over)elT+=dt;
