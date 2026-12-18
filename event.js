@@ -2208,11 +2208,11 @@ if(GM) try{ var _cls=document.createElement("style"); _cls.textContent="@media (
   +"#gclHp{position:fixed;inset:0;z-index:1004;background:rgba(10,14,40,.6);display:flex;align-items:center;justify-content:center}#gclHp .gclhc{background:#FFF8E7;border-radius:18px;width:88%;max-width:420px;max-height:86vh;overflow:auto;box-sizing:border-box;padding:16px 16px 14px;color:#333;box-shadow:0 8px 30px rgba(0,0,0,.4)}#gclHp h2{margin:0 0 4px;text-align:center;color:#3F51B5;font-size:20px}#gclHp ul{margin:6px 0 4px;padding-inline-start:20px;font-size:14.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}#gclHp .gclhr{display:flex;gap:6px;margin-top:10px}#gclHp .gclhr button{flex:1 1 0;min-width:0;border:1.5px solid #DCD6CD;background:#EEEBE6;color:#3F51B5;border-radius:12px;padding:9px 2px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;hyphens:auto}#gclHp .gclhr button.on{border:2.5px solid #3F51B5;background:#fff}";
   (document.head||document.documentElement).appendChild(_cls); }catch(e){}
 function clOn(t){ return GM&&!!CLG[t]&&!!CLG[t].on; }
-function clOff(){ azLand(false); CLS=null; var h=document.documentElement; h.classList.remove("gcl","gcl-st","gcl-pl","gcl-end"); var o=document.getElementById("gclOv"); if(o) o.remove(); }
+function clOff(){ try{ [].forEach.call(document.querySelectorAll("iframe.gclfr"),function(f){ f.setAttribute("scrolling","no"); }); }catch(e){} azLand(false); CLS=null; var h=document.documentElement; h.classList.remove("gcl","gcl-st","gcl-pl","gcl-end"); var o=document.getElementById("gclOv"); if(o) o.remove(); }
 function clOv(html){ var b=document.getElementById("evBox"); if(!b) return null; var o=document.createElement("div"); o.id="gclOv"; o.innerHTML=html; b.appendChild(o); wire(o); return o; }
 function azLand(on){ AZLD=0; }   /* 12-18 사장님: 전체 화면·가로 고정 요청은 안 함(크롬 「전체 화면을 종료하려면…」 안내가 떠서) — 세로 화면이면 액자를 CSS로 90도 돌리고, 가로면 그대로 */
 var AZLD=0;
-function clSet(t,st){ azLand(t==="az"&&st==="play"); CLS={t:t,st:st}; var h=document.documentElement; h.classList.remove("gcl-st","gcl-pl","gcl-end"); h.classList.add("gcl","gcl-"+(st==="start"?"st":st==="play"?"pl":"end")); var f=document.getElementById(CLG[t].f); if(f) f.classList.add("gclfr"); var o=document.getElementById("gclOv"); if(o) o.remove(); if(st==="start") clStart(t); else if(st==="end") clEnd(t); }
+function clSet(t,st){ azLand(t==="az"&&st==="play"); CLS={t:t,st:st}; var h=document.documentElement; h.classList.remove("gcl-st","gcl-pl","gcl-end"); h.classList.add("gcl","gcl-"+(st==="start"?"st":st==="play"?"pl":"end")); var f=document.getElementById(CLG[t].f); if(f){ f.classList.add("gclfr"); f.removeAttribute("scrolling"); }   /* 12-18 브리지 등 화면 높이 고정 뒤 안쪽 스크롤 허용 */ var o=document.getElementById("gclOv"); if(o) o.remove(); if(st==="start") clStart(t); else if(st==="end") clEnd(t); }
 function clStart(t){ var o=clOv('<div class="gclbar"><button type="button" class="gclmn" aria-label="'+esc(L(GMM.t))+'" title="'+esc(L(GMM.t))+'">☰</button>'+gmLangH()+'</div><div class="gclcd"><h1>'+esc(evTitle(CLG[t].k))+'</h1><ul>'+CLR[t].map(function(x){ return '<li>'+esc(L(x))+'</li>'; }).join("")+'</ul><button type="button" class="gclgo">'+esc(L(CLST))+'</button>'+(lsess()?'':'<button type="button" class="gcllg" data-ev="signin">'+esc(L(CLLG))+' ›</button>')+'</div>'); if(!o) return;
   o.querySelector(".gclmn").onclick=gmMenu;
   var sl=o.querySelector(".eglang"); if(sl) sl.onchange=function(){ try{ if(window.setLang) window.setLang(sl.value); }catch(e){} };
@@ -2271,7 +2271,7 @@ function clTick(){ if(!GM) return; if(GHOME){ if(CLS) clOff(); return; }   /* 12
     else if(CLS.seen&&bx&&!CLS.x){ if(!CLS.e) CLS.e=setTimeout(function(){ if(CLS&&CLS.t===t&&CLS.st==="play"&&!CLI[t].live()) clSet(t,"end"); },c.map?300:1600); }
     else if(!CLS.seen&&bx&&!CLS.g2&&Date.now()-(CLS.t0||0)>800&&!document.getElementById("evSheet")&&clGoB(t)){ CLS.g2=1; CLS.t0=Date.now(); clGoB(t).click(); }   /* 동의·로그인 뒤 돌아오면 「시작」을 한 번 더 누르지 않아도 바로 */
     else if(!CLS.seen&&bx&&Date.now()-(CLS.t0||0)>5000&&!document.getElementById("evSheet")&&!document.querySelector(".gsht,#pgSheet")) clSet(t,"start");
-    if(!c.map&&bx){ clTop(t); [].forEach.call(document.querySelectorAll("#evBody>*"),function(x){ x.classList.toggle("gclk",!!(c.keep&&x.matches(c.keep))); }); }
+    if(!c.map&&bx){ clTop(t); var _ch=0; [].forEach.call(document.querySelectorAll("#evBody>*"),function(x){ var k=!!(c.keep&&x.matches(c.keep)); if(x.classList.contains("gclk")!==k){ x.classList.toggle("gclk",k); _ch=1; } }); if(_ch&&t==="nb") try{ nbFit(); }catch(e){} }   /* 12-18 빙고 전구 — 판이 보이게 된 순간 다시 그림 */
     if(c.map&&live) clMq(t); }
   else if(CLS.st==="end"){ var _k=clSk(c); if(CLS.et!==c.et()||CLSK.t!==t||CLSK.k!==_k) clRef(t); } }   /* 12-17 사장님 「문제 2가지 다 고쳐」 — 지도 게임은 끝난 뒤 판 정보(내 점수)가 늦게 와 「누적 점수 0점」이 남던 것 → 값이 바뀌면 다시 그림 */   /* 허브가 판을 마감해 결과가 늦게 오면 끝난 뒤 화면을 다시 그림 */
 if(GM) setInterval(clTick,300);
@@ -2447,4 +2447,14 @@ if(GM) (function(){
   var FB=window.FB_GAMEBTN||{};   /* 12-15 사장님 「원래 오류 고치자」 — FB 가 정의 안 돼 iframe 열 때마다 FB is not defined 오류 · 빈 표로 두어 동작은 그대로, 오류만 없앰 */
   document.addEventListener("load",function(ev){ var f=ev.target; if(!f||f.tagName!=="IFRAME"||!FB[f.id]) return; try{ f.contentDocument.addEventListener("click",function(e2){ var t=e2.target&&e2.target.closest&&e2.target.closest(FB[f.id]); if(t) [150,700].forEach(function(d){ setTimeout(go2,d); }); },true); }catch(er){} },true);
 })();
+})();
+/* 12-18 사장님 「1번부터 — 업데이트 하세요」 — 게임앱을 켜 둔 사이 새 판(event.js ?v=)이 올라오면 아래에 「업데이트하세요」 띠 · 누르면 새로 불러옴 · 앱을 다시 볼 때와 5분마다 확인 */
+(function(){ if(!window.PZB) return; var cur=""; try{ var s=[].filter.call(document.scripts,function(x){ return /event\.js\?v=/.test(x.src); })[0]; cur=s?(s.src.match(/event\.js\?v=([0-9a-z]+)/)||[])[1]||"":""; }catch(e){} if(!cur) return;
+  var UPT={ko:"업데이트하세요",en:"Update now",ja:"アップデートしてください",zhs:"请更新",zht:"請更新",es:"Actualiza ahora",fr:"Mettez à jour",de:"Jetzt aktualisieren",pt:"Atualize agora",it:"Aggiorna ora",id:"Perbarui sekarang",vi:"Hãy cập nhật",th:"กรุณาอัปเดต",ms:"Kemas kini sekarang",ar:"حدّث الآن",mn:"Шинэчилнэ үү",tr:"Şimdi güncelle",ne:"अपडेट गर्नुहोस्",ru:"Обновите"};
+  var shown=0, last=0;
+  function show(){ if(shown) return; shown=1; var b=document.createElement("button"); b.type="button"; b.id="pzUpd"; b.textContent=UPT[window.LANG]||UPT.en; b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483000;border:0;border-radius:999px;padding:12px 26px;background:#4B5AFD;color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer";
+    b.onclick=function(){ b.disabled=true; try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{ r.update(); }catch(e){} }); }).catch(function(){}); }catch(e){} setTimeout(function(){ location.reload(); },300); };
+    var _hb=document.getElementById("evBox"); (_hb||document.body).appendChild(b); }
+  function chk(){ var n=Date.now(); if(shown||n-last<60000) return; last=n; fetch(location.pathname+"?_u="+n,{cache:"no-store",credentials:"same-origin"}).then(function(r){ return r.ok?r.text():""; }).then(function(t){ var m=(t||"").match(/event\.js\?v=([0-9a-z]+)/); if(m&&m[1]&&m[1]!==cur) show(); }).catch(function(){}); }
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) chk(); }); setInterval(chk,300000); setTimeout(chk,20000);
 })();
