@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 #clhb{background:#FFF8E7;border-radius:18px;width:84%;max-width:460px;max-height:80vh;overflow:auto;box-sizing:border-box;padding:16px 18px;color:#333;font-size:15px;line-height:1.55;box-shadow:0 8px 30px rgba(0,0,0,.4);word-break:keep-all;overflow-wrap:anywhere}
 #clhb ul{margin:0;padding-inline-start:20px}
 .ui{position:fixed;z-index:8}
+body.cut #top,body.cut #msg,body.cut #land,body.cut #det,body.cut #wait,body.cut #hornh,body.cut #eqerr{visibility:hidden}
 #msg{left:50%;right:auto;transform:translate(-50%,-50%);top:84%;background:rgba(255,248,231,.95);color:#3F51B5;font-weight:900;font-size:16px;padding:7px 14px;border-radius:14px;display:none;text-align:center;max-width:42vw;box-shadow:0 3px 10px rgba(0,0,0,.35)}#msg img{width:1.35em;height:1.35em;vertical-align:-.3em;margin-inline-end:4px}#hornh{position:fixed;left:50%;top:84%;transform:translate(-50%,-50%);z-index:46;display:none;width:min(46vw,360px);height:auto;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}#hornh.on{display:block;animation:eqe .18s ease-out forwards}#eqerr{position:fixed;left:50%;top:84%;transform:translate(-50%,-50%) scale(.9);z-index:46;display:none;width:min(48vw,380px);height:auto;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}#eqerr.on{display:block;animation:eqe .18s ease-out forwards}@keyframes eqe{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}#land{position:fixed;left:50%;top:84%;transform:translate(-50%,-50%);z-index:45;display:none;align-items:center;gap:12px;background:rgba(255,248,231,.96);color:#2f9e44;font-weight:900;font-size:22px;padding:12px 22px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}#land img{width:52px;height:52px}
 .sb{border:2px solid #cfd3dc;border-radius:12px;padding:8px 16px;font-weight:800;background:#f1f2f5;color:#3F51B5;box-shadow:0 3px 8px rgba(0,0,0,.3);font-size:15px}
 #det{left:50%;bottom:12px;transform:translateX(-50%);display:none}
@@ -178,7 +179,7 @@ function drawSlide(now){if(!G)return;G.tg.forEach((t,ti)=>{if(t.ob!=='landslide'
   const im=IMG['rock'+(r.i%8)];if(!ok(im))continue;const x=bx+r.x+r.f*90,y=gy(x)+(r.x>4?0:r.dy)-r.s*0.42+r.f*r.f*160,rot=r.x*0.03+r.f*4;
   cx.save();cx.globalAlpha=1-r.f;cx.translate(x,y);cx.rotate(rot);cx.drawImage(im,-r.s/2,-r.s/2,r.s,r.s*im.naturalHeight/im.naturalWidth);cx.restore();}});}
 /* 12-18 v3 사장님 「도르래로 바위산 넘는 것도 그림으로」 — 길 위에 진짜 높은 바위벽(cliff_tile 잘라 씀) · 도르래 줄이 벽 위에 걸리고 차가 벽을 타고 올라 넘어 내려옴 */
-const WALL={w:250,h:150};L('rockwall','img/r/rockwall.webp?v=1218w4');L('wbranch','img/r/wbranch.webp?v=1218w5');L('gorge','img/r/gorge.webp?v=1218c7');L('fuel_buy','img/r/fuel_buy.webp?v=1218f8');L('wsplash','img/r/wsplash.webp?v=1218f8');['tp_pillar','tp_vine','tp_stairs','tp_tower'].forEach(n=>L(n,'img/r/'+n+'.webp?v=1218t6'));
+const WALL={w:250,h:150};L('rockwall','img/r/rockwall.webp?v=1218w4');L('wbranch','img/r/wbranch.webp?v=1218w5');L('gorge','img/r/gorge.webp?v=1218c7');L('fuel_buy','img/r/fuel_buy.webp?v=1218f8');L('wsplash','img/r/wsplash.webp?v=1218f8');L('tp_temple','img/r/tp_temple.webp?v=1218v9');['e1','e2','e3','e4','e5'].forEach(n=>L('cut_'+n,'img/r/cut_'+n+'.webp?v=1218v9'));L('cut_icon','img/r/cut_icon.webp?v=1218v9');['s1','s2','s3'].forEach(n=>L('cut_'+n,'../az/img/'+n+'.webp'));['tp_pillar','tp_vine','tp_stairs','tp_tower'].forEach(n=>L(n,'img/r/'+n+'.webp?v=1218t6'));
 function wallOf(t){const x=stopX(t)+WB+WR+34;return{x,y:gy(x),top:gy(x)-WALL.h};}
 /* 12-18 도르래 자세 그림 한 장의 자리·크기 + 그 그림 속 도르래 드럼 자리(그림 픽셀) — 줄은 드럼에서 시작 */
 const WCL=true;   /* 12-18 v6 벽 타기는 코드로 굴리는 차(바퀴 회전·벽면 밀착) — 옛 자세 그림 w1~w4 는 꺼 둠(WCL=false 면 다시 씀) */
@@ -228,7 +229,7 @@ function inGap(x){return SN.g0!=null&&x>SN.g0&&x<SN.g1;}
 function flatK(x){let d=1e9;for(const p of PANELS){const dd=Math.max(0,Math.abs(x-p.c)-PW/2);if(dd<d)d=dd;}return sstep(60,420,d);}
 /* 12-18 v6 사장님 「신전을 옆면으로 · 해자 물 웅덩이」 — 루비 신전 옆 단면: 해자(땅 속 물 웅덩이) → 돌기둥 → 덩굴 → 돌계단 → 탑(루비). 그림은 나노바나나(tp_*) */
 const TSP=380,TSW=170,TSH=123,TML=1100,TEX=TML-210;   /* 12-18 v7 사장님 「해자가 너무 짧다 · 한 장면이 넘어가게」 — 해자 1100px(화면 폭 약 845px 보다 김) */let TPLG=null;
-function tplGeo(tc){const s=tc-0.18*PW-WB,ma=s+WB+30,sa=s+3*TSP+TEX+WB+25,t0=s+4*TSP+TEX+WB+40;return{s,ma,mb:ma+TML,px:s+TSP+TEX+WB+45,vx:s+2*TSP+TEX+WB+75,sa,sb:sa+TSW,t0,t1:t0+300};}
+function tplGeo(tc){const s=tc-0.18*PW-WB,ma=s+WB+30,sa=s+3*TSP+TEX+WB+25,t0=s+4*TSP+TEX+WB+40;return{s,ma,mb:ma+TML,px:s+TSP+TEX+WB+45,vx:s+2*TSP+TEX+WB+75,sa,sb:sa+TSW,t0,t1:t0+640};}
 function tplStop(t,k){return stopX(t)+k*TSP+(k>=1?TEX:0);}
 function tplH(X){const g=TPLG;if(!g||X<g.sa||X>g.t1+400)return 0;if(X<g.sb)return TSH*(X-g.sa)/TSW;if(X<g.t1+50)return TSH;return TSH*(1-sstep(g.t1+50,g.t1+400,X));}
 function drawTemple(now,front){const g=TPLG;if(!G||!g||g.s>camX+VW+400||g.t1<camX-400)return;const ti=G.ti,T0=G.tg[ti],on=T0&&T0.t==='temple',k=on?G.tgi:(G.tg.findIndex(t=>t.t==='temple')<ti?9:0),c=st.cross,u=c&&c.ob==='temple'?clamp(c.t/c.dur,0,1):0;
@@ -236,7 +237,22 @@ function drawTemple(now,front){const g=TPLG;if(!G||!g||g.s>camX+VW+400||g.t1<cam
   const pi=IMG.tp_pillar;if(ok(pi)&&k<=1){const h=150,w=h*pi.naturalWidth/pi.naturalHeight,bx=g.px+w/2,by=gy(g.px)+2,a=k===1&&c&&c.ob==='temple'?sstep(0.3,0.75,u)*Math.PI/2:0,al=k===1&&c?1-sstep(0.8,1,u):1;cx.save();cx.globalAlpha=al;cx.translate(bx+(a?u*40:0),by);cx.rotate(a);cx.drawImage(pi,-w,-h,w,h);cx.restore();}
   return;}
  const vi=IMG.tp_vine;if(ok(vi)&&k<=2){const h=150,w=h*vi.naturalWidth/vi.naturalHeight,cut=k===2&&c&&c.ob==='temple'?sstep(0.3,0.7,u):0;cx.save();cx.globalAlpha=1-cut;cx.drawImage(vi,g.vx-w/2,gy(g.vx)-h-cut*60,w,h);cx.restore();}
- const tw=IMG.tp_tower;if(ok(tw)){const w=300,h=w*tw.naturalHeight/tw.naturalWidth,gl=gy(g.t0+150);const glw=0.5+0.5*Math.sin(now*0.004);cx.save();cx.shadowColor='rgba(255,30,40,'+(0.5+0.4*glw).toFixed(2)+')';cx.shadowBlur=18;cx.drawImage(tw,g.t0,gl-h+4,w,h);cx.restore();}}
+ const tw=ok(IMG.tp_temple)?IMG.tp_temple:IMG.tp_tower;if(ok(tw)){const w=tw===IMG.tp_temple?640:300,h=w*tw.naturalHeight/tw.naturalWidth,gl=gy(g.t0+w/2);   /* 12-18 v9 사장님 「신전을 길게 — 차가 완전히 가려지게」 (나노바나나 tp_temple) */const glw=0.5+0.5*Math.sin(now*0.004);cx.save();cx.shadowColor='rgba(255,30,40,'+(0.5+0.4*glw).toFixed(2)+')';cx.shadowBlur=18;cx.drawImage(tw,g.t0,gl-h+4,w,h);cx.restore();}}
+/* ══ 12-18 v9 도입·끝 장면(화면 가득, 누르면 건너뜀) ══
+   도입: 보물지도 보는 소년(s1) → 헬멧 쓰고 버기카 앞 소년(s2) → 하늘 45도에서 아마존 대문으로 천천히 들어가는 버기카(s3) → 출발선 2D
+   끝: 신전 제단 계단 오르기 → 루비 번쩍 → 조수석 루비 안전벨트 → 아마존 언덕 질주 → 하늘로 솟구침 → 게임 아이콘 솟구침 → 결과 */
+const CUT_INTRO=[{k:'cut_s1',d:3.2,z:[1.0,1.15],p:[[0,0],[0.05,0.04]]},{k:'cut_s2',d:3.2,z:[1.12,1.0],p:[[-0.04,0],[0.03,0]]},{k:'cut_s3',d:4.2,z:[1.0,1.14],p:[[0,0.02],[0,0.05]],last:1}];
+const CUT_END=[{k:'cut_e1',d:3.0,z:[1.0,1.12],p:[[0.02,0.03],[0,-0.03]]},{k:'cut_e2',d:3.0,z:[1.15,1.0],p:[[0,-0.05],[0,0]]},{k:'cut_e3',d:3.0,z:[1.0,1.1],p:[[0,0],[0.04,0]]},{k:'cut_e4',d:2.6,z:[1.05,1.2],p:[[-0.05,-0.04],[0.05,0.05]]},{k:'cut_e5',d:2.6,z:[1.25,1.0],p:[[0,0.05],[0,-0.04]]},{k:'cut_e5',d:3.2,z:[1.8,2.0],p:[[0.38,0.38],[0.38,0.45]],icon:1}];
+let CUT=null;
+function playCut(sh,onEnd){CUT={s:sh,i:0,t:0,onEnd};document.body.classList.add('cut');}
+function endCut(){if(!CUT)return;const f=CUT.onEnd;CUT=null;document.body.classList.remove('cut');if(f)f();}
+function cutUpdate(dt){if(!CUT)return;CUT.t+=dt;const sh=CUT.s[CUT.i];if(CUT.t>=sh.d){CUT.i++;CUT.t=0;if(CUT.i>=CUT.s.length)endCut();}}
+function drawCut(now){if(!CUT)return;const sh=CUT.s[CUT.i];if(!sh)return;const im=IMG[sh.k],u=clamp(CUT.t/sh.d,0,1),e=u*u*(3-2*u);cx.setTransform(DPR,0,0,DPR,0,0);
+ const fi=sstep(0,0.45,CUT.t),fo=1-sstep(sh.d-0.45,sh.d,CUT.t),first=CUT.i===0,a=sh.last?fo:1;cx.save();cx.globalAlpha=a;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+ if(ok(im)){const z=lerp(sh.z[0],sh.z[1],e),k=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,iw=im.naturalWidth*k,ih=im.naturalHeight*k,px=lerp(sh.p[0][0],sh.p[1][0],e)*W,py=lerp(sh.p[0][1],sh.p[1][1],e)*H;
+  cx.globalAlpha=a*(first||sh.last?Math.min(fi,1):fi)*(sh.last?1:fo);cx.drawImage(im,(W-iw)/2+px,(H-ih)/2+py,iw,ih);}
+ if(sh.icon&&ok(IMG.cut_icon)){const ic=IMG.cut_icon,q=sstep(0.1,2.4,CUT.t),sz=lerp(H*0.25,H*0.62,q),x=W/2-sz/2,y=lerp(H+20,H*0.18,q)-Math.sin(CUT.t*3)*4;cx.globalAlpha=fo*sstep(0,0.3,CUT.t);cx.shadowColor='rgba(255,210,60,.8)';cx.shadowBlur=30;cx.drawImage(ic,x,y,sz,sz);}
+ cx.restore();}
 function stopX(t){const c=t.c;return t.t==="temple"?c-0.18*PW-WB:c-0.27*PW-WB-15-({canyon:85,bridge:70}[t.ob]||0);}
 function endX(t){return t.t==='temple'&&TPLG?TPLG.t1+400:t.c+0.3*PW;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -327,6 +343,7 @@ const inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const pick=()=>st.phase==='drive'&&G&&nearOb(tgt());
 const PT=new Map();let pBrk=null,pGas=null;
 function down(e){e.preventDefault();if(!started)return;if(AC&&AC.state==='suspended')AC.resume();const p={x:e.clientX,y:e.clientY};PT.set(e.pointerId,p);
+ if(CUT){endCut();return;}   /* 도입·끝 장면은 누르면 건너뜀 */
  /* 페달은 장비판이 크게 떠 있어도 늘 먼저(12-18 사장님 「큰 장비판이 떠도 브레이크를 밟아야 선다」) */
  if(G&&inR(p,(()=>{const r=fbR();return{x:r.x-4,y:r.y-4,w:r.w+8,h:r.h+20};})())){fbTap();return;}
  if(inR(p,pedR('brk'))){pBrk=e.pointerId;cap(e);vib(14);return;}
@@ -431,9 +448,10 @@ function crossUpdate(dt){const c=st.cross;c.t+=dt;let x,air=0,u=0,e=0;
  const wet=/river|moat/.test(c.ob)||(c.ob==='temple'&&TEMPLE[lv][G.tgi]==='moat');G.wet=wet&&air<5&&u>0.1&&u<0.9;
  if(G.wet&&Math.abs(v)>20){PTYPE='water';emit(wh[0],1,0,dt*60*1.2);emit(wh[1],1,0,dt*30);}
  if(c.t>=c.dur){st.cross=null;st.air=0;G.wet=false;const vx=clamp(c.v||0,0,260);body.vx=vx;wh.forEach(w=>{w.vx=vx;});   /* 끝나도 그대로 굴러감 */
-  if(c.ob==='temple'){G.tgi++;const Lt=TEMPLE[lv];if(G.tgi<Lt.length&&TG[Lt[G.tgi]]){st.phase='drive';msg('🏛 '+(G.tgi+1)+'/'+Lt.length+' — '+T('tg')[Lt[G.tgi]],2.5);}else{st.phase='ruby';G.cut={t:0,x0:rx()};const ri=A('ct_ruby_walk');if(ri)showIns(ri,4.4,'ruby');}}
+  if(c.ob==='temple'){G.tgi++;const Lt=TEMPLE[lv];if(G.tgi<Lt.length&&TG[Lt[G.tgi]]){st.phase='drive';msg('🏛 '+(G.tgi+1)+'/'+Lt.length+' — '+T('tg')[Lt[G.tgi]],2.5);}else{st.phase='ruby';G.cut={t:0,x0:rx()};}}
   else afterObstacle(false);}}
-function rubyUpdate(dt){G.cut.t+=dt;if(TPLG&&G.cut.x0!=null){placeAt(lerp(G.cut.x0,TPLG.t1+40,sstep(0.2,4.3,G.cut.t)));}   /* 12-18 v6 탑 문으로 들어가 루비를 꺼내 나옴 — 차가 탑에 가려지는 동안은 가운데 창에서 */if(G.cut.t>4.5){G.cut=null;msg('💎 '+T('ruby'),2.5);sfx('coin');G.ti++;st.phase='drive';autoBrake=false;G.rs.first=(G.rs.first||0)+100;scatter(rx()+WB,G.tg[G.ti].c-100,10);}}
+function rubyUpdate(dt){G.cut.t+=dt;if(TPLG&&G.cut.x0!=null)placeAt(lerp(G.cut.x0,TPLG.t0+250,sstep(0.2,2.8,G.cut.t)));   /* 12-18 v9 사장님 끝 장면 — 긴 신전 안으로 들어가 완전히 가려지면(작은 창 없이) 화면 가득 끝 장면 */
+ if(G.cut.t>3.0&&!G.cut.cs){G.cut.cs=1;sfx('coin');playCut(CUT_END,()=>{G.rs.first=(G.rs.first||0)+100;G.cut=null;finish();});}}
 /* 중간 저장 깃발 · 사고(뒤집힘·고꾸라짐·크레바스·낭떠러지) → 실패 1번 → 0.3초 어두워졌다 곧바로 깃발에서 다시(느린 다시 보기 없앰 — 12-18 사장님) */
 function crash(kind){if(SHOT&&Q.has('nocr')){placeAt(rx()+60);G.crashN=(G.crashN||0)+1;return;}if(st.phase!=='drive')return;if(SN.g0&&body.x>SN.g0-150&&body.x<SN.g1+150&&body.y>SN.lipY+20)kind='crev';st.phase='crash';G.crash={kind,t:0};G.crashN=(G.crashN||0)+1;(G.crashL=G.crashL||[]).push(kind+'@'+Math.round(rx()));gas=brk=0;sfx(kind==='crev'||kind==='cliff'?'plunge':'rocks',0.8);vib([200,60,120]);kick();
  const m={flip:T('flip'),nose:T('nose'),crev:T('crev'),cliff:T('fall')}[kind];if(!failOne('💥 '+m))tween(G.cp,()=>respawn());}
@@ -479,7 +497,7 @@ function landNote(){const l=$('land');$('landT').textContent=TR('land');l.style.
 function toTitle(){started=false;G=null;st.phase='title';$('start').style.display=EMB?'none':'flex';   /* 액자 안(cl=1)은 바깥 시작 화면을 씀 */$('ttl').textContent='🏁 '+T('title');$('go').innerHTML=WI('start');$('rotT').textContent=T('rotate');$('shopB').innerHTML=WI('shop');
  $('rules').innerHTML=[TR('r1'),TR('r2'),TR('r3')].map(s=>'<li>'+s+'</li>').join('');lvBtns();}
 function lvBtns(){const b=$('lvs');b.style.display='none';return;b.innerHTML=T('lv').map((n,i)=>'<button type="button" class="lvb'+(i===lv?' on':'')+'" data-l="'+i+'">'+n+'</button>').join('');b.querySelectorAll('button').forEach(x=>x.onclick=()=>{lv=+x.dataset.l;lvBtns();});}
-function begin(){$('start').style.display='none';$('res').style.display='none';if(!AC)initAudio();else if(AC.state==='suspended')AC.resume();full();newGame();started=true;vib([30,50,30]);}
+function begin(){$('start').style.display='none';$('res').style.display='none';if(!AC)initAudio();else if(AC.state==='suspended')AC.resume();full();newGame();started=true;vib([30,50,30]);if(G&&G.tg[0]&&rx()<FLAGS[0]+400)playCut(CUT_INTRO,null);}
 addEventListener("message",e=>{const d=e.data||{};if(typeof d.azl==="number"&&d.azl>=0&&d.azl<4){if(started&&!d.azgo){exitFull();toTitle();}else lvBtns();}if(d.azgo||d.clGo){begin();if(d.azRot)landNote();}});
 $('go').onclick=begin;
 
@@ -862,7 +880,7 @@ function drawBoyBoard(){if(BY.warp){const t=BY.warp.t,a=t<0.35?t/0.35:Math.max(0
  cx.restore();if(BY.flash>0){cx.fillStyle='rgba(255,255,255,'+BY.flash*0.8+')';cx.fillRect(0,0,W,H);}}
 /* 고리 */
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;if(started&&(!SHOT||LIVE)&&innerWidth>innerHeight&&!HELP){if(LIVE&&Q.has('auto'))autoTick();update(dt,now);}draw(now);}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;if(started&&(!SHOT||LIVE)&&innerWidth>innerHeight&&!HELP){if(CUT)cutUpdate(dt);else{if(LIVE&&Q.has('auto'))autoTick();update(dt,now);}}draw(now);drawCut(now);}
 let HELP=false,LIVE=false;
 /* 시험용 자동 운전(?auto): 난관 앞에서 알맞은 장비 · 덩굴은 정글칼 */
 function autoTick(){if(Q.has('god'))G.fails=0;if(Q.has('nocr')&&st.phase==='drive'&&!nearOb(tgt())&&Math.abs(body.vx)<120){G.stk=(G.stk||0)+1/60;if(G.stk>3){G.stk=0;placeAt(rx()+300);G.crashN=(G.crashN||0)+1;}}else G.stk=0;st.coins=Math.max(st.coins,999);if(st.phase!=='drive')return;const t=tgt();if(t&&nearOb(t)&&rx()>curSX(t)-(+Q.get('ad')||60)){C.boardBig=true;choose(t.t==='temple'?TG[TEMPLE[lv][G.tgi]]:t.ob==='roots'?'narrow':RULE[t.ob].star);C.boardBig=false;}
