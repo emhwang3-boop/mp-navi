@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;background:#FFF8E7;font-family:system-ui,sans-ser
 canvas{display:block;margin:0 auto}
 #msg{position:absolute;left:50%;top:52px;transform:translateX(-50%);white-space:normal;max-width:calc(100% - 20px);width:max-content;line-height:1.25;text-align:center;font-size:20px;font-weight:800;color:#B5B5B5;pointer-events:none}#msg:not(:empty){background:#fff;border:3px solid #B5B5B5;border-radius:22px;padding:6px 16px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
 #again{display:none;position:absolute;left:50%;top:52%;transform:translateX(-50%);border:0;border-radius:20px;padding:10px 24px;background:#4B5AFD;color:#fff;font-size:18px;font-weight:700}
-</style></head><body>
+</style></head><body><script>var CL=/[?&]cl=1/.test(location.search);if(CL)document.documentElement.classList.add("cl");</script><style>html.cl,html.cl body{margin:0}#clbar{display:none}html.cl #clbar{display:flex;align-items:center;gap:8px;position:relative;height:46px;box-sizing:border-box;padding:0 102px 0 12px;background:#14183a;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;font-family:inherit}html.cl #cllv:empty{display:none}html.cl #cllv{flex:none;background:#FFD43B;color:#14183a;border-radius:9px;padding:3px 8px;font-size:13px}html.cl #clinfo{overflow:hidden;text-overflow:ellipsis}#clq,#clx{position:absolute;top:1px;width:44px;height:44px;border:0;padding:0;margin:0;font-size:0;color:transparent;cursor:pointer;background:transparent center/40px 40px no-repeat;-webkit-tap-highlight-color:transparent}#clq{right:52px;background-image:url(../img/pz/btn_q.webp?v=1217y)}#clx{right:6px;background-image:url(../img/pz/btn_x.webp?v=1217y)}html.cl #top{display:none!important}/* 12-17 화면 정리(cl=1) — 맨 위 한 줄(단계·바뀌는 숫자)·노란 ?·✕ */</style><div id="clbar"><span id="cllv"></span><span id="clinfo"></span><button type="button" id="clq" aria-label="?">?</button><button type="button" id="clx" aria-label="✕">✕</button></div>
 <div id="top"><div id="info"></div><div id="lv" style="display:none"></div></div>
 <canvas id="c"></canvas><div id="msg"></div><button id="again"></button>
 <script src="i18n.js?v=1210u"></script>
@@ -123,4 +123,13 @@ function draw(){var g=geo();cx.clearRect(0,0,W,H);
  requestAnimationFrame(draw);}
 start();draw();
 </script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("top").getBoundingClientRect(),z=document.getElementById("c"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#again'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
-</body></html>
+<script>/* 12-17 화면 정리(cl=1) — 「?」 = 바깥(event.js) 규칙·단계 창 · 「✕」 = 확인 없이 시작 화면(바깥이 액자를 새로 불러 판을 기록 없이 끝냄) */
+(function(){if(!CL)return;var S=document.querySelector("#info"),ci=document.getElementById("clinfo"),CK='<img src="../img/pz/ic_clock.webp?v=1217" alt="" style="height:1.15em;width:auto;vertical-align:-0.2em;margin-right:3px">',TL="",MD=null,lt="";
+ function P(o){try{parent.postMessage(o,"*");}catch(e){}}
+ function need(){var o={clNeed:1,clEt:T("end",{p:"{p}"})};if(MD){o.clMd=MD();o.clMdOn=typeof MODE==="number"?MODE:0;}P(o);}
+ function mir(){if(!S)return;var t=(S.children.length>1?[].map.call(S.children,function(x){return x.textContent.trim();}).filter(Boolean).join(" · "):S.textContent).replace(/\s+/g," ").trim(),h=t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}).replace(/⏱\s*/g,CK);if(TL&&h.indexOf(TL)>=0)h=h.replace(TL,CK);ci.innerHTML=h;}
+ if(S){new MutationObserver(mir).observe(S,{childList:true,subtree:true,characterData:true});mir();}
+ addEventListener("message",function(e){var d=e.data||{};if(d.clLv!=null)document.getElementById("cllv").textContent=d.clLv;if(typeof d.clMd==="number"){var b=document.querySelector('#modes [data-m="'+d.clMd+'"]');if(b)b.click();}});
+ need();document.getElementById("clq").onclick=function(e){e.stopPropagation();var o={clQ:1};if(MD){o.clMd=MD();o.clMdOn=typeof MODE==="number"?MODE:0;}P(o);};
+ document.getElementById("clx").onclick=function(e){e.stopPropagation();P({clExit:1});};})();
+</script></body></html>
