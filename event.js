@@ -2261,7 +2261,7 @@ function clTop(t){ var b=document.getElementById("evBox"); if(!b) return; var o=
   o.querySelector(".q").onclick=function(){ clHelp(t); }; o.querySelector(".x").onclick=function(){ clX(t); }; }
 function clMq(t){ var m=document.getElementById("evMode"); if(!m||m.querySelector(".gclmq")) return; var d=document.createElement("div"); d.className="gclmq"; d.innerHTML='<button type="button" class="q" aria-label="?">?</button><button type="button" class="x" aria-label="✕">✕</button>'; m.insertBefore(d,m.firstChild);
   d.querySelector(".q").onclick=function(){ clHelp(t); }; d.querySelector(".x").onclick=function(){ clX(t); }; }
-function clTick(){ if(!GM) return; var t=TAB, c=CLI[t], h=document.documentElement; if(!c){ h.classList.remove("gcli"); return; } if(!c.d()) return; var bx=document.getElementById("evBox"), live=c.live();
+function clTick(){ if(!GM) return; if(GHOME){ if(CLS) clOff(); return; }   /* 12-18 홈에선 시작 창 안 띄움(마지막 게임 스도쿠면 홈에 「시작」 창이 뜨던 것) */ var t=TAB, c=CLI[t], h=document.documentElement; if(!c){ h.classList.remove("gcli"); return; } if(!c.d()) return; var bx=document.getElementById("evBox"), live=c.live();
   if(!CLS||CLS.t!==t){ if(bx&&document.getElementById("evBody")&&!document.getElementById("gclOv")) clSet(t,"start"); return; }
   h.classList.add("gcli");
   if(CLS.st==="play"){ if(live) CLS.seen=1;
