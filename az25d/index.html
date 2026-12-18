@@ -318,9 +318,11 @@ $('det').onclick=()=>{if(st.phase!=='drive'||!nearOb(tgt()))return;const t=tgt()
 function tween(x,fn){G.tw={t:0,x,fn,done:0};}
 function twUpdate(dt){const w=G.tw;if(!w)return;w.t+=dt;if(w.t>=0.3&&!w.done){w.done=1;if(w.x!=null){const v=0;placeAt(w.x);camX=body.x-VW*0.35;camY=body.y-VH*0.52;}if(w.fn)w.fn();}if(w.t>=0.6)G.tw=null;}
 function failOne(m){G.fails++;sfx('brake',0.5);vib([160,40,80]);kick();msg(m+' · '+fmt(T('fail'),{n:G.fails}),3);if(G.fails>=3){st.phase='wait';G.endT=1.8;return true;}return false;}
+/* 12-18 깃발에서 다시 출발하면 그 구간 금화를 다시 켜고, 그래도 별 장비 값에 모자라면 모자란 만큼 길에 더 깜 */
+function refill(){const n=tgt();if(!n||n.t!=='ob')return;const x1=stopX(n),x0=G.cp;let av=st.coins;for(const it of items)if(it.t==='c'&&it.x>x0&&it.x<x1){it.on=true;av+=5;}const need=PRICE[RULE[n.ob].star];if(av<need)scatter(x0-100,x1,need-av);}
 function choose(k){const t=tgt();if(!t)return;
  if(t.t==='temple'){const g=TEMPLE[lv][G.tgi];closeBoard();if(TG[g]===k)startCross(k,'temple',curSX(t)+100,null);else startFail(k,'temple');return;}
- const p=PRICE[k];const tix=G.tix[k]>0;if(!tix&&st.coins<p){msg('🔒 '+T('poor'),2.4);vib([160,40,80]);return;}
+ const p=PRICE[k];const tix=G.tix[k]>0;if(!tix&&st.coins<p){closeBoard();if(!failOne('🔒 '+T('poor')))tween(G.cp,()=>respawn());return;}   /* 12-18 사장님 「돈 없으면 실패 처리」 */
  if(tix){G.tix[k]--;const o=lsGet();o.tix=o.tix||{};o.tix[k]=Math.max(0,(o.tix[k]||0)-1);lsSet(o);}else st.coins-=p;
  closeBoard();const r=RULE[t.ob];
  if(t.ob==='roots'){if(k==='narrow'){G.hit='star';sfx('cut',0.8);startCross('narrow','roots',endX(t),null);}else{G.wrong=true;sfx('scrape',0.8);startFail(k,'roots');}return;}   /* 뿌리 틈 앞모습은 위 작은 창으로 */
@@ -371,7 +373,7 @@ function rubyUpdate(dt){G.cut.t+=dt;if(G.cut.t>4.5){G.cut=null;msg('💎 '+T('ru
 function crash(kind){if(SHOT&&Q.has('nocr')){placeAt(rx()+60);G.crashN=(G.crashN||0)+1;return;}if(st.phase!=='drive')return;if(SN.g0&&body.x>SN.g0-150&&body.x<SN.g1+150&&body.y>SN.lipY+20)kind='crev';st.phase='crash';G.crash={kind,t:0};G.crashN=(G.crashN||0)+1;(G.crashL=G.crashL||[]).push(kind+'@'+Math.round(rx()));gas=brk=0;sfx(kind==='crev'||kind==='cliff'?'plunge':'rocks',0.8);vib([200,60,120]);kick();
  const m={flip:T('flip'),nose:T('nose'),crev:T('crev'),cliff:T('fall')}[kind];if(!failOne('💥 '+m))tween(G.cp,()=>respawn());}
 function snap(){return{bx:body.x,by:body.y,ba:body.a,w:wh.map(w=>{if(w.on&&!inGap(w.x)){const c=closest(w.x,w.y);if(c.d>0.01&&c.d<WR+1.5&&w.y<c.y){const k=WR/c.d;return[c.x+(w.x-c.x)*k,c.y+(w.y-c.y)*k,w.rot];}}return[w.x,w.y,w.rot];}),lean:G?G.lean:0,bob:G?G.bob||0:0};}
-function respawn(){const x=G.cp;placeAt(x);st.phase='drive';G.crash=null;G.hits=0;G.hornUsed=false;G.calm=0;ROCKS=[];if(st.fuel<G.fuel0*0.5)st.fuel=Math.max(st.fuel,G.fuel0*0.5);autoBrake=false;G.jumped=false;}
+function respawn(){const x=G.cp;placeAt(x);refill();st.phase='drive';G.crash=null;G.hits=0;G.hornUsed=false;G.calm=0;ROCKS=[];if(st.fuel<G.fuel0*0.5)st.fuel=Math.max(st.fuel,G.fuel0*0.5);autoBrake=false;G.jumped=false;}
 /* 원숭이 낭떠러지 우회길: 낙석 박자·그림자 예고 1초·바위 처마 밑 안전·경적 3초(한 번) · 급수별 버티는 횟수 5/4/3/2 */
 function cliffUpdate(dt){if(!CLIFF)return;const x=rx(),inC=x>CLIFF.a&&x<CLIFF.b;G.calm=Math.max(0,G.calm-dt);
  if(inC&&st.phase==='drive'){G.rockT-=dt;if(G.rockT<=0&&G.calm<=0){G.rockT=ROCKBEAT[lv];const v=body.vx,tx=x+WB*0.5+clamp(v,0,500)*1.0+(Math.random()-.3)*60;if(tx<CLIFF.b-40)ROCKS.push({x:tx,t:0,k:(Math.random()*4)|0,hit:false});}}
@@ -408,11 +410,11 @@ function showRes(kind){const o=lsGet(),sc=G.score,win=kind!=='over';$('rh').inne
 function full(){if(CL){setTimeout(fit,300);return;}post({azFull:1});setTimeout(fit,300);}   /* 12-18 전체 화면 요청 뺌(크롬 안내 띠) */
 function lock(){try{screen.orientation.lock("landscape").catch(()=>{});}catch(e){}setTimeout(fit,300);}
 function exitFull(){if(!CL)post({azFull:0});}
-function landNote(){const l=$('land');$('landT').textContent=TR('land');l.style.display='flex';clearTimeout(landNote.t);landNote.t=setTimeout(()=>l.style.display='none',3600);}   /* 12-18 사장님: 세로 폰에서 90도 돌려 띄울 때 「가로로 플레이하세요」 굵게 */
+function landNote(){const l=$('land');$('landT').textContent=TR('land');l.style.display='flex';clearTimeout(landNote.t);landNote.t=setTimeout(()=>l.style.display='none',1000);}   /* 12-18 사장님: 세로 폰에서 90도 돌려 띄울 때 「가로로 플레이하세요」 굵게 */
 function toTitle(){started=false;G=null;st.phase='title';$('start').style.display=EMB?'none':'flex';   /* 액자 안(cl=1)은 바깥 시작 화면을 씀 */$('ttl').textContent='🏁 '+T('title');$('go').innerHTML=WI('start');$('rotT').textContent=T('rotate');$('shopB').innerHTML=WI('shop');
  $('rules').innerHTML=[TR('r1'),TR('r2'),TR('r3')].map(s=>'<li>'+s+'</li>').join('');lvBtns();}
 function lvBtns(){const b=$('lvs');b.style.display='none';return;b.innerHTML=T('lv').map((n,i)=>'<button type="button" class="lvb'+(i===lv?' on':'')+'" data-l="'+i+'">'+n+'</button>').join('');b.querySelectorAll('button').forEach(x=>x.onclick=()=>{lv=+x.dataset.l;lvBtns();});}
-function begin(){$('start').style.display='none';$('res').style.display='none';if(!AC)initAudio();else if(AC.state==='suspended')AC.resume();full();newGame();started=true;vib([30,50,30]);msg(G.resumed?'🚩 '+T('resume'):TR('r1'),3);}
+function begin(){$('start').style.display='none';$('res').style.display='none';if(!AC)initAudio();else if(AC.state==='suspended')AC.resume();full();newGame();started=true;vib([30,50,30]);}
 addEventListener("message",e=>{const d=e.data||{};if(typeof d.azl==="number"&&d.azl>=0&&d.azl<4){if(started&&!d.azgo){exitFull();toTitle();}else lvBtns();}if(d.azgo||d.clGo){begin();if(d.azRot)landNote();}});
 $('go').onclick=begin;
 
@@ -666,6 +668,8 @@ function placeBoy(){BYI.length=0;Object.assign(BY,{tool:null,aim:null,arrow:null
   else if(t==='fcoin')BYI.push({t,x,y:gy(x)-125,val:15,ph:Math.random()*6});
   else if(t==='ani')BYI.push({t,x,k:BYANI[na%BYANI.length],val:BYANI[(na++)%BYANI.length]==='by_dol'?40:25});
   else BYI.push({t:'vine',x,cut:0});}
+ /* 12-18 사장님 「중간중간 황금열매도 한 개씩」 — 난관 사이 구간마다 열매 하나를 황금열매로 */
+ const segs=[0].concat(G.tg.map(t=>endX(t)));for(let j=0;j<segs.length;j++){const a=segs[j],b=j<G.tg.length?stopX(G.tg[j]):LEN;const fs=BYI.filter(o=>o.t==='fruit'&&o.x>a&&o.x<b);if(!fs.length)continue;const f=fs[(fs.length/2)|0];f.gold=1;f.hid=false;f.val=FRV[f.k]*2+40;}
  BYANI.forEach(A);}
 /* 소년 자리(세계 좌표): 차 그림 단위 → local */
 const BYS=4.2,BYX=1150,BYB=900;
@@ -713,8 +717,12 @@ function boyUpdate(dt){if(!G)return;BY.E+=((BY.big?1:0)-BY.E)*Math.min(1,dt*8);B
 /* 세계에 그리기: 대상 */
 function drawBoyWorld(now){const t=now/1000;for(const o of BYI){if(o.gone||o.st==='gone'||o.x<camX-200||o.x>camX+VW+200)continue;
  if(o.t==='fruit'){const im=IMG['by_f'+o.k];if(!ok(im))continue;const h=66,w=h*im.naturalWidth/im.naturalHeight;
-  cx.save();cx.translate(o.x,o.y+(o.st==='hang'?Math.sin(t*1.6+o.x)*2:0));cx.rotate(o.st==='hang'?Math.sin(t*1.3+o.x)*0.08:o.rot);cx.globalAlpha=o.hid?0.22:o.st==='down'?Math.max(0,1-o.dt/1.2):1;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();cx.globalAlpha=1;
-  if(o.st==='hang'&&!o.hid)byTag(o.x+w/2+4,o.y-6,o.val,o.rev);continue;}
+  cx.save();cx.translate(o.x,o.y+(o.st==='hang'?Math.sin(t*1.6+o.x)*2:0));cx.rotate(o.st==='hang'?Math.sin(t*1.3+o.x)*0.08:o.rot);cx.globalAlpha=o.hid?0.22:o.st==='down'?Math.max(0,1-o.dt/1.2):1;
+  if(o.gold){const q=0.5+0.5*Math.sin(t*2.4+o.x);cx.shadowColor='rgba(255,205,60,'+(0.55+0.35*q).toFixed(3)+')';cx.shadowBlur=10+10*q;cx.filter='sepia(0.35) saturate(1.5) brightness(1.08)';}   /* 황금열매: 원래 열매 그림 + 은은한 금빛 윤기 */
+  cx.drawImage(im,-w/2,-h/2,w,h);cx.filter='none';cx.shadowBlur=0;
+  if(o.gold&&o.st==='hang'){const g=(t*0.7+o.x*0.001)%1;if(g<0.35){const a=Math.sin(Math.PI*g/0.35);cx.globalCompositeOperation='lighter';const gr=cx.createRadialGradient(-w*0.18,-h*0.2,0,-w*0.18,-h*0.2,h*0.22);gr.addColorStop(0,'rgba(255,240,180,'+(0.8*a).toFixed(3)+')');gr.addColorStop(1,'rgba(255,240,180,0)');cx.fillStyle=gr;cx.fillRect(-w/2,-h/2,w,h);cx.globalCompositeOperation='source-over';}}
+  cx.restore();cx.globalAlpha=1;
+  if(o.st==='hang'&&!o.hid)byTag(o.x+w/2+4,o.y-6,o.val,o.rev||o.gold);continue;}
  if(o.t==='chest'){/* 12-18 건초더미(by_hay) — 올가미에 걸려 데굴데굴 굴러 차에 실림 */const im=IMG.by_hay;if(!ok(im))continue;const w=46,h=w*im.naturalHeight/im.naturalWidth,x=o.dx!=null?o.dx:o.x,y=o.dy!=null?o.dy:gy(o.x)-h/2+3,rl=o.dx!=null?(o.x-x)*0.05:0;
   cx.save();cx.translate(x,y-h/2);cx.rotate(-rl);const sq=o.dx!=null?1:1+Math.sin(t*3+o.x)*0.015;cx.scale(1/sq,sq);cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();if(o.dx==null)byTag(x+w/2+3,y-h-4,o.val);continue;}
  if(o.t==='bfly'||o.t==='fcoin'){const x=o.dx!=null?o.dx:o.x+Math.sin(o.ph*0.7)*30,y=o.dy!=null?o.dy:o.y+Math.sin(o.ph*2.1)*10;
