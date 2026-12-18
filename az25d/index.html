@@ -295,7 +295,7 @@ function newGame(){const pg=progGet(),c=buildCourse(pg&&pg.ob);items.length=0;CH
 function curSX(t){return t.t==='temple'?stopX(t)+G.tgi*100:stopX(t);}
 function nearOb(t){return !!(t&&(t.t==='ob'||t.t==='temple')&&rx()>curSX(t)-520);}
 function obButtons(){const t=tgt(),on=st.phase==='drive'&&nearOb(t);
- const sd=on&&t.t==='ob';if(sd&&$('det').style.display!=='block'){$('det').textContent='↪ '+T('detourB')+' (⛽ −'+FUELDET[lv]+')';}$('det').style.display=sd?'block':'none';
+ const sd=on&&t.t==='ob';if(sd&&$('det').style.display!=='block'){$('det').textContent='↪ '+T('detourB')+' (⛽ −'+FUELDET[lv]+')';}$('det').style.display='none';/* 12-18 사장님 「우회로 없애」 */
  const sw=sd&&t.ob==='anaconda';if(sw&&$('wait').style.display!=='block')$('wait').textContent='⏳ '+T('wait');$('wait').style.display=sw?'block':'none';}
 function closeBoard(){$('det').style.display='none';$('wait').style.display='none';C.boardBig=false;}
 $('wait').onclick=()=>{if(st.phase!=='drive')return;const t=tgt();if(!t||t.ob!=='anaconda'||!nearOb(t))return;closeBoard();st.fuel=Math.max(0,st.fuel-FUELSEC[lv]/3);G.waited=true;G.snakeT=0;st.phase='snakewait';sfx('snake',0.8);};
@@ -736,7 +736,7 @@ let HELP=false,LIVE=false;
 function autoTick(){if(Q.has('god'))G.fails=0;if(Q.has('nocr')&&st.phase==='drive'&&!nearOb(tgt())&&Math.abs(body.vx)<120){G.stk=(G.stk||0)+1/60;if(G.stk>3){G.stk=0;placeAt(rx()+300);G.crashN=(G.crashN||0)+1;}}else G.stk=0;st.coins=Math.max(st.coins,999);if(st.phase!=='drive')return;const t=tgt();if(t&&nearOb(t)&&rx()>curSX(t)-(+Q.get('ad')||60)){C.boardBig=true;choose(t.t==='temple'?TG[TEMPLE[lv][G.tgi]]:t.ob==='roots'?'narrow':RULE[t.ob].star);C.boardBig=false;}
  const fr=wh[1].x+WR;if(!BY.pose&&BYI.some(o=>o.t==='vine'&&!o.cut&&o.x-70-fr<150&&o.x-70-fr>-60))byUse('mach');
  if(Q.has('ab')){const sl=Math.sin(body.a);FORCE.gas=sl>0.12&&body.vx>300?0:1;FORCE.brk=sl>0.2&&body.vx>380?1:0;}}
-$('clq').onclick=e=>{e.stopPropagation();const hb=$('clhb');hb.innerHTML='<ul>'+[TR('r1'),TR('r2'),TR('r3'),TR('detour'),TR('r4'),TR('r5')].map(s=>'<li>'+s+'</li>').join('')+'</ul>';$('clhelp').className='on';HELP=true;};
+$('clq').onclick=e=>{e.stopPropagation();const hb=$('clhb');hb.innerHTML='<ul>'+[TR('r1'),TR('r2'),TR('r3'),TR('r4'),TR('r5')].map(s=>'<li>'+s+'</li>').join('')+'</ul>';$('clhelp').className='on';HELP=true;};
 $('clhelp').onclick=()=>{$('clhelp').className='';HELP=false;};
 $('clx').onclick=e=>{e.stopPropagation();if(EMB)post({clExit:1});else{exitFull();toTitle();}};
 if(EMB)try{parent.postMessage({clNeed:1,clEt:'{p}'},"*");}catch(e){}
