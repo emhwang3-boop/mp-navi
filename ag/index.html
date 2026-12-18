@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<script>var CL=/[?&]cl=1/.test(location.search);if(CL)document.documentElement.className="cl";</script>
 <title>Supply Drop</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
@@ -13,8 +14,8 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px}
 #play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;background:url(play.webp?v=1211) center/contain no-repeat;display:none;cursor:pointer;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 #skip{position:absolute;right:10px;bottom:12px;border:0;border-radius:16px;padding:7px 14px;background:rgba(255,255,255,.9);color:#4B5AFD;font-weight:800;font-size:14px}
 #hint{text-align:center;color:#B5B5B5;font-size:13px;line-height:1.5;padding:6px 0 14px}
-#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */</style></head><body>
-<div id="top"><div id="info"></div></div>
+#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */html.cl,html.cl body{background:#000}html.cl #top{position:relative;max-width:none;height:46px;box-sizing:border-box;padding:0 106px 0 12px;margin:0;background:#14183a;color:#fff;font-size:14px;justify-content:flex-start;gap:12px;white-space:nowrap;overflow:hidden}html.cl #hint,html.cl #sb,html.cl #tm{display:none!important}html.cl canvas,html.cl #intro{border-radius:0}#clq,#clx{display:none;position:absolute;top:1px;width:44px;height:44px;border:0;padding:0;margin:0;font-size:0;color:transparent;cursor:pointer;background:transparent center/40px 40px no-repeat;-webkit-tap-highlight-color:transparent}#clq{right:52px;background-image:url(../img/pz/btn_q.webp?v=1217y)}#clx{right:6px;background-image:url(../img/pz/btn_x.webp?v=1217y)}html.cl #clq,html.cl #clx{display:block}/* 12-17 「?」·「✕ 나가기」 클레이 단추(나노바나나) 40px · 누름 44px */#clhelp{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.6);display:none;align-items:center;justify-content:center}#clhelp.on{display:flex}#clhb{background:#FFF8E7;border-radius:18px;width:84%;max-width:420px;box-sizing:border-box;padding:16px 18px;color:#333;font-size:15px;line-height:1.55;box-shadow:0 8px 30px rgba(0,0,0,.4);word-break:keep-all;overflow-wrap:anywhere;text-align:start}#clhb ul{margin:0;padding-inline-start:20px}/* 12-17 화면 정리(cl=1) */</style></head><body>
+<div id="top"><div id="info"></div><button id="clq" aria-label="?">?</button><button id="clx" aria-label="✕">✕</button></div>
 <div id="wrap"><canvas id="c"></canvas><div id="bub"></div><div id="msg"></div>
 <div id="intro"><video id="vid" src="intro.mp4?v=1212c" poster="poster.webp?v=1214" playsinline preload="auto"></video><button id="play" aria-label="play"></button><button id="skip"></button></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
@@ -44,9 +45,9 @@ function pdIn(pd){if(!K)return 1;var px=SCX+pd.x*K,py=SCY-pd.y*K,ex=(px-SCX)/(18
 function fitPd(s,h,v,lead){for(var i=0;i<60;i++){s.pd=simLand(h,v,function(t){return wv(s,t);});s.pd.y-=lead;if(lv<2||pdIn(s.pd))break;s.ws*=0.94;}}   /* 12-13 고급·전문가: 바람·돌풍이 동그라미를 조준경 밖으로 밀어내지 않게 바람 세기만 줄임(동그라미 = 실제 떨어질 자리 그대로) */
 function simLand(h,v,wf){var c={x:0,y:0,z:h,vx:0,vy:v,vz:0,t:0};while(c.z>0&&c.t<60)stepC(c,wf(c.t));return{x:c.x,y:c.y,t:c.t};}
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,K,SCX,SCY,SR,WR,SH,BOX=0,GH,GW,BTN,CS,CY0,CX0=0;
-function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||50;H=Math.max(420,Math.min(Math.round(W*1.78),innerHeight-44-hh));
+function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||50;H=Math.max(420,Math.min(Math.round(W*1.78),innerHeight-44-hh));if(CL)H=Math.max(420,innerHeight-46);   /* 12-17 화면 정리: 판이 화면 전체 */
  S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);
- GW=W-8;GH=GW*290/755;var GT=H-GH-4+GH*52/290;CS=Math.min(W/768,GT/1010);CX0=(W-768*CS)/2;CY0=GT-1265*CS;   /* 12-12 조종석 그림 좌표 → 화면: X=ix*CS, Y=CY0+iy*CS */
+ GW=W-8;GH=GW*290/755;var GT=H-GH-4+GH*52/290;CS=Math.min(W/768,GT/1010);CX0=(W-768*CS)/2;CY0=GT-1265*CS;if(CL&&CY0>0)CY0=0;   /* 12-17 화면 정리: 조종석 위 빈칸 없이 위에 붙이고, 남는 아래는 마루 연장 */   /* 12-12 조종석 그림 좌표 → 화면: X=ix*CS, Y=CY0+iy*CS */
  SCX=CX0+383*CS;SCY=CY0+984*CS;SR=216*CS/0.8;WR=SR*0.6;SH=SR;   /* 조준경 = 바닥 둥근 유리 */
  K=WR*0.4/RT;var gx=4,gy=H-GH-4;BTN={x:gx+651/755*GW,y:gy+145.5/290*GH,r:57.5/755*GW};
  document.getElementById("bub").style.top=Math.round(Math.max(W*0.075*2.6,CY0+300*CS+W*0.075*1.3))+"px";setTimeout(postH,0);}
@@ -250,4 +251,13 @@ function cnArr(){if(state!="fly"||over||!isl||ci>=isl.length)return;var s=isl[ci
   if(act){cx.globalAlpha=0.35+0.55*ph;cx.shadowColor="rgba(255,170,90,.9)";cx.shadowBlur=14;cx.fillStyle="#FFB877";cx.fill();cx.shadowBlur=0;cx.lineWidth=2;cx.strokeStyle="rgba(255,255,255,.7)";cx.stroke();}
   else{cx.globalAlpha=0.45;cx.fillStyle="#b9c0c6";cx.fill();cx.lineWidth=1.5;cx.strokeStyle="rgba(255,255,255,.5)";cx.stroke();}
   cx.restore();}}
+</script><script>function clGo(){var p=document.getElementById("play");if(introOn&&p.style.display!=="none")p.click();}   /* 12-17 바깥 「시작」 → 기존 인트로 영상 */</script>
+<div id="clhelp"><div id="clhb"></div></div>
+<script>/* 12-17 화면 정리(cl=1) — 맨 위 한 줄 「?」 = 규칙(바깥 event.js 에서 받음 · 달나라 로켓은 지금 장면 설명) · 바깥 「시작」 = clGo */
+(function(){if(!CL)return;var R=[],hp=document.getElementById("clhelp"),hb=document.getElementById("clhb");
+ addEventListener("message",function(e){var d=e.data||{};if(d.clR)R=d.clR;if(d.clGo&&window.clGo)clGo();});
+ try{parent.postMessage({clNeed:1,clEt:tr("end",{p:"{p}"})},"*");}catch(e){}
+ document.getElementById("clq").onclick=function(e){e.stopPropagation();var t=window.clHelp?clHelp():"";hb.textContent="";if(t)hb.textContent=t;else{var u=document.createElement("ul");R.forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});hb.appendChild(u);}hp.className="on";if(window.clPause)clPause(1);};
+ document.getElementById("clx").onclick=function(e){e.stopPropagation();try{parent.postMessage({clExit:1},"*");}catch(x){}};   /* ✕ = 확인 없이 시작 화면으로(바깥이 액자를 새로 불러 판을 기록 없이 끝냄) */
+ hp.onclick=function(){hp.className="";if(window.clPause)clPause(0);};})();
 </script></body></html>
