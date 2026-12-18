@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<script>var CL=/[?&]cl=1/.test(location.search);if(CL)document.documentElement.className="cl";</script>
 <title>Rocket to the Moon</title>
 <style>
 #play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;background:url(img/play.webp?v=1211) center/contain no-repeat;cursor:pointer;z-index:9;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
@@ -20,8 +21,8 @@ canvas{display:block;margin:0 auto;touch-action:pan-y;border-radius:12px;backgro
 #qz .qf{margin-top:8px;font-weight:800;min-height:20px;text-align:center}
 #sb{display:flex;max-width:480px;margin:8px auto 0;background:#fff;border:3px solid #B5B5B5;border-radius:16px;overflow:hidden}#sb div{flex:1;text-align:center;padding:6px 4px;border-left:2px solid #E2E2E2}#sb div:first-child{border-left:0}#sb small{display:block;font-size:12px;color:#888;font-weight:700}#sb b{font-size:20px;color:#4B5AFD}#sb .pn b{color:#e03131}
 #hint{text-align:center;color:#999;font-size:13px;line-height:1.5;padding:6px 10px 14px;max-width:480px;margin:0 auto}
-#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */</style></head><body>
-<div id="top"><div id="info"></div><div id="clk"></div><div id="tm"></div></div>
+#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */html.cl,html.cl body{background:#000}html.cl #top{position:relative;max-width:none;height:46px;box-sizing:border-box;padding:0 106px 0 12px;margin:0;background:#14183a;color:#fff;font-size:14px;justify-content:flex-start;gap:12px;white-space:nowrap;overflow:hidden}html.cl #hint,html.cl #sb,html.cl #tm{display:none!important}html.cl canvas{border-radius:0}#clq,#clx{display:none;position:absolute;top:1px;width:44px;height:44px;border:0;padding:0;margin:0;font-size:0;color:transparent;cursor:pointer;background:transparent center/40px 40px no-repeat;-webkit-tap-highlight-color:transparent}#clq{right:52px;background-image:url(../img/pz/btn_q.webp?v=1217y)}#clx{right:6px;background-image:url(../img/pz/btn_x.webp?v=1217y)}html.cl #clq,html.cl #clx{display:block}/* 12-17 「?」·「✕ 나가기」 클레이 단추(나노바나나) 40px · 누름 44px */#clhelp{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.6);display:none;align-items:center;justify-content:center}#clhelp.on{display:flex}#clhb{background:#FFF8E7;border-radius:18px;width:84%;max-width:420px;box-sizing:border-box;padding:16px 18px;color:#333;font-size:15px;line-height:1.55;box-shadow:0 8px 30px rgba(0,0,0,.4);word-break:keep-all;overflow-wrap:anywhere;text-align:start}#clhb ul{margin:0;padding-inline-start:20px}/* 12-17 화면 정리(cl=1) */</style></head><body>
+<div id="top"><div id="info"></div><div id="clk"></div><div id="tm"></div><button id="clq" aria-label="?">?</button><button id="clx" aria-label="✕">✕</button></div>
 <div id="wrap"><canvas id="c"></canvas><button id="play" aria-label="play"></button><div id="msg"></div>
 <div id="qz"><div class="qh"><span id="qn"></span><span id="qtm"></span></div><div class="qt" id="qt"></div><div id="qa"></div><div class="qf" id="qf"></div></div></div>
 <div id="sb"><div><small id="sbl0"></small><b id="sbv0">0</b></div><div><small id="sbl1"></small><b id="sbv1">0:00</b></div><div class="pn"><small id="sbl2"></small><b id="sbv2">0</b></div></div>
@@ -38,9 +39,9 @@ var lv=3;   /* 12-17 늘 전문가(단계 고르기 없앰) */
 /* 12-13 모선 강화(체력 1.5배·드론 떼·레이저 연속) — 시뮬레이터로 맞춘 값(고급 약 55%·전문가 약 45% 통과) */
 var MS2={hp:22.5,s0:[1,1,0.25,0.6],si:[9,9,2.15,4.4],sn:[0,0,8,6],sv:[0,0,1.15,1.05],sd:[0,0,0.58,0.3],ln:[0,0,6,4],lg:[0,0,0.29,0.32],lw:[0,0,0.42,0.48],ld:[0,0,0.68,0.35]};
 var NF=new Intl.NumberFormat(LG==="ar"?"ar-u-nu-latn":LG==="zhs"?"zh-CN":LG==="zht"?"zh-TW":LG,{maximumFractionDigits:2});function nf(x){try{return NF.format(x);}catch(e){return String(x);}}
-var IM={};["ufo","drone","boom","csm_side","ivb_side","tri_up","tri_dn","lz_g","lz_c","lz_r","boss","stack","stack_gun","csm_top","s01_sunbg","earth","moon","s02_launchpad","s02_cockpit_face","s02_liftoff","s03_maxq","s03_stage1","s03_stage2","s03_stage3","s04_orbit","s05_tomoon","s06_dash_empty","meteor","s07_lunarorbit","s07_moonsurface","s07_reveal","s08_empty","astro","s09_ground","lander","x_fail","s10_dooropen","s10_ladder","s10_footprint","s10_flag","btn"].forEach(function(n){IM[n]=new Image();IM[n].src="img/"+n+".webp?v=1212j";});
+var IM={};["ufo","drone","boom","csm_side","csm_lm_docked","ivb_side","tri_up","tri_dn","lz_g","lz_c","lz_r","boss","stack","stack_gun","csm_top","s01_sunbg","earth","moon","s02_launchpad","s02_cockpit_face","s02_liftoff","s03_maxq","s03_stage1","s03_stage2","s03_stage3","s04_orbit","s05_tomoon","s06_dash_empty","meteor","ast_l1","ast_l2","ast_l3","ast_s1","ast_s2","ast_s3","frag1","frag2","frag3","s07_lunarorbit","s07_moonsurface","s07_reveal","s08_empty","astro","s09_ground","lander","x_fail","s10_dooropen","s10_ladder","s10_footprint","s10_flag","btn","fx_flame_s","fx_flame_l","fx_rcs"].forEach(function(n){IM[n]=new Image();IM[n].src="img/"+n+".webp?v=1212j";});
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,BX,BY,BR;
-function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||40;var ph=0;try{ph=window.top.innerHeight||0;}catch(e){}H=Math.max(460,Math.min(Math.round(W*1.72),innerHeight-44-hh,ph?ph-150:1e9));/* 12-14 작은 폰 — 부모 화면 높이에 맞춰 판(발사 단추 포함)이 한 화면에 · 큰 폰은 그대로 */
+function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint").offsetHeight||40;var ph=0;try{ph=window.top.innerHeight||0;}catch(e){}H=Math.max(460,Math.min(Math.round(W*1.72),innerHeight-44-hh,ph?ph-150:1e9));if(CL)H=Math.max(460,innerHeight-46);   /* 12-17 화면 정리: 판이 화면 전체 *//* 12-14 작은 폰 — 부모 화면 높이에 맞춰 판(발사 단추 포함)이 한 화면에 · 큰 폰은 그대로 */
  S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);BR=Math.round(W*0.12);BX=W/2;BY=H-BR*1.22-10;setTimeout(postH,0);}
 function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({mrH:hh},"*");}catch(e){}}
 size();addEventListener("resize",size);
@@ -70,12 +71,12 @@ function reset(){FSC=null;document.getElementById("msg").classList.remove("fin")
 function msg(s,ms){var e=document.getElementById("msg");e.textContent=s||"";clearTimeout(msgT);if(s&&ms)msgT=setTimeout(function(){e.textContent="";},ms);}
 function mss(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
 function sbL(){var e=tr("end"),a=e.split("{p}")[0].trim(),i=Math.max(a.lastIndexOf("!"),a.lastIndexOf("\uff01"));a=a.slice(i+1).trim();var g=tr("bd").split(" \u00b7 "),f=function(k){for(var j=0;j<g.length;j++)if(g[j].indexOf(k)>=0)return g[j].replace(k,"").replace("\u2212","").trim();return "";};return[a,f("{d}"),f("{e}")];}
-var FSC=null;function sbar(){var l=sbL(),q=0,a=0;if(P){for(var k in P.qd)q+=P.qd[k];for(var k2 in P.ad)a+=P.ad[k2];}var sc0=FSC!=null?FSC:Math.max(0,Math.round((P?P.fuel:0)+q+a-miss*15));
+var FSC=null;function sbar(){var l=sbL(),q=0,a=0;if(P){for(var k in P.qd)q+=P.qd[k];for(var k2 in P.ad)a+=P.ad[k2];}var sc0=FSC!=null?FSC:Math.round((P?P.fuel:0)+q+a-miss*15);   /* 12-17 사장님: 마이너스면 마이너스 그대로 */
  for(var j=0;j<3;j++)document.getElementById("sbl"+j).textContent=l[j];document.getElementById("sbv0").textContent=sc0;document.getElementById("sbv1").textContent=mss(elT);document.getElementById("sbv2").textContent=miss?"\u2212"+miss*15:"0";}
-function hud(){sbar();document.getElementById("info").textContent=tr("scn",{n:SCN+1})+" · "+tr("t"+(SCN+1));document.getElementById("tm").textContent=tr("el",{t:mss(elT)});}
+function hud(){sbar();document.getElementById("info").textContent=tr("scn",{n:SCN+1})+" · "+tr("t"+(SCN+1));document.getElementById("tm").textContent=tr("el",{t:mss(elT)});if(CL)document.getElementById("info").textContent=tr("scn",{n:SCN+1})+" · "+mss(elT)+" · "+sbL()[0]+" "+document.getElementById("sbv0").textContent;}   /* 12-17 화면 정리: 장면 n/10 · 시간 · 점수 */
 setInterval(function(){if(started&&!over){try{parent.postMessage({mrT:mss(elT)},"*");}catch(e){}hud();}},1000);
 function acc(k,v){P.ad[k]=Math.max(0,Math.min(25,v));}
-function failS(why){miss++;beepBad();msg(why+"\n"+tr("retry",{p:15}),1800);sc.dead=1;setTimeout(function(){go(SCN,1);},1800);}
+function failS(why){miss++;beepBad();if(why)msg(why+"\n"+tr("retry",{p:15}),1800);   /* 12-17 사장님: 운석 충돌은 글자 없이(why="") */sc.dead=1;setTimeout(function(){go(SCN,1);},1800);}
 function go(n,again){SCN=n;cv.style.touchAction=(n===5||(n===4&&lv>=2))?"none":"pan-y";   /* 12-11 조준(상하좌우 끌기) 장면만 스크롤 막음 */
 BR=Math.round(W*0.12);BX=W/2;BY=H-BR*1.22-10;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
 function next(){if(SCN<9)go(SCN+1);}
@@ -120,10 +121,75 @@ if(P.qd[k]!=null){setTimeout(function(){paused=0;cb&&cb();},0);return;}var q=QS[
 /* 12-12 고급·전문가 수동 도킹 — 3단 분리 뒤 사령선을 착륙선에 맞댐 (추진 길게·역분사 톡·위아래 끌기 · 파편 훼방꾼) */
 function dockInit(o){var E=lv===3;o.dk=1;o.ud=0;o.ht=0;o.st=0;o.btn=tr("b6");o.g=20;o.v=0;o.y=(Math.random()<0.5?-1:1)*(E?2.2:1.6)*(0.85+Math.random()*0.3);o.vy=0;o.uy=0;o.fu=100;o.de=[];o.dn=1.5;o.bk=0;o.ok=0;
  BX=W*0.72;o.vt=E?1.4:2.1;o.yt=E?0.25:0.4;o.ppm=W*0.48/20;}
-function dockTap(o,p){if(o.ok)return;var aw=W*0.065;if(Math.abs(p.x-W/2)<aw*1.2){if(Math.abs(p.y-(BY-BR*0.75))<aw*1.1){o.ud=1;return;}if(Math.abs(p.y-(BY+BR*0.55))<aw*1.1){o.ud=-1;return;}}var rx=W*0.28,d=Math.hypot(p.x-rx,p.y-BY);if(d<BR*1.15&&o.fu>0){btnT=tAll;o.v=Math.max(-5,o.v-1.6);o.fu-=1.5;tone(260,0.12,"sawtooth",0.08);}}
-function dockTick(o,dt){if(sc.dead)return;if(!o.ok)BX=W*0.72;if(o.ok){o.ok+=dt;if(o.ok>1.6){o.dk=0;BX=W/2;o.btn=null;o.t=0;}return;}var E=lv===3;
- if(btnHold&&o.fu>0){o.ht+=dt;o.st=o.ht<0.3?1:o.ht<1?2:3;var a=[0,0.7,2.6,7][o.st];o.v+=a*dt;o.fu-=[0,2,4,7][o.st]*dt;}else{o.ht=0;o.st=0;}
- if(o.ud&&o.fu>0){o.vy+=o.ud*4.5*dt;o.fu-=1.5*dt;}o.fu=Math.max(0,o.fu);o.vy*=Math.pow(0.35,dt);
+function dockTap(o,p){if(o.ok)return;var aw=W*0.065;if(Math.abs(p.x-W/2)<aw*1.2){if(Math.abs(p.y-(BY-BR*0.75))<aw*1.1){o.ud=1;o.ut=0;kickY(o,1);return;}if(Math.abs(p.y-(BY+BR*0.55))<aw*1.1){o.ud=-1;o.ut=0;kickY(o,-1);return;}}var rx=W*0.28,d=Math.hypot(p.x-rx,p.y-BY);if(d<BR*1.15&&o.fu>0){o.rh=1;o.rt=0;o.rbT=tAll;kick(o,-1);}}
+/* 12-17 조작감 — 추진·역추진·위·아래 공통: 누르는 순간 한 번 「탁」 밀고(kick), 누르고 있으면 누른 시간만큼 가속이 커짐 */
+var CP={dk:{I:0.6,A0:0.8,A1:2.4,Iy:0.7,Ay0:1.5,Ay1:4,F:1.5},as:{I:0.12,A0:0.25,A1:0.75,Iy:0.16,Ay0:0.5,Ay1:1.6,F:0}};
+function cpOf(o){var c=CP[o.as?"as":"dk"],k=o.as?W:1;return{I:c.I*k,A0:c.A0*k,A1:c.A1*k,Iy:c.Iy*k,Ay0:c.Ay0*k,Ay1:c.Ay1*k,F:c.F};}
+function kick(o,d){var c=cpOf(o);if(!o.as&&o.fu<=0)return;o.v+=d*c.I;o.fu-=c.F;btnT=tAll;tone(d>0?200:260,0.12,"sawtooth",0.08);}
+function kickY(o,d){var c=cpOf(o);if(!o.as&&o.fu<=0)return;o.vy+=d*c.Iy*(o.as?1:-1)*-1;o.fu-=c.F*0.5;tone(320,0.06,"sine",0.06);}
+function ctl(o,dt){var c=cpOf(o),ok=o.as||o.fu>0,F=o.as?0:1;
+ if(btnHold&&ok){o.ht=(o.ht||0)+dt;o.st=o.ht<0.3?1:o.ht<1?2:3;o.v+=(c.A0+c.A1*o.ht)*dt;o.fu-=F*(2+4*o.ht)*dt;}else{o.ht=0;o.st=0;}
+ if(o.rh&&ok){o.rt+=dt;o.v-=(c.A0+c.A1*o.rt)*dt;o.fu-=F*(2+4*o.rt)*dt;}
+ if(o.ud&&ok){o.ut=(o.ut||0)+dt;o.vy+=o.ud*(c.Ay0+c.Ay1*o.ut)*dt*(o.as?-1:1);o.fu-=F*(1.5+2*o.ut)*dt;}}
+/* 12-17 운석 지대 — 도킹 뒤 달로 가는 길. 크고 작은 운석이 천천히 떠다니며 돎 · 작은 운석이 큰 운석에 부딪히면 파편이 빠르게 튐(파편도 충돌) */
+var AL=["ast_l1","ast_l2","ast_l3"],AS=["ast_s1","ast_s2","ast_s3"],AF=["frag1","frag2","frag3"];
+function astInit(o){o.dk=0;o.as=1;o.ok=0;o.btn=tr("b6");BX=W*0.72;o.v=W*0.15;o.vy=0;o.x=0;o.y=0;o.ud=0;o.rh=0;o.ht=0;o.rt=0;o.L=W*12;o.A=[];o.FR=[];o.DU=[];o.hit=0;o.done=0;o.at=0;o.fu=100;
+ var top=H*0.1,bot=BY-BR*1.9,i,x;o.top=top;o.bot=bot;o.y=(top+bot)/2;
+ function rnd(a,b){return a+Math.random()*(b-a);}
+ function mk(big,x,y){var s=big?W*rnd(0.16,0.21):W*rnd(0.065,0.1);return{x:x,y:y,s:s,r:s*0.4,im:(big?AL:AS)[Math.floor(Math.random()*3)],big:big,vx:W*rnd(-0.03,0.03),vy:W*rnd(-0.025,0.025),a:rnd(0,6.3),va:rnd(-0.35,0.35)};}
+ var mid=(top+bot)/2,hf=0;for(x=W*0.75;x<o.L-W*0.8;x+=W*rnd(0.4,0.55)){hf=1-hf;var big=Math.random()<0.25;o.A.push(mk(big,x,hf?rnd(top+W*0.08,mid):rnd(mid,bot-W*0.05)));if(Math.random()<0.45)o.A.push(mk(0,x+W*rnd(0.15,0.3),hf?rnd(mid+W*0.1,bot-W*0.05):rnd(top+W*0.08,mid-W*0.1)));}
+ o.pairs=[];for(i=0;i<o.A.length;i++){var b=o.A[i];if(b.big&&b.x>W*2&&Math.random()<0.6){var sm=mk(0,b.x+W*0.35,b.y+(Math.random()<0.5?-1:1)*W*0.24);sm.tg=b;sm.wait=1;o.A.push(sm);}}
+ tone(520,0.12,"sine",0.12);}
+function astBoom(o,sm,b){var n=9+Math.floor(Math.random()*4),cxp=(sm.x*b.r+b.x*sm.r)/(sm.r+b.r),cyp=(sm.y*b.r+b.y*sm.r)/(sm.r+b.r),bn=Math.atan2(sm.y-b.y,sm.x-b.x);
+ for(var k=0;k<n;k++){var an=bn+(Math.random()-0.5)*2.6,sp=W*(0.35+Math.random()*0.35),s=W*(0.035+Math.random()*0.035);o.FR.push({x:cxp,y:cyp,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,s:s,r:s*0.38,im:AF[k%3],a:Math.random()*6,va:(Math.random()-0.5)*8,life:9});}
+ for(k=0;k<26;k++){var an2=Math.random()*6.3,sp2=W*(0.2+Math.random()*0.6);o.DU.push({x:cxp,y:cyp,vx:Math.cos(an2)*sp2,vy:Math.sin(an2)*sp2,l:0.6+Math.random()*0.6,t:0});}
+ b.vx+=Math.cos(bn+Math.PI)*W*0.02;b.vy+=Math.sin(bn+Math.PI)*W*0.02;b.va+=(Math.random()-0.5)*0.4;sm.dead=1;thud();noise(0.6,0.35,900);}
+/* 12-17 사장님 「분사 때 하양 가스」 — 추진·역분사·위·아래: 누른 시간만큼 가스(·불꽃)가 많고 길어짐 · G = 그림 안 자리(0~1) */
+var GSM={nz:0.03,nr:0.3,qx:0.53,qt:0.06,qb:0.94,fx:0.9,fy:0.2},GDK={nz:0.0,nr:0.24,qx:0.40,qt:0.12,qb:0.88,fx:0.58,fy:0.22},PF=[],pfL=0;
+/* 12-17 사장님 「촌스럽다, 바나나로 다시 그려」 — 화염·가스는 나노바나나 그림(img/fx_flame·fx_rcs) */
+function pfAdd(x,y,dx,dy,k){PF.push({x:x,y:y,dx:dx,dy:dy,t:0,l:0.3+0.1*k,k:k});}   /* 위치는 우주선 가운데 기준 — 우주선과 같이 움직임 */
+function flame(x,y,len,r){if(len<1)return;var A=IM.fx_flame_s,B=IM.fx_flame_l;if(!A.naturalWidth||!B.naturalWidth)return;   /* 12-17 땅콩 모양 화염 — 둥근 머리를 노즐 출구에 겹쳐 붙임 · 짧은 그림→긴 그림 */
+ var j=0.95+0.1*Math.random(),f=len*j,m=Math.max(0,Math.min(1,(len/(r*2)-1.2)/3.5)),br=Math.min(1,0.55+len/(r*8));cx.save();cx.globalCompositeOperation="lighter";
+ [[A,0.23,36/130,1-m],[B,0.14,60/200,m]].forEach(function(q){if(q[3]<=0.01)return;var im=q[0],dh=r*2.1/q[2]*(0.96+0.08*Math.random()),dw=Math.max(f*1.3,dh*im.naturalWidth/im.naturalHeight*0.6),rx=x-r*0.5+q[1]*dw;
+  cx.globalAlpha=q[3]*br;cx.drawImage(im,rx-dw,y-dh/2+(Math.random()-0.5)*r*0.06,dw,dh);});cx.restore();}
+function thrFx(o,X,Y,w,im,G){var h=w*im.naturalHeight/im.naturalWidth||w*0.4,L=X-w/2,T=Y-h/2,live=!o.hit&&!o.done&&!o.ok&&(o.as||o.fu>0),dt=Math.min(0.05,Math.max(0,tAll-(o.fT||tAll)));o.fT=tAll;
+ var k=Math.min(1,(o.ht||0)/1.5),tg=live&&btnHold?w*(0.18+0.75*k):0;o.fl=(o.fl||0)+(tg-(o.fl||0))*Math.min(1,dt*(tg>(o.fl||0)?10:22));if(o.fl<w*0.02&&!tg)o.fl=0;
+ flame(L+w*G.nz,Y,o.fl,h*G.nr*(0.75+0.35*Math.min(1,o.fl/(w*0.6))));
+ o.pa=(o.pa||0)-dt;o.pb=(o.pb||0)-dt;
+ if(live&&o.rh&&o.pa<=0){var k2=Math.min(1,(o.rt||0)/1.5);o.pa=0.16-0.07*k2;pfAdd(L+w*G.fx-X,T+h*(0.5-G.fy)-Y,1,-0.3,k2);pfAdd(L+w*G.fx-X,T+h*(0.5+G.fy)-Y,1,0.3,k2);}
+ if(live&&o.ud&&o.pb<=0){var k3=Math.min(1,(o.ut||0)/1.5);o.pb=0.16-0.07*k3;if(o.ud===1)pfAdd(L+w*G.qx-X,T+h*G.qb-Y,0,1,k3);else pfAdd(L+w*G.qx-X,T+h*G.qt-Y,0,-1,k3);}}
+function pfDraw(X,Y){var now=tAll,dt=Math.min(0.05,Math.max(0,now-pfL)),im=IM.fx_rcs;pfL=now;if(!im.naturalWidth){PF=[];return;}cx.save();
+ PF.forEach(function(p){p.t+=dt;var u=p.t/p.l;if(u>=1)return;var e=Math.min(1,u*6),len=W*(0.05+0.07*p.k)*(0.4+0.6*e)*(1+0.3*u),hh=len*im.naturalHeight/im.naturalWidth*(1+0.4*u);
+  cx.save();cx.globalCompositeOperation="lighter";cx.globalAlpha=Math.pow(u<0.12?1:1-(u-0.12)/0.88,2.6)*0.9;cx.translate(X+p.x,Y+p.y);cx.rotate(Math.atan2(p.dy,p.dx));cx.drawImage(im,0,-hh/2,len,hh);cx.restore();});
+ cx.restore();PF=PF.filter(function(p){return p.t<p.l;});if(PF.length>60)PF=PF.slice(-60);}
+function astShip(o){var sx=W*0.3,cw=W*0.34;return[{x:sx-cw*0.27,y:o.y,r:cw*0.12},{x:sx-cw*0.05,y:o.y,r:cw*0.12},{x:sx+cw*0.33,y:o.y,r:cw*0.15}];}   /* 12-17 새 도킹 그림(csm_lm_docked) — 기계선·사령선·누운 착륙선 */
+function astTick(o,dt){if(sc.dead)return;BX=W*0.72;if(o.done){o.done+=dt;if(o.done>1.6){o.as=0;BX=W/2;o.btn=null;o.t=0;}return;}if(o.hit)return;
+ ctl(o,dt);o.v=Math.max(-W*0.2,Math.min(W*1.1,o.v));o.vy*=Math.pow(0.35,dt);o.vy=Math.max(-W*0.9,Math.min(W*0.9,o.vy));o.x+=o.v*dt;o.y+=o.vy*dt;o.at+=dt;
+ if(o.y<o.top){o.y=o.top;o.vy=Math.max(0,o.vy);}if(o.y>o.bot){o.y=o.bot;o.vy=Math.min(0,o.vy);}
+ var cam=o.x-W*0.3,i;
+ o.A.forEach(function(a){if(a.dead)return;if(a.tg){if(a.wait){if((a.tg.x-cam-W*0.75)/Math.max(o.v,W*0.1)<4.2){a.wait=0;var dx=a.tg.x-a.x,dy=a.tg.y-a.y,d=Math.hypot(dx,dy);a.vx=dx/d*W*0.09+a.tg.vx;a.vy=dy/d*W*0.09+a.tg.vy;}else{a.x+=a.tg.vx*dt;a.y+=a.tg.vy*dt;a.a+=a.va*dt;return;}}
+   else if(!a.tg.dead&&Math.hypot(a.x-a.tg.x,a.y-a.tg.y)<(a.r+a.tg.r)*0.95){astBoom(o,a,a.tg);return;}}
+  a.x+=a.vx*dt;a.y+=a.vy*dt;a.a+=a.va*dt;if(!a.tg){if(a.y<o.top+a.r*0.5&&a.vy<0)a.vy*=-1;if(a.y>o.bot-a.r*0.3&&a.vy>0)a.vy*=-1;}});
+ o.A=o.A.filter(function(a){return !a.dead;});
+ o.FR.forEach(function(f){f.vx*=Math.pow(0.55,dt);f.vy*=Math.pow(0.55,dt);if(Math.hypot(f.vx,f.vy)<W*0.03){f.vx*=1.02;f.vy*=1.02;}f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.va*dt;f.va*=Math.pow(0.6,dt);f.life-=dt;});
+ o.FR=o.FR.filter(function(f){return f.life>0&&f.x-cam>-W*0.5;});
+ o.DU.forEach(function(d){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=Math.pow(0.3,dt);d.vy*=Math.pow(0.3,dt);});o.DU=o.DU.filter(function(d){return d.t<d.l;});
+ var sh=astShip(o),hitA=null;o.A.concat(o.FR).forEach(function(a){if(hitA)return;var X=a.x-cam;if(X<-W||X>W*1.5)return;for(var k=0;k<sh.length;k++)if(Math.hypot(X-sh[k].x,a.y-sh[k].y)<a.r+sh[k].r){hitA=a;return;}});
+ if(hitA){o.hit=1;o.btn=null;btnHold=0;o.rh=0;o.ud=0;o.hx=W*0.3;thud();failS("");return;}
+ if(o.x>=o.L){o.done=0.01;o.btn=null;btnHold=0;o.rh=0;o.ud=0;ding();acc("ast",Math.max(10,25-Math.max(0,o.at-20)*0.5));msg(tr("asOk"),1400);}}
+function astDraw(o){BX=W*0.72;cx.fillStyle="#02030a";cx.fillRect(0,0,W,H);var cam=o.x-W*0.3,pr=Math.min(1,o.x/o.L);
+ spr(IM.moon,W*(0.95-0.05*pr),H*0.2,W*(0.12+0.25*pr));
+ cx.save();cx.fillStyle="rgba(255,255,255,.7)";for(var i=0;i<70;i++){var sx=((i*137.7-cam*(0.15+(i%3)*0.1))%W+W)%W,sy=(i*71.3)%H;cx.fillRect(sx,sy,i%7?1:2,i%7?1:2);}cx.restore();
+ o.A.forEach(function(a){var X=a.x-cam;if(X>-W*0.4&&X<W*1.4)spr(IM[a.im],X,a.y,a.s,a.a);});
+ o.FR.forEach(function(f){var X=f.x-cam;spr(IM[f.im],X,f.y,f.s,f.a,Math.min(1,f.life));});
+ cx.save();cx.globalCompositeOperation="lighter";o.DU.forEach(function(d){var k=1-d.t/d.l;cx.fillStyle="rgba(255,"+Math.round(170+60*k)+",120,"+k+")";cx.fillRect(d.x-cam-1.5,d.y-1.5,3,3);});cx.restore();
+ var cw=W*0.34,sx=W*0.3;if(!o.hit){thrFx(o,sx,o.y,cw,IM.csm_lm_docked,GDK);spr(IM.csm_lm_docked,sx,o.y,cw);pfDraw(sx,o.y);}
+ else{spr(IM.boom,sx,o.y,W*0.32,tAll);}
+ txt(tr("dkV")+" "+nf(Math.round(o.v/W*100)/10)+"",W*0.05,30,14,"#fff","left");
+ bar(0,0,0,0,pr,"#74c0fd","");
+ if(!o.hit&&!o.done){drawBtn(o.btn);var bx0=BX,bh0=btnHold,bt0=btnT;BX=W*0.28;btnHold=o.rh?1:0;btnT=o.rbT||-9;drawBtn(tr("b7"));BX=bx0;btnHold=bh0;btnT=bt0;var aw=W*0.13;cx.globalAlpha=o.ud===1?0.6:1;spr(IM.tri_up,W/2,BY-BR*0.75,aw);cx.globalAlpha=o.ud===-1?0.6:1;spr(IM.tri_dn,W/2,BY+BR*0.55,aw);cx.globalAlpha=1;}}
+function dockTick(o,dt){if(sc.dead)return;if(!o.ok)BX=W*0.72;if(o.ok){o.ok+=dt;if(o.ok>1.6){o.dk=0;P.dkd=1;astInit(o);}return;}var E=lv===3;
+ ctl(o,dt);o.fu=Math.max(0,o.fu);o.vy*=Math.pow(0.35,dt);
  o.vy+=(E?0.7:0.25)*Math.sin(o.t*(E?1.3:0.9))*dt;o.y+=o.vy*dt;o.g-=o.v*dt;
  o.dn-=dt;if(o.dn<=0){o.dn=(E?2.8:4)+Math.random();var up=Math.random()<0.5,vv=H*(0.16+Math.random()*0.08),y0=up?-H*0.3:H*1.3,ta=Math.abs(H*0.46-o.y*H*0.07-y0)/vv,px=W*0.62-(o.g-o.v*ta)*o.ppm-W*0.06;o.de.push({x:Math.max(W*0.08,Math.min(W*0.9,px)),y:y0,vy:(up?1:-1)*vv,s:W*(0.05+Math.random()*0.03),r:0,hit:0});}
  var cy=H*0.46,sx=W*0.62-o.g*o.ppm,cw=W*0.24;
@@ -134,9 +200,10 @@ function dockTick(o,dt){if(sc.dead)return;if(!o.ok)BX=W*0.72;if(o.ok){o.ok+=dt;i
    acc("dock",25*(1-0.5*o.v/o.vt)*(1-0.5*Math.abs(o.y)/o.yt));msg(tr("dkOk"),1400);}
   else{o.g=2;o.v=-1;o.fu-=10;beepBad();msg(tr("dkBump"),1200);if(o.fu<=0){o.fu=0;o.btn=null;failS(tr("dkFuel"));}}}}
 function dockDraw(o){if(!o.ok)BX=W*0.72;cx.fillStyle="#02030a";cx.fillRect(0,0,W,H);spr(IM.earth,W*0.5,H*1.05,W*1.3);stars(4);var p=o.ppm,cy=H*0.46,lw=W*0.32,cw=W*0.24;
- var hx=W*0.62;spr(IM.ivb_side,hx-lw*0.08+lw/2,cy,lw);
- var sh=o.bk>0?(Math.random()-0.5)*6:0,px=hx-o.g*p;spr(IM.csm_side,px-cw/2+sh,cy-o.y*H*0.07+sh,cw);
- if(btnHold&&o.fu>0&&!o.ok){var fx=px-cw*0.97,fy=cy-o.y*H*0.07,fr=cw*(0.05+0.05*o.st),g=cx.createRadialGradient(fx,fy,2,fx,fy,fr);g.addColorStop(0,"rgba(255,240,200,.9)");g.addColorStop(1,"rgba(255,160,60,0)");cx.fillStyle=g;cx.beginPath();cx.arc(fx,fy,fr,0,7);cx.fill();}
+ var hx=W*0.62;spr(IM.ivb_side,hx-lw*0.08+lw/2+(o.ok?Math.min(1,o.ok/1.2)*W*0.1:0),cy,lw,0,o.ok?1-Math.min(1,o.ok/0.5):1);
+ var sh=o.bk>0?(Math.random()-0.5)*6:0,px=hx-o.g*p;
+ if(o.ok){var dw=cw/0.6,k=Math.min(1,o.ok/1.2);spr(IM.csm_lm_docked,px-dw*0.16-k*W*0.12,cy-o.y*H*0.07,dw);}   /* 12-17 붙은 뒤 = 한 장(사령선 앞코 프로브가 누운 착륙선 지붕에) · 3단에서 빼내 뒤로 */
+ else{thrFx(o,px-cw/2+sh,cy-o.y*H*0.07+sh,cw,IM.csm_side,GSM);spr(IM.csm_side,px-cw/2+sh,cy-o.y*H*0.07+sh,cw);pfDraw(px-cw/2+sh,cy-o.y*H*0.07+sh);}
  o.de.forEach(function(d){spr(IM.meteor,d.x,d.y,d.s,d.r);if(d.y<0||d.y>H){var wy=d.y<0?8:H-8,k=0.5+0.5*Math.sin(tAll*14);cx.fillStyle="rgba(255,70,70,"+k+")";cx.beginPath();cx.moveTo(d.x,wy);cx.lineTo(d.x-9,d.y<0?wy+14:wy-14);cx.lineTo(d.x+9,d.y<0?wy+14:wy-14);cx.fill();}});
  cx.save();cx.setLineDash([5,5]);cx.strokeStyle="rgba(105,219,124,.8)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(px,cy);cx.lineTo(hx,cy);cx.stroke();cx.restore();
  var okV=o.v>0&&o.v<=o.vt,okY=Math.abs(o.y)<=o.yt;
@@ -145,7 +212,7 @@ function dockDraw(o){if(!o.ok)BX=W*0.72;cx.fillStyle="#02030a";cx.fillRect(0,0,W
  txt(tr("dkY")+" "+nf(Math.round(o.y*100)/100)+" m",W*0.95,58,14,okY?"#69db7c":"#ff6b6b","right");
  bar(0,0,0,0,o.fu/100,o.fu<20?"#e03131":"#ffd43b",tr("fuel"));bar(0,0,0,0,Math.min(1,Math.max(0,o.v)/(o.vt*2)),"#74c0fc",tr("dkV"));
  var by=H*0.24,bh=H*0.42,gy=by+bh*(1-0.5);cx.strokeStyle="#69db7c";cx.lineWidth=2;cx.beginPath();cx.moveTo(W-28,gy);cx.lineTo(W-6,gy);cx.stroke();
- if(!o.ok){drawBtn(o.btn);var bx0=BX,bh0=btnHold;BX=W*0.28;btnHold=0;drawBtn(tr("b7"));BX=bx0;btnHold=bh0;var aw=W*0.13;cx.globalAlpha=o.ud===1?0.6:1;spr(IM.tri_up,W/2,BY-BR*0.75,aw);cx.globalAlpha=o.ud===-1?0.6:1;spr(IM.tri_dn,W/2,BY+BR*0.55,aw);cx.globalAlpha=1;}}
+ if(!o.ok){drawBtn(o.btn);var bx0=BX,bh0=btnHold;BX=W*0.28;btnHold=0;var bt0=btnT;btnT=o.rbT||-9;btnHold=o.rh?1:0;drawBtn(tr("b7"));btnT=bt0;BX=bx0;btnHold=bh0;var aw=W*0.13;cx.globalAlpha=o.ud===1?0.6:1;spr(IM.tri_up,W/2,BY-BR*0.75,aw);cx.globalAlpha=o.ud===-1?0.6:1;spr(IM.tri_dn,W/2,BY+BR*0.55,aw);cx.globalAlpha=1;}}
 /* ── 장면 ── */
 var SC=[
 /* 1 우주에서 본 지구와 달 — 근지점에 「발사 시점」 */
@@ -203,10 +270,10 @@ function(){var o={btn:null,ph:"q",phi:0,TOL:[30,22,15,11][lv],burn:0,out:0};
  o.rel=function(){if(o.ph!=="hold")return;var d=o.a0,e=Math.abs(o.burn-3.1);if(d<=o.TOL&&e<=0.15){o.ph="esc";o.btn=null;roar();acc("a4",12.5*(1-d/o.TOL)+12.5*(1-e/0.15)+3);msg(tr("good"),1000);}else{o.ph="x";o.btn=null;failS(d>o.TOL?tr("w4"):tr("w4b",{v:nf(Math.round(o.burn*100)/100)}));}};
  return o;},
 /* 5 달로 가는 우주선 — 거리 38만 4천 km */
-function(){var o={};o.init=function(){if(lv>=2)dockInit(o);};
- o.tick=function(dt){if(o.dk){dockTick(o,dt);return;}if(o.t>7.2&&!o.q){o.q=1;quiz("q5",next);}};
- o.press=function(){if(o.dk&&!o.ok&&o.fu>0){o.v+=0.3;o.fu-=0.5;tone(200,0.1,"sawtooth",0.07);}};o.tap=function(p){if(o.dk)dockTap(o,p);};o.up=function(){o.ud=0;};
- o.draw=function(){if(o.dk){dockDraw(o);return;}if(o.t<3){cover(IM.s07_reveal,1+o.t*0.05);return;}var k=Math.min(1,(o.t-3)/4.2);cover(IM.s05_tomoon,1.12-k*0.08,0.5,0.2+k*0.6);stars(60);var d=Math.round(384400*(1-k*0.35)/100)*100;txt(tr("left",{d:nf(d)}),W/2,34,17,"#fff");};
+function(){var o={};o.init=function(){if(P.dkd)astInit(o);else if(lv>=2)dockInit(o);};
+ o.tick=function(dt){if(o.dk){dockTick(o,dt);return;}if(o.as){astTick(o,dt);return;}if(o.t>7.2&&!o.q){o.q=1;quiz("q5",next);}};
+ o.press=function(){if((o.dk||o.as)&&!o.ok&&!o.done&&!o.hit)kick(o,1);};o.tap=function(p){if(o.dk||(o.as&&!o.done&&!o.hit))dockTap(o,p);};o.up=function(){o.ud=0;o.rh=0;};
+ o.draw=function(){if(o.dk){dockDraw(o);return;}if(o.as){astDraw(o);return;}if(o.t<3){cover(IM.s07_reveal,1+o.t*0.05);return;}var k=Math.min(1,(o.t-3)/4.2);cover(IM.s05_tomoon,1.12-k*0.08,0.5,0.2+k*0.6);stars(60);var d=Math.round(384400*(1-k*0.35)/100)*100;txt(tr("left",{d:nf(d)}),W/2,34,17,"#fff");};
  return o;},
 /* 6 우주선 안 — 조준 유리창에 달을 맞추고 연료를 아끼며 가기 */
 function(){var o={ph:"q",fuel:[100,100,85,72][lv],ox:0,oy:0,vx:0,vy:0,prog:0,on:0,tot:0,mt:[],nm:[0,2,4,6][lv]};
@@ -356,7 +423,7 @@ function(){var o={st:0,k:9,ims:["s10_dooropen","s10_ladder","s10_footprint","s10
  return o;}
 ];
 function finish(){over=1;var q=0,a=0;for(var k in P.qd)q+=P.qd[k];for(var k2 in P.ad)a+=P.ad[k2];q=Math.round(q);a=Math.round(a);var tb=Math.max(0,Math.min(150,Math.round((600-elT)/2))),pen=miss*15,f=Math.round(P.fuel);
- var score=Math.max(0,Math.min(1000,f+q+a+tb-pen));FSC=score;sbar();setTimeout(function(){document.getElementById("msg").classList.add("fin");msg(tr("end",{p:score}));},900);   /* 12-11 임무 성공 글자는 화면 아래쪽 */
+ var score=Math.min(1000,f+q+a+tb-pen);   /* 12-17 사장님 「마이너스 그대로」 */FSC=score;sbar();setTimeout(function(){document.getElementById("msg").classList.add("fin");msg(tr("end",{p:score}));},900);   /* 12-11 임무 성공 글자는 화면 아래쪽 */
  try{parent.postMessage({mrEnd:1,sc:score,lv:lv,t:Math.round(elT)},"*");}catch(e){}}
 /* ── 입력 ── */
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
@@ -377,4 +444,14 @@ reset();started=0;paused=1;   /* 앱을 처음 열 때는 ▶ 단추를 눌러�
 document.getElementById("play").onclick=function(){this.style.display="none";try{ac().resume();}catch(e){}sayWarm();elT=0;started=1;paused=0;};
 requestAnimationFrame(loop);
 </script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("top").getBoundingClientRect(),z=document.getElementById("wrap"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#play'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
-</body></html>
+<script>if(CL)setInterval(function(){try{hud();}catch(e){}},500);   /* 12-17 맨 위 한 줄은 끝난 뒤에도 최종 점수로 */
+function clHelp(){return tr("h"+(SCN+1));}   /* 12-17 「?」 = 지금 장면 설명 */</script>
+<div id="clhelp"><div id="clhb"></div></div>
+<script>/* 12-17 화면 정리(cl=1) — 맨 위 한 줄 「?」 = 규칙(바깥 event.js 에서 받음 · 달나라 로켓은 지금 장면 설명) · 바깥 「시작」 = clGo */
+(function(){if(!CL)return;var R=[],hp=document.getElementById("clhelp"),hb=document.getElementById("clhb");
+ addEventListener("message",function(e){var d=e.data||{};if(d.clR)R=d.clR;if(d.clGo&&window.clGo)clGo();});
+ try{parent.postMessage({clNeed:1,clEt:tr("end",{p:"{p}"})},"*");}catch(e){}
+ document.getElementById("clq").onclick=function(e){e.stopPropagation();var t=window.clHelp?clHelp():"";hb.textContent="";if(t)hb.textContent=t;else{var u=document.createElement("ul");R.forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});hb.appendChild(u);}hp.className="on";if(window.clPause)clPause(1);};
+ document.getElementById("clx").onclick=function(e){e.stopPropagation();try{parent.postMessage({clExit:1},"*");}catch(x){}};   /* ✕ = 확인 없이 시작 화면으로(바깥이 액자를 새로 불러 판을 기록 없이 끝냄) */
+ hp.onclick=function(){hp.className="";if(window.clPause)clPause(0);};})();
+</script></body></html>
