@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<script>var CL=/[?&]cl=1/.test(location.search);if(CL)document.documentElement.className="cl";</script>
 <title>Seesaw Hoops</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
@@ -14,8 +15,8 @@ canvas{display:block;margin:0 auto;touch-action:pan-y}
 #ref.on{opacity:1;transform:none}
 #ref img{height:92px}
 #bub{background:#fff;border:2px solid #B5B5B5;border-radius:16px 16px 4px 16px;padding:6px 10px;font-size:14px;font-weight:700;color:#777;margin-bottom:58px;max-width:170px}
-#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */</style></head><body>
-<div id="top"><div id="info"></div><div id="lv" style="display:none"></div></div>
+#hint{font-size:0!important;line-height:0!important;color:transparent!important;padding:0 0 10px!important;overflow:hidden}/* 12-14 사장님 「아래 설명글 없앤다 — 게임 규칙에 다 써 있다」 */html.cl,html.cl body{background:#FFF8E7}html.cl #top{position:relative;max-width:none;height:46px;box-sizing:border-box;padding:0 106px 0 12px;margin:0;background:#14183a;color:#fff;font-size:14px;justify-content:flex-start;gap:12px;white-space:nowrap;overflow:hidden}html.cl #hint,html.cl #sb,html.cl #tm{display:none!important}html.cl canvas{border-radius:0}#clq,#clx{display:none;position:absolute;top:1px;width:44px;height:44px;border:0;padding:0;margin:0;font-size:0;color:transparent;cursor:pointer;background:transparent center/40px 40px no-repeat;-webkit-tap-highlight-color:transparent}#clq{right:52px;background-image:url(../img/pz/btn_q.webp?v=1217y)}#clx{right:6px;background-image:url(../img/pz/btn_x.webp?v=1217y)}html.cl #clq,html.cl #clx{display:block}/* 12-17 「?」·「✕ 나가기」 클레이 단추(나노바나나) 40px · 누름 44px */#clhelp{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.6);display:none;align-items:center;justify-content:center}#clhelp.on{display:flex}#clhb{background:#FFF8E7;border-radius:18px;width:84%;max-width:420px;box-sizing:border-box;padding:16px 18px;color:#333;font-size:15px;line-height:1.55;box-shadow:0 8px 30px rgba(0,0,0,.4);word-break:keep-all;overflow-wrap:anywhere;text-align:start}#clhb ul{margin:0;padding-inline-start:20px}/* 12-17 화면 정리(cl=1) */</style></head><body>
+<div id="top"><div id="info"></div><div id="lv" style="display:none"></div><button id="clq" aria-label="?">?</button><button id="clx" aria-label="✕">✕</button></div>
 <div id="wrap"><canvas id="c"></canvas><div id="msg"></div><button id="again"></button>
 <div id="ref"><div id="bub"></div><img src="referee.png" alt=""></div></div>
 <div id="hint"><span id="h1"></span><br><span id="h2"></span></div>
@@ -29,8 +30,8 @@ var LV=TX.lv,lv=3,   /* 12-17 늘 전문가(단계 고르기 없앰) */
 var img={};["hoop","hoop_top","plank","fulcrum","ball","tower","player","player_drop","weight","defender"].forEach(function(n){img[n]=new Image();img[n].src=n+".png?v=1210f";});
 var cv=document.getElementById("c"),cx=cv.getContext("2d"),W,H,S,s,ox,gy;
 var WX0=-0.05,WX1=4.65,WY1=4.15;
-function size(){W=Math.min(innerWidth,480);s=Math.min(W/(WX1-WX0),(innerHeight-40-(document.getElementById("hint").offsetHeight||50))/(WY1+0.35));H=Math.round(s*(WY1+0.35));
- S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);ox=(W-s*(WX1-WX0))/2-WX0*s;gy=H-0.35*s;setTimeout(postH,0);}
+function size(){W=Math.min(innerWidth,480);s=Math.min(W/(WX1-WX0),((CL?innerHeight-46:innerHeight-40-(document.getElementById("hint").offsetHeight||50)))/(WY1+0.35));H=Math.round(s*(WY1+0.35))+(CL?18:0);
+ S=devicePixelRatio||1;cv.width=W*S;cv.height=H*S;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(S,0,0,S,0,0);ox=(W-s*(WX1-WX0))/2-WX0*s;gy=H-0.35*s-(CL?18:0);if(CL){var mt=Math.max(0,Math.round(innerHeight-116-gy));document.getElementById("wrap").style.marginTop=mt+"px";var fy=46+mt+gy,bh=fy*2752/2297;if(bh*455/2752<innerHeight-fy+2)bh=(innerHeight-fy+2)*2752/455;var by=fy-bh*2297/2752;var bs=document.body.style;bs.backgroundImage="url(gym.webp?v=1217h)";bs.backgroundRepeat="no-repeat";bs.backgroundSize="auto "+Math.round(bh)+"px";bs.backgroundPosition="right "+Math.round(by)+"px";bs.backgroundColor="#EBD3B0";}   /* 12-17 새 배경(1536x2752, 줄여서만 씀 = 선명) — 페인트 앞쪽 흰 선(2124/2752)을 게임 바닥선에 · 오른쪽 끝 맞춤(농구대 오른쪽 최대 위치 쪽) */   /* 12-17 사장님 「주인공들을 자유투 라인으로」 — 게임판 전체를 아래로(바닥선 = 화면 아래 70px), 배경의 자유투 라인 깊이(860/1205)를 게임 바닥선에 · 3점 라인(그림 x 190)을 다이빙대 앞에 */   /* 12-17 코트 한쪽 끝 배경 — 바닥선 785/1205 · 3점 라인 왼쪽 끝(그림 x 92)을 다이빙대 바로 앞에 */   /* 12-17 체육관 배경(나노바나나) — 배경 바닥선(765/1376)을 게임 바닥선에 맞춤, 아래는 바닥색 */   /* 12-17 화면 정리: 판을 화면 가운데 */setTimeout(postH,0);}
 function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({shH:hh,shB:Math.ceil(document.getElementById("c").getBoundingClientRect().bottom+4)},"*");}catch(e){}}   /* 12-10 사장님 「아래 여백이 너무 넓다」 — 실제 높이를 부모에 알려 액자 높이를 맞춤 */
 size();addEventListener("resize",size);
 function X(x){return ox+x*s;}function Y(y){return gy-y*s;}
@@ -44,7 +45,8 @@ function df(){if(!base.df)return null;var d={x:base.df.x,top:base.df.top};if(lv=
 function moveHoop(){hoop.x=base.hp.x;hoop.y=base.hp.y;if(lv==3)hoop.x=Math.min(4.45,base.hp.x+0.22*Math.sin(tAll*0.5));}
 // 시간
 function tLeft(){var n=Date.now();return tl0?Math.max(0,TLIM-(n-tl0-tlP-(tlPs?n-tlPs:0))/1000):TLIM;}   /* 12-13 심판 말풍선 0.5초는 시간에서 뺌 */function tStart(){if(!tl0)tl0=Date.now();}
-function upd(){var r=Math.ceil(tLeft());document.getElementById("info").textContent=tr("sc",{p:score})+(streak>1?" · "+tr("st",{n:streak}):"")+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
+var CLK=document.createElement("img");CLK.src="../img/pz/ic_clock.webp?v=1217";CLK.alt="";CLK.style.cssText="height:1.15em;width:auto;vertical-align:-0.2em;margin-right:3px";
+function upd(){var r=Math.ceil(tLeft());var _i=document.getElementById("info");_i.textContent=tr("sc",{p:score})+(streak>1?" · "+tr("st",{n:streak}):"")+" · ";_i.appendChild(CLK.cloneNode());_i.appendChild(document.createTextNode(Math.floor(r/60)+":"+("0"+r%60).slice(-2)));}   /* 12-17 ⏱ 글자 → 공통 시계 그림 img/pz/ic_clock.webp */
 setInterval(function(){if(!over){upd();if(tl0&&tLeft()<=0&&state=="ready")finish();}},250);
 function finish(){over=1;try{parent.postMessage({shEnd:1,sc:score,lv:lv},"*")}catch(e){}buzz();document.getElementById("msg").textContent=tr("end",{p:score});document.getElementById("again").style.display="block";}
 document.getElementById("again").onclick=start;
@@ -87,7 +89,7 @@ function endShot(){var b=ball;if(b.goal){streak++;var pts=10,txt=tr("goal");if(!
  else{streak=0;whisper(tr(P.hint2(L1,fl,kg,b,hoop)));}
  ball=null;wt=null;state="reset";upd();if(tl0&&tLeft()<=0)finish();}
 function pop(t,c){pops.push({t:t,c:c,a:0});}
-var refT;function whisper(t){var r=document.getElementById("ref");document.getElementById("bub").textContent=t;r.className="on";tone(1800,2600,0.12,0.05);clearTimeout(refT);if(tl0&&!tlPs)tlPs=Date.now();refT=setTimeout(function(){r.className="";if(tlPs){tlP+=Date.now()-tlPs;tlPs=0;}},500);}   /* 12-13 2.2초 → 0.5초, 보이는 동안 시간 멈춤 */
+var refT;function whisper(t){return;   /* 12-17 사장님: 심판 나와서 말하는 장면 뺌(그림·말풍선·호루라기·시간 멈춤 모두 없음) */var r=document.getElementById("ref");document.getElementById("bub").textContent=t;r.className="on";tone(1800,2600,0.12,0.05);clearTimeout(refT);if(tl0&&!tlPs)tlPs=Date.now();refT=setTimeout(function(){r.className="";if(tlPs){tlP+=Date.now()-tlPs;tlPs=0;}},500);}   /* 12-13 2.2초 → 0.5초, 보이는 동안 시간 멈춤 */
 // 진행 (고정 1/240초 단계)
 var acc=0,last=performance.now();
 function tick(now){var dt=Math.min(0.05,(now-last)/1000);last=now;acc+=dt;
@@ -110,7 +112,7 @@ function stepAll(){var dt=P.DT;
 // 그리기
 function im(n,x,y,w,h){var i=img[n];if(i.complete&&i.naturalWidth)cx.drawImage(i,x,y,w,h);}
 function draw(){cx.clearRect(0,0,W,H);
- cx.fillStyle="#F3E6C8";cx.fillRect(0,gy,W,H-gy);cx.strokeStyle="#d9c79f";cx.lineWidth=2;cx.beginPath();cx.moveTo(0,gy);cx.lineTo(W,gy);cx.stroke();
+ if(!CL){cx.fillStyle="#F3E6C8";cx.fillRect(0,gy,W,H-gy);}if(!CL){cx.strokeStyle="#d9c79f";cx.lineWidth=2;cx.beginPath();cx.moveTo(0,gy);cx.lineTo(W,gy);cx.stroke();}
  // 다이빙대 (층이 1·2·3 높이에 오게 세 토막으로)
  var T=img.tower,tw=0.75*s;if(T.complete&&T.naturalWidth){var kk=2.0/302,top=3.22,cut=330,yb=top-cut*kk;   /* 12-10 사장님 「다이빙대 두께를 고르게」 — 위쪽(3층~1층 발판)은 한 배율로, 그 아래 기둥만 늘림 */
   cx.drawImage(T,0,0,160,cut,X(0),Y(top),tw,cut*kk*s);cx.drawImage(T,0,200,160,90,X(0),Y(yb)-1,tw,yb*s+1);}
@@ -121,14 +123,14 @@ function draw(){cx.clearRect(0,0,W,H);
  var py=P.FLOOR[fl],ph=0.72*s,pw=ph*138/200;
  im(state=="ready"?"player":"player_drop",X(P.XL)-pw*0.8,Y(py)-ph,pw,ph);
  var wsz=0.2*s,wx=X(P.XL+L1-(L1-P.HIT)*Math.cos(ang)),wy0=state=="ready"?Y(py)-ph*0.55:(wt?Y(wt.y):null);
- if(wy0!=null){if(state!="ready")im("weight",wx-wsz*0.41,wy0-wsz*0.5,wsz*0.82,wsz);if(lv>=1){cx.fillStyle="#4B5AFD";cx.font="bold "+Math.round(wsz*0.32)+"px system-ui";cx.textAlign="center";cx.fillText(kg+"kg",wx,wy0+wsz*0.22);}}
+ if(wy0!=null){if(state!="ready")im("weight",wx-wsz*0.41,wy0-wsz*0.5,wsz*0.82,wsz);if(lv>=1){cx.fillStyle="#4B5AFD";cx.font="bold "+Math.round(wsz*0.32)+"px system-ui";cx.textAlign="center";if(!CL)cx.fillText(kg+"kg",wx,wy0+wsz*0.22);}}
  // 받침점 + 판
  var pvx=X(P.XL+L1),pvy=Y(P.h);im("fulcrum",pvx-0.2*s,pvy,0.4*s,P.h*s);
  cx.save();cx.translate(pvx,pvy);cx.rotate(-ang);im("plank",-L1*s,-0.13*s,P.L*s,0.13*s);
  if(state!="fly"&&!(state=="reset")){var r=P.R*s;im("ball",(P.L-L1)*s-r*2.1,-0.13*s-2*r,2*r,2*r);}cx.restore();
  // 각도 표시
- if(state=="ready"){var a=Math.round(P.launch(L1,fl,kg).a*180/Math.PI);cx.fillStyle="#4B5AFD";cx.font="bold 13px system-ui";cx.textAlign="center";cx.fillText(a+"°",pvx,gy+16);
-  cx.fillStyle="#B5B5B5";cx.font="11px system-ui";cx.fillText(tr("drag"),pvx,gy+30);}
+ if(state=="ready"){var a=Math.round(P.launch(L1,fl,kg).a*180/Math.PI);cx.textAlign="center";cx.lineJoin="round";cx.font="bold 14px system-ui";if(CL){cx.lineWidth=3.5;cx.strokeStyle="rgba(255,255,255,.95)";cx.strokeText(a+"°",pvx,gy+17);}cx.fillStyle="#4B5AFD";cx.fillText(a+"°",pvx,gy+17);
+  cx.font=(CL?"bold 12px":"11px")+" system-ui";if(CL){cx.strokeText(tr("drag"),pvx,gy+33);cx.fillStyle="#3F51B5";}else cx.fillStyle="#B5B5B5";cx.fillText(tr("drag"),pvx,gy+(CL?33:30));}   /* 12-17 크림 띠 없이 배경 위 글자 · 「끌기」 잘리지 않게 */
  // 미리보기 점선 (네 단계 모두, 앞부분만 · 12-10 빨강)
  // 수비수
  var d=df();if(d){var dh=(d.top+0.12)*s,dw=dh*134/260*0.78;im("defender",X(d.x)-dw/2,Y(d.top+0.12),dw,dh);}
@@ -157,4 +159,13 @@ function mini(){var m=MB,x0=W-m-2,y0=2;   /* 12-11 사장님 「작은 사각형
  cx.fillStyle="#B5B5B5";cx.font="10px system-ui";cx.textAlign="center";/*12-10 「위에서 본 골대」 글자 뺌*/0;}
 start();requestAnimationFrame(tick);
 </script><script>/* 12-12 게임앱 — 시작 단추를 누르면 [점수 줄 위, 판·조작 칸 아래] 자리를 바깥(event.js)에 알려 한 화면에 맞춤 */(function(){function R(){var a=document.getElementById("top").getBoundingClientRect(),z=document.getElementById("wrap"),zr=z.getBoundingClientRect();if(!zr.height&&document.getElementById("tbl"))zr=document.getElementById("tbl").getBoundingClientRect();return [Math.round(a.top+scrollY),Math.round(zr.bottom+scrollY)];}function P(g){try{parent.postMessage({gmFit:R(),go:g},"*");}catch(e){}}document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest('#again'))setTimeout(function(){P(1);},120);},true);addEventListener("message",function(e){if(e.data&&e.data.gmQ)P(0);});})();</script>
-</body></html>
+<script>function clPause(on){if(on){if(tl0&&!tlPs)tlPs=Date.now();}else if(tlPs){tlP+=Date.now()-tlPs;tlPs=0;}}   /* 12-17 「?」 보는 동안 시간 멈춤 */</script>
+<div id="clhelp"><div id="clhb"></div></div>
+<script>/* 12-17 화면 정리(cl=1) — 맨 위 한 줄 「?」 = 규칙(바깥 event.js 에서 받음 · 달나라 로켓은 지금 장면 설명) · 바깥 「시작」 = clGo */
+(function(){if(!CL)return;var R=[],hp=document.getElementById("clhelp"),hb=document.getElementById("clhb");
+ addEventListener("message",function(e){var d=e.data||{};if(d.clR)R=d.clR;if(d.clGo&&window.clGo)clGo();});
+ try{parent.postMessage({clNeed:1,clEt:tr("end",{p:"{p}"})},"*");}catch(e){}
+ document.getElementById("clq").onclick=function(e){e.stopPropagation();var t=window.clHelp?clHelp():"";hb.textContent="";if(t)hb.textContent=t;else{var u=document.createElement("ul");R.forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});hb.appendChild(u);}hp.className="on";if(window.clPause)clPause(1);};
+ document.getElementById("clx").onclick=function(e){e.stopPropagation();try{parent.postMessage({clExit:1},"*");}catch(x){}};   /* ✕ = 확인 없이 시작 화면으로(바깥이 액자를 새로 불러 판을 기록 없이 끝냄) */
+ hp.onclick=function(){hp.className="";if(window.clPause)clPause(0);};})();
+</script></body></html>
