@@ -102,6 +102,7 @@ var GMSHI='<svg viewBox="0 -960 960 960" width="22" height="22" fill="currentCol
 var IOSAPP=(function(){ try{ var C=window.Capacitor; return !!(GM&&C&&C.getPlatform&&C.getPlatform()==="ios"); }catch(e){ return false; } })();
 var IOS103=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=103); }catch(e){ return false; } })();   /* 12-12 아이폰 1.0.3 이상(앱이 UA 에 PZv/103 붙임) — 1.0.2 이하엔 새 게임 숨김 그대로 */
 var IOS104=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=104); }catch(e){ return false; } })();   /* 12-15 아이폰 1.0.4 이상(앱이 UA 에 PZv/104 붙임) — 오목 */
+var IOS105=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=105); }catch(e){ return false; } })();   /* 12-19 아이폰 1.0.5 이상(앱이 UA 에 PZv/105 붙임) — 아마존 레이싱 */
 function capP(n){ try{ return (window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n])||null; }catch(e){ return null; } }
 function iosShare(o){ var Sh=capP("Share"), Fs=capP("Filesystem"); if(!Sh) return Promise.resolve();
   var p=(o.img&&Fs)?Fs.writeFile({path:"money-puzzle.png",data:String(o.img).split(",")[1],directory:"CACHE"}).then(function(r){ return r&&r.uri; }).catch(function(){ return null; }):Promise.resolve(null);
@@ -424,7 +425,7 @@ if(GM){ TABS.th=KT.thunt; TABJ.th={ko:["한국","보물상자"],ja:["韓国の",
 var BRON=GM&&(!IOSAPP||IOS103);   /* 12-11 브리지 — 이 PC·같은 공유기 시험 사이트에서만 보임 · 🔔 배포 때 사장님 승인 뒤 GM&&!IOSAPP 로 바꿀 자리 (아이폰 앱은 계속 숨김) */
 if(BRON){ KT.bridge={ko:"브릿지",en:"Bridge",ja:"ブリッジ",zhs:"桥牌",zht:"橋牌",es:"Bridge",fr:"Bridge",de:"Bridge",pt:"Bridge",it:"Bridge",id:"Bridge",vi:"Bridge",th:"บริดจ์",ms:"Bridge",ar:"البريدج",mn:"Бридж",tr:"Briç",ne:"ब्रिज",ru:"Бридж"}; TABS.br=KT.bridge; }
 var MRON=GM&&(!IOSAPP||IOS103);
-var AZON=GM&&!IOSAPP;   /* 12-15 아마존 — 12-18 배포(웹·안드로이드에 보임, 아이폰 앱은 다음 아이폰 판에서) */
+var AZON=GM&&(!IOSAPP||IOS105);   /* 12-15 아마존 — 12-18 배포(웹·안드로이드에 보임, 아이폰 앱은 다음 아이폰 판에서) */
 if(AZON){ KT.amazon={"ko":"아마존 레이싱","en":"Amazon Racing","ja":"アマゾン・レーシング","zhs":"亚马逊赛车","zht":"亞馬遜賽車","es":"Amazon Racing","fr":"Amazon Racing","de":"Amazon Racing","pt":"Amazon Racing","it":"Amazon Racing","id":"Amazon Racing","vi":"Amazon Racing","th":"อเมซอน เรซซิ่ง","ms":"Amazon Racing","ar":"سباق الأمازون","mn":"Амазон уралдаан","tr":"Amazon Racing","ne":"अमेजन रेसिङ","ru":"Амазонские гонки"}; TABS.az=KT.amazon; }
 var GOON=GM&&(!IOSAPP||IOS104);   /* 12-13 오목 — 이 PC·같은 공유기 시험판에서만 · 🔔 배포 때 사장님 승인 뒤 GM&&(!IOSAPP||IOS10x) 로 바꿀 자리 */
 if(GOON){ KT.gomoku={"ko":"오목","en":"Gomoku","ja":"五目並べ","zhs":"五子棋","zht":"五子棋","es":"Gomoku","fr":"Gomoku","de":"Gomoku","pt":"Gomoku","it":"Gomoku","id":"Gomoku","vi":"Cờ caro","th":"โกโมกุ","ms":"Gomoku","ar":"غوموكو","mn":"Гомоку","tr":"Gomoku","ne":"गोमोकु","ru":"Гомоку"}; TABS.go=KT.gomoku; }
