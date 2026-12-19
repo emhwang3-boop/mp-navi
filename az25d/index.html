@@ -179,7 +179,7 @@ function drawSlide(now){if(!G)return;G.tg.forEach((t,ti)=>{if(t.ob!=='landslide'
   const im=IMG['rock'+(r.i%8)];if(!ok(im))continue;const x=bx+r.x+r.f*90,y=gy(x)+(r.x>4?0:r.dy)-r.s*0.42+r.f*r.f*160,rot=r.x*0.03+r.f*4;
   cx.save();cx.globalAlpha=1-r.f;cx.translate(x,y);cx.rotate(rot);cx.drawImage(im,-r.s/2,-r.s/2,r.s,r.s*im.naturalHeight/im.naturalWidth);cx.restore();}});}
 /* 12-18 v3 사장님 「도르래로 바위산 넘는 것도 그림으로」 — 길 위에 진짜 높은 바위벽(cliff_tile 잘라 씀) · 도르래 줄이 벽 위에 걸리고 차가 벽을 타고 올라 넘어 내려옴 */
-const WALL={w:250,h:150};L('rockwall','img/r/rockwall.webp?v=1218w4');L('wbranch','img/r/wbranch.webp?v=1218w5');L('gorge','img/r/gorge.webp?v=1218c7');L('fuel_buy','img/r/fuel_buy.webp?v=1218f8');L('wsplash','img/r/wsplash.webp?v=1218f8');L('tp_temple','img/r/tp_temple.webp?v=1218v9');['e1','e2','e3','e4','e5'].forEach(n=>L('cut_'+n,'img/r/cut_'+n+'.webp?v=1218v9'));L('cut_icon','img/r/cut_icon.webp?v=1218v9');['s1','s2','s3'].forEach(n=>L('cut_'+n,'../az/img/'+n+'.webp'));['tp_pillar','tp_vine','tp_stairs','tp_tower'].forEach(n=>L(n,'img/r/'+n+'.webp?v=1218t6'));
+const WALL={w:250,h:150};L('rockwall','img/r/rockwall.webp?v=1218w4');L('wbranch','img/r/wbranch.webp?v=1218w5');L('gorge','img/r/gorge.webp?v=1218c7');L('fuel_buy','img/r/fuel_buy.webp?v=1218f8');L('wsplash','img/r/wsplash.webp?v=1218f8');L('tp_temple','img/r/tp_temple.webp?v=1218v9');['e1','e2','e3','e4','e5'].forEach(n=>L('cut_'+n,'img/r/cut_'+n+'.webp?v=1218v9'));L('cut_icon','img/r/cut_icon.webp?v=1218v9');['s1','s2','s3','l1','l2'].forEach(n=>L('cut_'+n,'img/r/cut_'+n+'.webp?v=1219w'));['tp_pillar','tp_vine','tp_stairs','tp_tower'].forEach(n=>L(n,'img/r/'+n+'.webp?v=1218t6'));
 function wallOf(t){const x=stopX(t)+WB+WR+34;return{x,y:gy(x),top:gy(x)-WALL.h};}
 /* 12-18 도르래 자세 그림 한 장의 자리·크기 + 그 그림 속 도르래 드럼 자리(그림 픽셀) — 줄은 드럼에서 시작 */
 const WCL=true;   /* 12-18 v6 벽 타기는 코드로 굴리는 차(바퀴 회전·벽면 밀착) — 옛 자세 그림 w1~w4 는 꺼 둠(WCL=false 면 다시 씀) */
@@ -229,7 +229,7 @@ function inGap(x){return SN.g0!=null&&x>SN.g0&&x<SN.g1;}
 function flatK(x){let d=1e9;for(const p of PANELS){const dd=Math.max(0,Math.abs(x-p.c)-PW/2);if(dd<d)d=dd;}return sstep(60,420,d);}
 /* 12-18 v6 사장님 「신전을 옆면으로 · 해자 물 웅덩이」 — 루비 신전 옆 단면: 해자(땅 속 물 웅덩이) → 돌기둥 → 덩굴 → 돌계단 → 탑(루비). 그림은 나노바나나(tp_*) */
 const TSP=380,TSW=170,TSH=123,TML=1100,TEX=TML-210;   /* 12-18 v7 사장님 「해자가 너무 짧다 · 한 장면이 넘어가게」 — 해자 1100px(화면 폭 약 845px 보다 김) */let TPLG=null;
-function tplGeo(tc){const s=tc-0.18*PW-WB,ma=s+WB+30,sa=s+3*TSP+TEX+WB+25,t0=s+4*TSP+TEX+WB+40;return{s,ma,mb:ma+TML,px:s+TSP+TEX+WB+45,vx:s+2*TSP+TEX+WB+75,sa,sb:sa+TSW,t0,t1:t0+640};}
+function tplGeo(tc){const s=tc-0.18*PW-WB,ma=s+WB+30,sa=s+3*TSP+TEX+WB+25,t0=s+4*TSP+TEX+WB+40;return{s,ma,mb:ma+TML,px:s+TSP+TEX+WB+45,vx:s+2*TSP+TEX+WB+75,sa,sb:sa+TSW,t0,t1:t0+1000};}
 function tplStop(t,k){return stopX(t)+k*TSP+(k>=1?TEX:0);}
 function tplH(X){const g=TPLG;if(!g||X<g.sa||X>g.t1+400)return 0;if(X<g.sb)return TSH*(X-g.sa)/TSW;if(X<g.t1+50)return TSH;return TSH*(1-sstep(g.t1+50,g.t1+400,X));}
 function drawTemple(now,front){const g=TPLG;if(!G||!g||g.s>camX+VW+400||g.t1<camX-400)return;const ti=G.ti,T0=G.tg[ti],on=T0&&T0.t==='temple',k=on?G.tgi:(G.tg.findIndex(t=>t.t==='temple')<ti?9:0),c=st.cross,u=c&&c.ob==='temple'?clamp(c.t/c.dur,0,1):0;
@@ -237,12 +237,12 @@ function drawTemple(now,front){const g=TPLG;if(!G||!g||g.s>camX+VW+400||g.t1<cam
   const pi=IMG.tp_pillar;if(ok(pi)&&k<=1){const h=150,w=h*pi.naturalWidth/pi.naturalHeight,bx=g.px+w/2,by=gy(g.px)+2,a=k===1&&c&&c.ob==='temple'?sstep(0.3,0.75,u)*Math.PI/2:0,al=k===1&&c?1-sstep(0.8,1,u):1;cx.save();cx.globalAlpha=al;cx.translate(bx+(a?u*40:0),by);cx.rotate(a);cx.drawImage(pi,-w,-h,w,h);cx.restore();}
   return;}
  const vi=IMG.tp_vine;if(ok(vi)&&k<=2){const h=150,w=h*vi.naturalWidth/vi.naturalHeight,cut=k===2&&c&&c.ob==='temple'?sstep(0.3,0.7,u):0;cx.save();cx.globalAlpha=1-cut;cx.drawImage(vi,g.vx-w/2,gy(g.vx)-h-cut*60,w,h);cx.restore();}
- const tw=ok(IMG.tp_temple)?IMG.tp_temple:IMG.tp_tower;if(ok(tw)){const w=tw===IMG.tp_temple?640:300,h=w*tw.naturalHeight/tw.naturalWidth,gl=gy(g.t0+w/2);   /* 12-18 v9 사장님 「신전을 길게 — 차가 완전히 가려지게」 (나노바나나 tp_temple) */const glw=0.5+0.5*Math.sin(now*0.004);cx.save();cx.shadowColor='rgba(255,30,40,'+(0.5+0.4*glw).toFixed(2)+')';cx.shadowBlur=18;cx.drawImage(tw,g.t0,gl-h+4,w,h);cx.restore();}}
+ const tw=ok(IMG.tp_temple)?IMG.tp_temple:IMG.tp_tower;if(ok(tw)){const w=tw===IMG.tp_temple?1000:300,h=w*tw.naturalHeight/tw.naturalWidth,gl=gy(g.t0+w/2);   /* 12-18 v9 사장님 「신전을 길게 — 차가 완전히 가려지게」 (나노바나나 tp_temple) */const glw=0.5+0.5*Math.sin(now*0.004);cx.save();cx.shadowColor='rgba(255,30,40,'+(0.5+0.4*glw).toFixed(2)+')';cx.shadowBlur=18;cx.drawImage(tw,g.t0,gl-h+4,w,h);cx.restore();}}
 /* ══ 12-18 v9 도입·끝 장면(화면 가득, 누르면 건너뜀) ══
    도입: 보물지도 보는 소년(s1) → 헬멧 쓰고 버기카 앞 소년(s2) → 하늘 45도에서 아마존 대문으로 천천히 들어가는 버기카(s3) → 출발선 2D
    끝: 신전 제단 계단 오르기 → 루비 번쩍 → 조수석 루비 안전벨트 → 아마존 언덕 질주 → 하늘로 솟구침 → 게임 아이콘 솟구침 → 결과 */
 const CUT_INTRO=[{k:'cut_s1',d:3.2,z:[1.0,1.15],p:[[0,0],[0.05,0.04]]},{k:'cut_s2',d:3.2,z:[1.12,1.0],p:[[-0.04,0],[0.03,0]]},{k:'cut_s3',d:4.2,z:[1.0,1.14],p:[[0,0.02],[0,0.05]],last:1}];
-const CUT_END=[{k:'cut_e1',d:3.0,z:[1.0,1.12],p:[[0.02,0.03],[0,-0.03]]},{k:'cut_e2',d:3.0,z:[1.15,1.0],p:[[0,-0.05],[0,0]]},{k:'cut_e3',d:3.0,z:[1.0,1.1],p:[[0,0],[0.04,0]]},{k:'cut_e4',d:2.6,z:[1.05,1.2],p:[[-0.05,-0.04],[0.05,0.05]]},{k:'cut_e5',d:2.6,z:[1.25,1.0],p:[[0,0.05],[0,-0.04]]},{k:'cut_e5',d:3.2,z:[1.8,2.0],p:[[0.38,0.38],[0.38,0.45]],icon:1}];
+const CUT_END=[{k:'cut_e1',d:3.0,z:[1.0,1.12],p:[[0.02,0.03],[0,-0.03]]},{k:'cut_e2',d:3.0,z:[1.15,1.0],p:[[0,-0.05],[0,0]]},{k:'cut_e3',d:3.0,z:[1.0,1.1],p:[[0,0],[0.04,0]]},{k:'cut_e4',d:2.4,z:[1.05,1.2],p:[[-0.05,-0.04],[0.05,0.05]]},{k:'cut_l1',d:2.2,z:[1.0,1.12],p:[[0.04,0],[-0.03,0.02]]},{k:'cut_l2',d:2.2,z:[1.1,1.0],p:[[0,0.06],[-0.02,-0.03]]},{k:'cut_l2',d:3.2,z:[2.6,2.8],p:[[-0.7,0.62],[-0.7,0.7]],icon:1}];   /* 12-19 사장님 「큰 요철에서 내려와 오르막을 박차고 하늘로」 — 옛 정글 위 비행·하늘 잘린 장면 뺌 */
 let CUT=null;
 function playCut(sh,onEnd){CUT={s:sh,i:0,t:0,onEnd};document.body.classList.add('cut');}
 function endCut(){if(!CUT)return;const f=CUT.onEnd;CUT=null;document.body.classList.remove('cut');if(f)f();}
@@ -277,7 +277,7 @@ function buildCourse(saved){let ob=saved||LVOB[lv].slice().map(o=>o==="river"?(M
  SN.k1=SN.k0+SN.klen;SN.g0=SN.k1;SN.g1=SN.g0+SN.gap;FLAGS.push(SN.top);FLAGS.push(SN.g1+220);
  x=SN.g1+700;ZONES.push({k:'snow',a:za,b:x+400});
  {const b0=x+6000;gp=GB;x=b0-gp+600;and.forEach(put);x=Math.max(x,b0);ZONES.push({k:'and',a:b0-200,b:x});}   /* 12-18 안데스 난관은 2판(눈길 뒤)으로 — 두 판 모두 약 2분 */
- const tc=x+800;TPLG=tplGeo(tc);PANELS.push({c:tc,k:"temple"});tg.push({t:"temple",ob:"temple",c:tc});const cc=tc+2700+TEX;PANELS.push({c:cc,k:"cusco"});tg.push({t:"fin",c:cc});
+ const tc=x+800;TPLG=tplGeo(tc);PANELS.push({c:tc,k:"temple"});tg.push({t:"temple",ob:"temple",c:tc});const cc=tc+3100+TEX;PANELS.push({c:cc,k:"cusco"});tg.push({t:"fin",c:cc});
  LEN=cc+1200;FLAGS.sort((a,b)=>a-b);
  // 땅선 표(2px 간격)
  const n=Math.ceil(LEN/2)+2;TY=new Float32Array(n);
@@ -450,7 +450,7 @@ function crossUpdate(dt){const c=st.cross;c.t+=dt;let x,air=0,u=0,e=0;
  if(c.t>=c.dur){st.cross=null;st.air=0;G.wet=false;const vx=clamp(c.v||0,0,260);body.vx=vx;wh.forEach(w=>{w.vx=vx;});   /* 끝나도 그대로 굴러감 */
   if(c.ob==='temple'){G.tgi++;const Lt=TEMPLE[lv];if(G.tgi<Lt.length&&TG[Lt[G.tgi]]){st.phase='drive';msg('🏛 '+(G.tgi+1)+'/'+Lt.length+' — '+T('tg')[Lt[G.tgi]],2.5);}else{st.phase='ruby';G.cut={t:0,x0:rx()};}}
   else afterObstacle(false);}}
-function rubyUpdate(dt){G.cut.t+=dt;if(TPLG&&G.cut.x0!=null)placeAt(lerp(G.cut.x0,TPLG.t0+250,sstep(0.2,2.8,G.cut.t)));   /* 12-18 v9 사장님 끝 장면 — 긴 신전 안으로 들어가 완전히 가려지면(작은 창 없이) 화면 가득 끝 장면 */
+function rubyUpdate(dt){G.cut.t+=dt;if(TPLG&&G.cut.x0!=null)placeAt(lerp(G.cut.x0,TPLG.t0+420,sstep(0.2,2.8,G.cut.t)));   /* 12-18 v9 사장님 끝 장면 — 긴 신전 안으로 들어가 완전히 가려지면(작은 창 없이) 화면 가득 끝 장면 */
  if(G.cut.t>3.0&&!G.cut.cs){G.cut.cs=1;sfx('coin');playCut(CUT_END,()=>{G.rs.first=(G.rs.first||0)+100;G.cut=null;finish();});}}
 /* 중간 저장 깃발 · 사고(뒤집힘·고꾸라짐·크레바스·낭떠러지) → 실패 1번 → 0.3초 어두워졌다 곧바로 깃발에서 다시(느린 다시 보기 없앰 — 12-18 사장님) */
 function crash(kind){if(SHOT&&Q.has('nocr')){placeAt(rx()+60);G.crashN=(G.crashN||0)+1;return;}if(st.phase!=='drive')return;if(SN.g0&&body.x>SN.g0-150&&body.x<SN.g1+150&&body.y>SN.lipY+20)kind='crev';st.phase='crash';G.crash={kind,t:0};G.crashN=(G.crashN||0)+1;(G.crashL=G.crashL||[]).push(kind+'@'+Math.round(rx()));gas=brk=0;sfx(kind==='crev'||kind==='cliff'?'plunge':'rocks',0.8);vib([200,60,120]);kick();
