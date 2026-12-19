@@ -47,7 +47,7 @@ const RULE={star:"water",ok:["lift","walk","heli","rocket"]};   /* az25d 얕은 
 const CELLX=[62,124,187,250,313],CELLY=[85,175];
 const ESND={water:'wade',arm:'arm',lift:'diesel',heli:'diesel',winch:'winch',rocket:'diesel',snow:'snow',dozer:'diesel',narrow:'cut',walk:'arm'};
 const IMG={};function L(n,f){const i=new Image();i.src='img/'+(f||n+'.webp')+'?v=1219s';IMG[n]=i;}
-['pv_tunnel','pv_gorge','pv_canyon','pv_down','pv_cwall','pv_cave','pv_dent','pv_smoke','pv_water','pv_sand','pv_shrub','pv_flow','pv_jtree','pv_arrow','pv_sky2','pv_bonnet0','pv_bonnet1','pv_bonnet2','pv_bonnet3','pv_chev','pv_fgate','pv_macaw','pv_sky','pv_back','pv_valley','pv_wall','pv_vines','pv_arch','pv_gtree','floor','road2','pv_rock','pv_ruin','pv_bush','pv_tall','by_board','vine','buggy_rear','buggy_prop','prop','dust','snowsp','splash_w','tree2','tree3','banana','road','jungle','water','macaw','monkey','arch','finish','wheel','brake','accel','r_board','coin','fuel_buy','fuel_ic','by_f0','by_f1','by_f2','by_f3'].forEach(n=>L(n));
+['pv_tunnel','pv_edge','pv_gorge','pv_canyon','pv_down','pv_cwall','pv_cave','pv_dent','pv_smoke','pv_water','pv_sand','pv_shrub','pv_flow','pv_jtree','pv_arrow','pv_sky2','pv_bonnet0','pv_bonnet1','pv_bonnet2','pv_bonnet3','pv_chev','pv_fgate','pv_macaw','pv_sky','pv_back','pv_valley','pv_wall','pv_vines','pv_arch','pv_gtree','floor','road2','pv_rock','pv_ruin','pv_bush','pv_tall','by_board','vine','buggy_rear','buggy_prop','prop','dust','snowsp','splash_w','tree2','tree3','banana','road','jungle','water','macaw','monkey','arch','finish','wheel','brake','accel','r_board','coin','fuel_buy','fuel_ic','by_f0','by_f1','by_f2','by_f3'].forEach(n=>L(n));
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const cv=$('cv');let cx=cv.getContext('2d');let W,H,DPR;
 function fit(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
@@ -81,8 +81,8 @@ addRoad(40,80,40,-2,-800);addRoad(30,70,30,5,0);addRoad(30,70,30,-5,0);addRoad(3
 let DOWN0=0,CAVE0=0,CAVE1=0,LIP=0,GAPE=0,LIPY=0;
 if(!RIVER||true){addRoad(20,30,20,0,2500);DOWN0=S.length;addRoad(15,150,20,0,-9000);   /* 길고 가파른 내리막 */
  CAVE0=S.length;addRoad(0,55,0,0,-300);CAVE1=S.length;for(let i=CAVE0;i<CAVE1;i++)S[i].cave=1;   /* 동굴 */
- addRoad(0,22,0,0,0);   /* 동굴 밖 — 확 밝아짐 */
- {let y0=lastY();for(let k=1;k<=30;k++)addSeg(0,y0);y0=lastY();for(let k=1;k<=5;k++)addSeg(0,y0+260*k/5);}LIP=S.length;LIPY=lastY();   /* 벼랑 쪽으로 내려가다 끝에 짧은 도약대 — 건너편·협곡이 보이게 */
+ /* 12-19 사장님 「굴을 나오자마자 길 없이 붕 떠올라 협곡 위를 날아가게」 — 도약대를 동굴 출구 바로 뒤로 */
+ {let y0=lastY();for(let k=1;k<=5;k++)addSeg(0,y0+260*k/5);}LIP=S.length;LIPY=lastY();   /* 벼랑 쪽으로 내려가다 끝에 짧은 도약대 — 건너편·협곡이 보이게 */
  for(let k=0;k<36;k++){addSeg(0,LIPY-26000);S[S.length-1].surf='gap';}addSeg(0,LIPY-700);S[S.length-1].p1.y=LIPY-700;GAPE=S.length-1;   /* 협곡(바닥 없음) */
  addRoad(0,70,0,0,0);}
 const CANZ0=(LIP-14)*SEG,CANZ1=(GAPE+45)*SEG;
@@ -101,7 +101,7 @@ const DECK=[['pv_jtree',0.12],['tree2',0.2],['banana',0.14],['pv_shrub',0.24],['
 function pickDec(){let r=rnd(),a=0;for(const [k,p] of DECK){a+=p;if(r<a)return k;}return 'pv_bush';}
 const CAN=[];[[0.12,0.17],[0.36,0.41],[0.66,0.71],[0.86,0.9]].forEach(([a,b])=>CAN.push([Math.round(FINI*a),Math.round(FINI*b)]));   /* 숲 지붕 구간 */
 const inCan=i=>CAN.some(([a,b])=>i>=a&&i<b);
-const CLIFFE=CLIFFI+Math.round(110*KL);for(let i=6;i<NS;i++){const s=S[i];if(s.surf==='gap')continue;if(i>=CAVE1&&i<LIP-2){s.bare=1;continue;}   /* 12-19 동굴 나와 발판까지 길가 나무·풀 없음 — 협곡이 탁 트이게 */if(i>=DOWN0+8&&i<CAVE0-3||i>=LIP-34&&i<LIP){if(i%3===0)for(const sd of[-1,1])s.sp.push({k:rnd()<0.5?'pv_flow':'pv_shrub',off:sd*(1.3+rnd()*1.6),w:600+rnd()*400,flip:rnd()<0.5});continue;}   /* 내리막·벼랑 앞은 낮은 꽃·관목만 — 멀리 내려다보이게 */if(s.cave){if(i%4===0)s.sp.push({k:'pv_cave',off:0,w:RWD*3.4,h:-500,flip:i%8===0});continue;}if(i>=LIP-3&&i<LIP)continue;if(i===GAPE){for(let n=0;n<7;n++)s.sp.push({k:'pv_cwall',off:0,w:RWD*9,h:-n*3400,top:1});}if(i>=CLIFFI-Math.round(12*KL)&&i<CLIFFE){if(i%3===0)for(const sd of[-1,1])s.sp.push({k:rnd()<0.3?'pv_rock':(rnd()<0.5?'pv_flow':'pv_shrub'),off:sd*(1.3+rnd()*1.5),w:700+rnd()*500,flip:rnd()<0.5});continue;}   /* 절벽 구간은 낮은 덤불·바위만 — 골짜기가 보이게 */
+const CLIFFE=CLIFFI+Math.round(110*KL);for(let i=6;i<NS;i++){const s=S[i];if(s.surf==='gap')continue;if(i>=CAVE1&&i<GAPE){s.bare=1;continue;}   /* 12-19 동굴 나와 발판까지 길가 나무·풀 없음 — 협곡이 탁 트이게 */if(i>=DOWN0+8&&i<CAVE0-3||i>=LIP-34&&i<LIP){if(i%3===0)for(const sd of[-1,1])s.sp.push({k:rnd()<0.5?'pv_flow':'pv_shrub',off:sd*(1.3+rnd()*1.6),w:600+rnd()*400,flip:rnd()<0.5});continue;}   /* 내리막·벼랑 앞은 낮은 꽃·관목만 — 멀리 내려다보이게 */if(s.cave){if(i%4===0)s.sp.push({k:'pv_cave',off:0,w:RWD*3.4,h:-500,flip:i%8===0});continue;}if(i>=LIP-3&&i<LIP)continue;if(i===GAPE){for(let n=0;n<7;n++)s.sp.push({k:'pv_cwall',off:0,w:RWD*9,h:-n*3400,top:1});}if(i>=CLIFFI-Math.round(12*KL)&&i<CLIFFE){if(i%3===0)for(const sd of[-1,1])s.sp.push({k:rnd()<0.3?'pv_rock':(rnd()<0.5?'pv_flow':'pv_shrub'),off:sd*(1.3+rnd()*1.5),w:700+rnd()*500,flip:rnd()<0.5});continue;}   /* 절벽 구간은 낮은 덤불·바위만 — 골짜기가 보이게 */
  const wet=s.surf==='water'||s.surf==='sand';
  for(const sd of[-1,1]){
   /* 12-19 사장님 「커튼 친 것 같다」 — 벽 대신 길가 꽃·관목, 그 뒤 나무를 깊이 다르게, 틈 사이로 먼 풍경 */
@@ -235,7 +235,7 @@ function drawArrows(vis){for(const s of vis){if(!s.ar||s.ar.i0!==s.i)continue;co
 let ARL=null;function arrL(){if(ARL)return ARL;const im=IMG.pv_arrow;if(!ok(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const o=c.getContext('2d');o.translate(c.width,0);o.scale(-1,1);o.drawImage(im,0,0);ARL=c;return c;}
 function rowChev(y,cxr,hw,wz,d){const im=d>0?IMG.pv_chev:chevL();if(!ok(im)&&!(im&&im.width))return;const L=SEG*7,ph=((wz%L)+L)%L;if(ph>SEG*3.2)return;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,v=(1-ph/(SEG*3.2))*h*0.999;cx.drawImage(im,0,v,w,1,cxr-hw*0.62,y,hw*1.24,1.6);}
 let CHL=null;function chevL(){if(CHL)return CHL;const im=IMG.pv_chev;if(!ok(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const o=c.getContext('2d');o.translate(c.width,0);o.scale(-1,1);o.drawImage(im,0,0);CHL=c;return c;}
-function rowRoad2(y,cxr,hw,wz){const im=IMG.road2;if(!ok(im))return;const s=im.naturalHeight,K=s/2600,v=((wz*K)%s+s)%s,dw=hw*2/0.31;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-dw*0.525,y,dw,1.6);}   /* 거친 좁은 흙길(길 폭은 그림 가운데 31%) */
+function rowRoad2(y,cxr,hw,wz,bare){const im=IMG.road2;if(!ok(im))return;const s=im.naturalHeight,K=s/2600,v=((wz*K)%s+s)%s,dw=hw*2/0.31;if(bare){const iw=im.naturalWidth;cx.drawImage(im,iw*0.355,v,iw*0.34,1,cxr-dw*0.17,y,dw*0.34,1.6);return;}cx.drawImage(im,0,v,im.naturalWidth,1,cxr-dw*0.525,y,dw,1.6);}   /* 협곡 앞(bare)은 흙길만 — 풀 가장자리가 지평선에 초록 줄로 보이던 것 없앰 */   /* 거친 좁은 흙길(길 폭은 그림 가운데 31%) */
 function rowRoad(y,cxr,hw,wz,tex){const im=IMG[tex||'road'];if(!ok(im))return;const s=im.naturalHeight,K=s/2500,v=((wz*K)%s+s)%s;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-hw*1.25,y,hw*2.5,1.6);}
 const FARG=9000;function valleyF(z){if(z>(CLIFFI+200)*SEG)return 0;let m=0;const y0=roadY(z);for(let j=5;j<160;j+=5)m=Math.max(m,y0-roadY(z+j*SEG));return clamp((m-2500)/3500,0,1);}
 function downF(z){const a=(DOWN0-25)*SEG,b=CAVE0*SEG;return z<a||z>b?0:clamp(Math.min((z-a)/6000,(b-z)/4000),0,1);}
@@ -246,16 +246,17 @@ function lookDown(z){let a=0;for(let j=2;j<26;j+=3){if(segAt(z+j*SEG).surf==='ga
 function render(now,camZ,camH,camX){const vF=valleyF(camZ),dF=downF(camZ),cF=canF(camZ),gF=gorF(camZ),ahead=Math.max(vF,dF,cF,gF),pitch=lookDown(camZ);const hor=H*HORF-pitch-(segAt(camZ).surf==='gap'?H*0.14:0);const base=segAt(camZ),bp=(camZ-base.p1.z)/SEG;
  // 하늘·먼 밀림(구부러질수록 옆으로 흐름)
  for(const [n,al,dy] of[['pv_sky2',1,0.12],['pv_valley',vF,0.55],['pv_down',dF,0.5]]){const sk=IMG[n];if(!ok(sk)||al<=0.01)continue;cx.save();cx.globalAlpha=al;const sw=W*(n==='pv_sky2'?1.05:1.7),sh=sw*sk.naturalHeight/sk.naturalWidth,y0=hor+H*dy-sh;let x0=-((skyX%1+1)%1)*sw;cx.drawImage(sk,0,0,sk.naturalWidth,4,0,0,W,Math.max(0,y0)+2);for(let k=0;k<2;k++)cx.drawImage(sk,x0+k*sw,y0,sw,sh);cx.restore();}   /* 밀림 배경 · 절벽 앞이면 깊은 골짜기 */
- if(gF>0.01&&ok(IMG.pv_gorge)){const im=IMG.pv_gorge,nr=clamp((camZ-CAVE1*SEG)/Math.max(1,LIP*SEG-CAVE1*SEG),0,1),sw=W*(1.08+0.5*nr),sh=H*(0.95+0.45*nr),y0=hor+H*(0.42+0.2*nr)-sh;cx.save();cx.globalAlpha=gF;cx.drawImage(im,(W-sw)/2-camX*W*0.04,y0,sw,sh);cx.restore();}   /* 12-19 사장님 「협곡의 웅장한 벼랑」 — 나노바나나 협곡, 가까워질수록 커짐 · 위아래 가장자리 흐리게 해서 밀림과 이음매 없앰 */
+ if(gF>0.01&&ok(IMG.pv_edge)){const im=IMG.pv_edge,nr=clamp((camZ-CAVE1*SEG)/Math.max(1,GAPE*SEG-CAVE1*SEG),0,1),sw=W*(1.03+0.2*nr),sh=H*(1.0+0.05*nr),y0=H*(0.05-0.02*nr);cx.save();cx.globalAlpha=gF;const ex0=(W-sw)/2-camX*W*0.04;cx.drawImage(im,ex0,y0,sw,sh);cx.drawImage(im,0,im.naturalHeight-3,im.naturalWidth,3,ex0,y0+sh-1,sw,H);cx.restore();}   /* 12-19 사장님 「협곡 다듬어」 — 벼랑 끝에서 올려다보는 더 높은 건너편 벼랑(나노바나나) · 사장님 「건너편을 더 높여 올려다보게」 · 다가갈수록 커짐 */
  let x=0,dx=-(base.curve*bp),maxy=H+40;const vis=[];
- for(let n=0;n<DRAWN;n++){const s=S[Math.min(NS-1,base.i+n)];s.p1.x=x;s.p2.x=x+dx;proj(s.p1,camX*RWD,camH,camZ,hor);proj(s.p2,camX*RWD,camH,camZ,hor);x+=dx;dx+=s.curve;s.clip=maxy;vis.push(s);
+ const CUTG=camZ>CAVE1*SEG-2000&&camZ<GAPE*SEG-SEG*0.5;for(let n=0;n<DRAWN;n++){const s=S[Math.min(NS-1,base.i+n)];if(CUTG&&s.i>=GAPE)break;   /* 건너편은 배경 그림으로 — 떠 보이는 숲·줄 없앰 */
+s.p1.x=x;s.p2.x=x+dx;proj(s.p1,camX*RWD,camH,camZ,hor);proj(s.p2,camX*RWD,camH,camZ,hor);x+=dx;dx+=s.curve;s.clip=maxy;vis.push(s);
   if(!s.p1.ok||!s.p2.ok||s.p2.sy>=s.p1.sy||s.p2.sy>=maxy)continue;
   const y1=Math.min(s.p1.sy,maxy),y2=s.p2.sy,fz=1/s.p1.zc,nz=1/s.p2.zc;
   for(let y=Math.floor(Math.max(y2,-2));y<y1;y++){const t=(s.p1.sy-y)/(s.p1.sy-s.p2.sy),cxr=lerp(s.p1.sx,s.p2.sx,t),hw=lerp(s.p1.sw,s.p2.sw,t),zc=1/lerp(fz,nz,t),wz=camZ+zc;
    if(s.surf==='gap'){}
    else if(s.surf==='water'){rowGround('pv_water',y,cxr,hw,wz,0,now*0.25);}   /* 12-19 사장님 「강물·강가 새로」 — 나노바나나 새 강물·모래 */
    else if(s.surf==='sand'){rowGround('pv_sand',y,cxr,hw,wz,0,0);}
-   else{if(!s.bare&&(zc<FARG||!ahead))rowGround('floor',y,cxr,hw,wz,0,0);rowRoad2(y,cxr,hw,wz);if(s.surf==='finish'&&ok(IMG.finish)){const im=IMG.finish,v=(1-clamp((wz-(FINI-9)*SEG)/(9*SEG),0,0.999))*im.naturalHeight*0.999;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-hw,y,hw*2,1.6);}}}
+   else{if(!s.bare&&(zc<FARG||!ahead))rowGround('floor',y,cxr,hw,wz,0,0);if(!s.bare)rowRoad2(y,cxr,hw,wz);if(s.surf==='finish'&&ok(IMG.finish)){const im=IMG.finish,v=(1-clamp((wz-(FINI-9)*SEG)/(9*SEG),0,0.999))*im.naturalHeight*0.999;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-hw,y,hw*2,1.6);}}}
   maxy=y2;}
  drawArrows(vis);   /* 12-19 사장님 「화살표가 깨져 보인다」 — 조각 대신 한 장으로 길 위에 */
  // 먼 곳 안개
@@ -275,7 +276,7 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#3a5226';cx.fi
  const vis=render(now,camZ,camH,camX);TAPS.length=0;sceneSprites(now,vis,chase,true);
  {const cv2=caveF(camZ);if(cv2>0.01){cx.save();const ex=clamp(1-(CAVE1*SEG-camZ)/9000,0,1)*cv2,tn=IMG.pv_tunnel;if(ok(tn)){const k=1+3.2*ex*ex,iw=W*1.02*k,ih=Math.max(H*1.02,W*1.02*tn.naturalHeight/tn.naturalWidth)*k,hx=0.5,hy=0.53;cx.globalAlpha=cv2;cx.drawImage(tn,W/2-iw*hx,H*HORF-ih*hy,iw,ih);cx.globalAlpha=1;}else{cx.fillStyle='rgba(12,9,6,'+(0.72*cv2).toFixed(3)+')';cx.fillRect(-W,-H,W*3,H*3);}
   if(ex>0){const g=cx.createRadialGradient(W/2,H*HORF,4,W/2,H*HORF,W*0.06+ex*ex*W*0.7);g.addColorStop(0,'rgba(255,252,235,'+(0.95*ex).toFixed(3)+')');g.addColorStop(1,'rgba(255,252,235,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);}if(ex>0.8){cx.fillStyle='rgba(255,255,250,'+((ex-0.8)/0.2*0.9).toFixed(3)+')';cx.fillRect(-W,-H,W*3,H*3);}cx.restore();}   /* 12-19 동굴 안은 굴 그림으로 꽉 막고, 출구 구멍이 점점 커짐 */
-  const out=camZ-CAVE1*SEG;if(out>0&&out<3500){cx.fillStyle='rgba(255,255,250,'+(0.95*Math.pow(1-out/3500,1.4)).toFixed(3)+')';cx.fillRect(-W,-H,W*3,H*3);}}   /* 동굴 → 밖으로 나오면 눈부신 빛 */
+  const out=camZ-CAVE1*SEG;if(out>0&&out<1800){cx.fillStyle='rgba(255,255,250,'+(0.95*Math.pow(1-out/1800,1.4)).toFixed(3)+')';cx.fillRect(-W,-H,W*3,H*3);}}   /* 동굴 → 밖으로 나오면 눈부신 빛 */
  if(!chase){if(G.phase==='wreck')drawWreck(now);else drawBonnet(now);}
  for(const f of FX)if(f.k==='+'){cx.save();cx.globalAlpha=1-f.t;cx.font='bold 20px system-ui';cx.textAlign='center';cx.fillStyle='#FFD43B';cx.strokeStyle='#3a2a00';cx.lineWidth=3;cx.strokeText(f.v,f.x,f.y-f.t*40);cx.fillText(f.v,f.x,f.y-f.t*40);cx.restore();}
  {cx.save();cx.globalCompositeOperation='soft-light';cx.fillStyle='rgba(255,240,190,.22)';cx.fillRect(-W,-H,W*3,H*3);cx.restore();}   /* 따뜻한 햇빛 */
