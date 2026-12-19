@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="start"><div class="card"><h1 id="ttl"></h1><button class="go" id="go"></button></div></div>
 <div id="res"><div class="card"><div id="rh"></div><table id="rt"></table><button class="go" id="again"></button></div></div>
 <div id="rot"><span id="rotT"></span></div>
-<script>const IMV='1219wk';
+<script>const IMV='1219wl';
 "use strict";
 /* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -199,7 +199,7 @@ function choose(k){if(G.phase!=='gate')return;const p=PRICE[k];
 function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
 /* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
 const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
-function respawn(back){G.z=G.bmpR?(BUMPI-25)*SEG:(G.z>CANZ0&&G.z<CANZ1)?DOWN0*SEG:Math.max(SEG*3,G.z-back);G.bmpR=0;G.lz=null;G.px=0;G.v=0;G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;}
+function respawn(back){const inC=G.z>CANZ0&&G.z<CANZ1;G.z=G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:Math.max(SEG*3,G.z-back);G.bmpR=0;G.lz=null;G.px=0;G.v=inC?VMAX*0.85:0;   /* 12-19 사장님 「충돌 뒤 다시 터널로 달려 들어가는 장면부터」 — 내리막 꼭대기에서 달리던 속도로 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkG=0;G.wT=0;G.slT=0;G.rT=0;G.inv=inC?3:1.5;}
 function step(dt){G.time+=dt;
  let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=0;{const tg=((PR!=null||KEY.ArrowRight)?1:0)-((PL!=null||KEY.ArrowLeft)?1:0);WH.a+=(tg-WH.a)*(1-Math.exp(-dt/0.12));steer=WH.a;}   /* 12-19 핸들: 끝까지 140px, 0.12초 부드럽게 따라감 */
  const seg=segAt(G.z),sp=G.v/VMAX;
@@ -395,7 +395,7 @@ function update(dt){if(G.phase==='gate'){G.gT=(G.gT||0)+dt;if(G.gT>0.7){G.gT=0;c
  if(['drive','gate','nofuel','cross'].includes(G.phase))step(dt);
  if(G.phase==='wreck'){G.wT+=dt;if(G.wT>=2.4){if(!failOne(TX.crash,true)){note(TX.fail.replace('{n}',G.fails));respawn(0);}}}
  G.rollV=(G.rollV||0)+(rollT(G.z)-(G.rollV||0))*Math.min(1,dt*4);
- if(G.phase==='slide'){G.slT+=dt;G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt*0.5;if(G.slT>=1.5){if(!failOne(TX.crash,true)){note(TX.fail.replace('{n}',G.fails));G.z=(G.slB-14)*SEG;G.px=0;G.v=VMAX*0.62;G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1;G.phase='drive';G.rollV=0;}}}
+ if(G.phase==='slide'){G.slT+=dt;G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt*0.5;if(G.slT>=1.5){if(!failOne(TX.crash,true)){note(TX.fail.replace('{n}',G.fails));G.z=(G.slB-40)*SEG;G.px=0;G.v=VMAX*0.8;G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=2;G.slT=0;G.phase='drive';G.rollV=0;}}}
  if(G.phase==='crash'){G.cT-=dt;if(G.cT<=0){G.phase='drive';G.px=0;G.inv=1;}}
  if(G.phase==='roll'){G.rT+=dt;G.z+=G.v*VW*dt*Math.max(0,1-G.rT);G.v*=Math.pow(0.2,dt);if(G.rT>=1.6){if(!failOne(TX.roll,true)){note(TX.fail.replace('{n}',G.fails));respawn(1200);}}}
  if(G.phase==='over'||G.phase==='fin'){G.endT-=dt;if(G.phase==='fin'){G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt;G.cy=roadY(G.z);}if(G.endT<=0&&!G.shown){G.shown=1;showRes(G.phase==='fin');}}
