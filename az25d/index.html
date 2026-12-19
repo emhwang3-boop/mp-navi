@@ -403,7 +403,7 @@ function choose(k){const t=tgt();if(!t)return;
  closeBoard();const r=RULE[t.ob];
  if(t.ob==='roots'){if(k==='narrow'){G.hit='star';sfx('cut',0.8);startCross('narrow','roots',endX(t),null);}else{G.wrong=true;sfx('scrape',0.8);startFail(k,'roots');}return;}   /* 뿌리 틈 앞모습은 위 작은 창으로 */
  if(k===r.star||r.ok.includes(k)){G.hit=k===r.star?'star':'alt';
-  if(t.ob==='snow'&&k==='snow'){G.ski=true;G.skiOnT=performance.now();sfx('snow',0.8);afterObstacle(false);return;}   // 스키 달고 눈 구간을 직접 달림(멈추지 않음)
+  if(t.ob==='snow'&&k==='snow'){G.ski=true;G.skiHint=false;G.skiOnT=performance.now();sfx('snow',0.8);afterObstacle(false);return;}   // 스키 달고 눈 구간을 직접 달림(멈추지 않음)
   startCross(k,t.ob,t.ob==='snow'?SN.g1+260:endX(t),A1(ASSET.contact(k,t.ob)));}
  else{G.wrong=true;startFail(k,t.ob);}}
 /* 12-18 앞모습·접촉 장면은 화면 전체가 아니라 위 가운데 작은 창(INS)에서 천천히 움직이며 보여 줌 */
@@ -813,7 +813,7 @@ function byMove(e){if(BY.aim&&e.pointerId===BY.aim.id)BY.aim.p={x:e.clientX,y:e.
 function byUp(e){const a=BY.aim;if(!a||e.pointerId!==a.id)return;BY.aim=null;const s=w2s(a.f.x,a.f.y),onF=Math.hypot(s.x-a.p.x,s.y-a.p.y)<70&&a.f.st==='hang';
  const b=bowPt(),t=onF?{x:a.f.x,y:a.f.y}:s2w(a.p),d=Math.hypot(t.x-b.x,t.y-b.y);BY.arrow={x0:b.x,y0:b.y,x1:t.x,y1:t.y,t:0,dur:clamp(d/900,0.18,0.7),f:onF?a.f:null};sfx('cut',0.7);vib(20);byPose(0,BY.arrow.dur+0.35);}
 cv.addEventListener('pointermove',byMove);
-function boyUpdate(dt){if(!G)return;BY.E+=((BY.big?1:0)-BY.E)*Math.min(1,dt*8);BY.flash=Math.max(0,BY.flash-dt*3);
+function boyUpdate(dt){if(!G)return;if(G.ski&&zoneW(body.x,'snow')>0.5)G.skiSn=1;if(G.ski&&G.skiSn&&!G.skiHint&&st.phase==='drive'&&zoneW(body.x,'snow')<0.1){G.skiHint=true;msg(LG==='ko'?'스키를 벗으려면 아이콘을 한 번 더 누르세요':'Tap the ski icon again to take the skis off',1.5);}   /* 12-19 사장님 「스키 달고 땅 위로 올라서면 안내」 */BY.E+=((BY.big?1:0)-BY.E)*Math.min(1,dt*8);BY.flash=Math.max(0,BY.flash-dt*3);
  if(BY.pose){BY.pose.t+=dt;if(BY.pose.t>BY.pose.d)BY.pose=null;}
  BY.peekT=Math.max(0,BY.peekT-dt);BY.peek+=((BY.peekT>0.3?Math.min(900,VW*1.0):0)-BY.peek)*Math.min(1,dt*3);
  const ar=BY.arrow;if(ar){ar.t+=dt;if(ar.t>=ar.dur){BY.arrow=null;if(ar.f&&ar.f.st==='hang'){ar.f.st='fall';ar.f.vy=-80;ar.f.rot=0;byGain(ar.f.val,ar.f.x,ar.f.y);sfx('rocks',0.4);}}}
