@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>아마존 레이싱 1편 (수중 프로펠러) — 운전석</title>
+<style>
+@font-face{font-family:'Jalnan2';src:url(font/jalnan2.woff2) format('woff2');font-display:swap}@font-face{font-family:'Bangers';src:url(font/bangers.woff2) format('woff2');font-display:swap}
+:root{--nf:'Jalnan2','Bangers',system-ui,sans-serif}html[lang=en]{--nf:'Bangers','Jalnan2',system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2a12;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#top{position:fixed;left:0;right:0;top:0;height:36px;z-index:6;box-sizing:border-box;padding:0 12px;background:rgba(20,24,58,.78);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;gap:16px;white-space:nowrap;overflow:hidden}
+.nt{position:fixed;left:50%;top:80%;transform:translate(-50%,-50%);z-index:46;display:none;white-space:nowrap;pointer-events:none;font-family:var(--nf);font-weight:400;color:#3ee06a;-webkit-text-stroke:5px #0b3a18;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.45);letter-spacing:.02em;font-size:34px}
+.nt.on{display:block;animation:eqe .18s ease-out forwards}
+@keyframes eqe{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}
+#vid{position:fixed;inset:0;z-index:30;background:#000;display:none}#vid video{width:100%;height:100%;object-fit:cover}
+#start,#res{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.55)}
+#res{display:none}
+.card{background:#FFF8E7;color:#333;border-radius:20px;padding:14px 22px;max-width:min(520px,92vw);max-height:92vh;overflow:auto;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center}
+.card h1{margin:0 0 8px;color:#3F51B5;font-size:26px}
+.go{border:0;background:transparent;padding:2px 6px;cursor:pointer}.wimg{height:58px;display:block;margin:0 auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#rt{width:100%;font-size:14px;line-height:1.4}#rt td:last-child{text-align:right;font-weight:800}
+#rot{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,20,10,.94);color:#fff;font-weight:800;font-size:20px;text-align:center}
+@media (orientation:portrait){#rot{display:flex}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="top"><span id="info"></span></div>
+<div id="nt" class="nt"></div>
+<div id="vid"><video id="iv" playsinline webkit-playsinline preload="auto" poster="vid/intro_poster.jpg?v=1219zc" src="vid/intro.mp4?v=1219zc"></video></div>
+<div id="start"><div class="card"><h1 id="ttl"></h1><button class="go" id="go"></button></div></div>
+<div id="res"><div class="card"><div id="rh"></div><table id="rt"></table><button class="go" id="again"></button></div></div>
+<div id="rot"><span id="rotT"></span></div>
+<script>
+"use strict";
+/* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const Q=new URLSearchParams(location.search),LG=Q.get('l')||'ko',LANG=LG==='ko'?'ko':'en';document.documentElement.lang=LANG;
+const TX={ko:{title:'아마존 레이싱 1편 (수중 프로펠러)',fruit:'황금 열매를 손가락으로 짚어요',photo:'동물 사진을 찍으세요',wrong:'장비선택 오류',ans:'정답: ',poor:'금화가 모자라요',crash:'충돌!',roll:'전복!',nofuel:'연료 바닥!',fail:'실패 {n}/3',finish:'골인!',fails:'실패',vine:'가시 덩굴! 정글칼',
+ eq:{water:"수중 프로펠러",arm:"기계 팔",lift:"높이 올리기",heli:"헬리콥터",winch:"윈치",rocket:"로켓 부스터",snow:"눈길 체인",dozer:"불도저 날",narrow:"폭 줄이기",walk:"사족 보행"},rot:'가로로 돌려 주세요'},
+en:{title:'Amazon Racing Ep.1 (Underwater Propeller)',fruit:'Tap the golden fruit',photo:'Take a photo of the animal',wrong:'WRONG GEAR!',ans:'Answer: ',poor:'Not enough coins',crash:'CRASH!',roll:'ROLLOVER!',nofuel:'OUT OF FUEL!',fail:'Fail {n}/3',finish:'FINISH!',fails:'Fails',vine:'Thorn vines! Machete',
+ eq:{water:"Water propeller",arm:"Robot arm",lift:"Lift up",heli:"Helicopter",winch:"Winch",rocket:"Rocket booster",snow:"Snow chains",dozer:"Dozer blade",narrow:"Narrow body",walk:"Walking legs"},rot:'Please turn sideways'}}[LANG];
+const EQ=["water","arm","lift","heli","winch","rocket","snow","dozer","narrow","walk"];
+const PRICE={water:40,arm:20,lift:40,heli:60,winch:20,rocket:60,snow:30,dozer:30,narrow:25,walk:50};
+const RULE={star:"water",ok:["lift","walk","heli","rocket"]};   /* az25d 얕은 강(river_s) 규칙 그대로 */
+const CELLX=[62,124,187,250,313],CELLY=[85,175];
+const ESND={water:'wade',arm:'arm',lift:'diesel',heli:'diesel',winch:'winch',rocket:'diesel',snow:'snow',dozer:'diesel',narrow:'cut',walk:'arm'};
+const IMG={};function L(n,f){const i=new Image();i.src='img/'+(f||n+'.webp')+'?v=1219s';IMG[n]=i;}
+['pv_shrub','pv_flow','pv_jtree','pv_arrow','pv_sky2','pv_bonnet0','pv_bonnet1','pv_bonnet2','pv_bonnet3','pv_chev','pv_fgate','pv_macaw','pv_sky','pv_back','pv_valley','pv_wall','pv_vines','pv_arch','pv_gtree','floor','road2','pv_rock','pv_ruin','pv_bush','pv_tall','by_board','vine','buggy_rear','buggy_prop','prop','dust','snowsp','splash_w','tree2','tree3','banana','road','jungle','water','macaw','monkey','arch','finish','wheel','brake','accel','r_board','coin','fuel_buy','fuel_ic','by_f0','by_f1','by_f2','by_f3'].forEach(n=>L(n));
+const ok=i=>i&&i.complete&&i.naturalWidth>0;
+const cv=$('cv');let cx=cv.getContext('2d');let W,H,DPR;
+function fit(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
+addEventListener('resize',fit);fit();
+let rs=7;const rnd=()=>{rs=(rs*16807)%2147483647;return (rs-1)/2147483646;};
+
+/* ══ 코스: 세그먼트 이어 붙인 가짜 3D 길(커브·오르막·내리막·S자·언덕 점프) ══ */
+const SEG=200,RWD=760,CAMH=520,CD=1/Math.tan(48*Math.PI/180),DRAWN=300,VW=36,GRAV=6000,HORF=0.40,KL=1.03;
+const S=[];const lastY=()=>S.length?S[S.length-1].p2.y:0;
+function addSeg(curve,y){const n=S.length;S.push({i:n,p1:{z:n*SEG,y:lastY()},p2:{z:(n+1)*SEG,y},curve,surf:'road',sp:[]});}
+const eIn=(a,b,p)=>a+(b-a)*p*p,eIO=(a,b,p)=>a+(b-a)*(-Math.cos(p*Math.PI)/2+0.5);
+function addRoad(en,ho,le,curve,dy){en=Math.round(en*KL);ho=Math.round(ho*KL);le=Math.round(le*KL);const y0=lastY(),y1=y0+dy,t=en+ho+le;
+ for(let n=0;n<en;n++)addSeg(eIn(0,curve,n/en),eIO(y0,y1,n/t));for(let n=0;n<ho;n++)addSeg(curve,eIO(y0,y1,(en+n)/t));for(let n=0;n<le;n++)addSeg(eIO(curve,0,n/le),eIO(y0,y1,(en+ho+n)/t));}
+function addLin(n,dy,curve){n=Math.round(n*KL);const y0=lastY();for(let k=1;k<=n;k++)addSeg(curve||0,y0+dy*k/n);}   /* 곧은 비탈 — 꼭대기에서 차가 뜸 */
+addRoad(30,60,30,0,0);addRoad(40,80,40,3,0);addRoad(40,60,40,-3,600);
+addRoad(40,90,40,6,0);addRoad(40,90,40,-6,0);addRoad(40,90,40,6,0);   /* 큰 S자 1 (약도에 뚜렷하게) */
+addRoad(40,60,40,0,900);addLin(45,850);addLin(40,-1150);addRoad(20,30,30,0,0);   /* 오르막 → 언덕 점프 */
+const VINEI=S.length+Math.round(40*KL);addRoad(20,25,10,0,0);addRoad(12,34,12,-12,0);addRoad(20,20,20,0,0);   /* 12-19 사장님 「가시덩굴 대신 급커브 한 개」 — 헤어핀(S자보다 두 배 꺾임) */
+addRoad(40,80,40,-3,0);addRoad(20,40,10,0,300);
+const CLIFFI=S.length;addRoad(10,90,30,0,-9500);addRoad(30,40,30,2,0);   /* 12-19 사장님 「내리막에서 아래가 아찔하게」 — 절벽 꼭대기에서 깊은 강 골짜기로 */
+addRoad(30,70,30,-6,0);addRoad(30,70,30,6,0);addRoad(30,70,30,-6,0);   /* 큰 S자 2 */
+addRoad(30,70,30,0,0);
+const RIVA0=S.length;addRoad(0,26,0,0,0);const RIVA=RIVA0+Math.round(6*KL),RIVB=RIVA0+Math.round(20*KL);   /* 강: 모래톱 · 물 · 모래톱 */
+for(let i=RIVA0;i<RIVA0+Math.round(26*KL);i++)S[i].surf=(i>=RIVA&&i<RIVB)?'water':'sand';
+addRoad(30,40,30,0,0);addRoad(40,80,40,3,800);addRoad(30,40,30,-4,800);
+addLin(35,550,0);addLin(35,-800,0);addRoad(20,30,30,0,0);   /* 언덕 점프 2 */
+addRoad(40,80,40,-2,-800);addRoad(30,70,30,5,0);addRoad(30,70,30,-5,0);addRoad(30,70,30,5,0);addRoad(50,100,50,0,400);   /* 큰 S자 3 */
+const FINI0=S.length;addRoad(30,120,30,0,0);const FINI=FINI0+Math.round(60*KL);for(let i=FINI-9;i<FINI;i++)S[i].surf='finish';
+addRoad(0,DRAWN+60,0,0,0);
+const NS=S.length,FINZ=FINI*SEG,STOPZ=(RIVA-2)*SEG,CROSSZ=(RIVB+4)*SEG,VINEZ=VINEI*SEG;
+/* 작은 약도(위 가운데) — 커브를 쌓아 그린 코스 모양 */
+/* 12-19 사장님 「바닥에 노란선으로 꺾이는 방향을 멀리서부터」 — 커브 80칸 앞부터 노란 꺾쇠(나노바나나 pv_chev) */
+/* 12-19 사장님 「꺾임쇠 말고 마지막 10미터 앞에 좌회전·우회전 노면 표시」 — 흰 꺾인 화살표(나노바나나 pv_arrow) */
+for(let j=20;j<NS-20;j++){const c=S[j+12].curve;if(Math.abs(S[j].curve)<1.5&&Math.abs(S[j-1].curve)<1.5&&Math.abs(c)>=1.5){const i0=j-8;for(let i=i0;i<i0+10;i++)if(!S[i].ar&&S[i].surf==='road')S[i].ar={d:Math.sign(c),i0};}}
+const MAP=[];{let h=0,x=0,y=0;for(let i=0;i<=FINI+20;i++){h+=S[i].curve*0.0042;x+=Math.sin(h);y-=Math.cos(h);if(i%6===0)MAP.push({i,x,y,h});}}
+const MB=(()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of MAP){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y);}return{x0:a,x1:b,y0:c,y1:d};})();
+/* 길가 그림(나노바나나) · 금화 · 연료 · 황금 열매 · 동물 */
+const DECW={pv_jtree:2400,pv_shrub:1100,pv_flow:700,pv_gtree:2600,tree2:1500,banana:950,pv_bush:1700,pv_rock:1000,pv_ruin:1300};
+const DECK=[['pv_jtree',0.12],['tree2',0.2],['banana',0.14],['pv_shrub',0.24],['pv_flow',0.22],['pv_bush',0.06],['pv_rock',0.04],['pv_ruin',0.02]];
+function pickDec(){let r=rnd(),a=0;for(const [k,p] of DECK){a+=p;if(r<a)return k;}return 'pv_bush';}
+const CAN=[];[[0.12,0.17],[0.36,0.41],[0.66,0.71],[0.86,0.9]].forEach(([a,b])=>CAN.push([Math.round(FINI*a),Math.round(FINI*b)]));   /* 숲 지붕 구간 */
+const inCan=i=>CAN.some(([a,b])=>i>=a&&i<b);
+const CLIFFE=CLIFFI+Math.round(110*KL);for(let i=6;i<NS;i++){const s=S[i];if(i>=CLIFFI-Math.round(12*KL)&&i<CLIFFE){if(i%3===0)for(const sd of[-1,1])s.sp.push({k:rnd()<0.3?'pv_rock':(rnd()<0.5?'pv_flow':'pv_shrub'),off:sd*(1.3+rnd()*1.5),w:700+rnd()*500,flip:rnd()<0.5});continue;}   /* 절벽 구간은 낮은 덤불·바위만 — 골짜기가 보이게 */
+ const wet=s.surf==='water'||s.surf==='sand';
+ for(const sd of[-1,1]){
+  /* 12-19 사장님 「커튼 친 것 같다」 — 벽 대신 길가 꽃·관목, 그 뒤 나무를 깊이 다르게, 틈 사이로 먼 풍경 */
+  if(rnd()<(wet?0.2:0.42)){const k=wet?'pv_shrub':(rnd()<0.5?'pv_flow':'pv_shrub'),w=DECW[k]*(0.7+rnd()*0.6);s.sp.push({k,off:sd*(1.12+w/2/RWD+rnd()*0.5),w,flip:rnd()<0.5});}
+  if(rnd()<(wet?0.2:0.3)){const k=wet?(rnd()<0.5?'pv_rock':'pv_shrub'):pickDec(),w=DECW[k]*(0.7+rnd()*0.7),tr=k==='pv_jtree'||k==='tree2'||k==='banana';s.sp.push({k,off:sd*((wet?1.7:1.3)+w*(tr?0.3:0.5)/RWD+rnd()*rnd()*6),w,flip:rnd()<0.5});}
+  if(!wet&&rnd()<0.05)s.sp.push({k:'pv_jtree',off:sd*(4+rnd()*6),w:DECW.pv_jtree*(0.7+rnd()*0.5),flip:rnd()<0.5});
+  if(!wet&&rnd()<0.12)s.sp.push({k:'pv_flow',off:sd*(1.6+rnd()*3),w:600+rnd()*400,flip:rnd()<0.5});}}
+const IT=[];{for(let z=4000;z<FINZ-2000;z+=30000){if(Math.abs(z-STOPZ)<5000||Math.abs(z-VINEZ)<2500)continue;const lane=(rnd()-.5)*1.0;for(let j=0;j<5;j++)IT.push({t:'c',z:z+j*260,off:lane,on:1});}
+ for(let z=30000;z<FINZ-5000;z+=52000)IT.push({t:'f',z:Math.abs(z-STOPZ)<6000?z+8000:z,off:(rnd()-.5)*0.6,on:1});
+ let k=0;for(let z=16000;z<FINZ-6000;z+=46000){if(Math.abs(z-STOPZ)<6000)continue;IT.push({t:'g',k:k%4,z,off:(k%2?1:-1)*1.25,h:380,on:1,val:30});k++;}
+ let m=0;for(let z=26000;z<FINZ-6000;z+=38000){if(Math.abs(z-STOPZ)<6000)z+=9000;const mac=m%2===1;IT.push({t:'a',k:mac?'pv_macaw':'monkey',snd:mac?'macaw':'monkey',z,off:(m%4<2?-1:1)*(0.95+rnd()*0.2),h:mac?1150:900,w:mac?560:800,on:1});m++;}   /* 나무 위 원숭이·앵무새 번갈아 */
+ IT.push({t:'a',k:'macaw',fly:1,z:STOPZ-16000,on:1});IT.push({t:'a',k:'macaw',fly:1,z:FINZ-60000,on:1});}
+const NOVINE=true;   /* 12-19 사장님 「이번 편에선 가시덩굴은 없애줘」 — 정글칼 처리 코드는 다음 편용으로 남김 */
+const
+VINE={z:VINEZ,cut:NOVINE?1:0,ct:NOVINE?1:0,warn:NOVINE?1:0};
+
+/* ── 상태 ── */
+let G=null,started=false,INP={gas:0,brk:0},WH={id:null,x0:0,a:0},PG=null,PB=null,BOARD={e:0,big:false},BY={tool:null,flash:0},FX=[],SEEN={},TAPS=[],PT=[];
+let AUTO=Q.has('auto'),skyX=0;
+function segAt(z){return S[clamp(Math.floor(z/SEG),0,NS-1)];}
+function roadY(z){const s=segAt(z),p=(z-s.p1.z)/SEG;return lerp(s.p1.y,s.p2.y,clamp(p,0,1));}
+function newGame(){G={z:3*SEG,px:0,v:0,fuel:100,coins:40,fails:0,fruit:0,photo:0,time:0,phase:'drive',inv:0,riv:0,cross:null,ans:null,ansT:0,endT:0,cy:0,cvy:0,air:0,roll:0,rollA:0,rl:0,steer:0};
+ G.cy=roadY(G.z);IT.forEach(o=>o.on=1);VINE.cut=NOVINE?1:0;VINE.ct=NOVINE?1:0;VINE.warn=NOVINE?1:0;VINE.hit=0;SEEN={};PT.length=0;BY.tool=null;}
+/* ── 알림(1초) ── */
+function note(t,s){const e=$('nt');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(note.t);note.t=setTimeout(()=>e.classList.remove('on'),(s||1)*1000);}
+/* ── 소리 ── */
+let AC=null,SB={},eng=null,wadeL=null;
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+ ['idle','birds','brake','coin','fuel','wade','scrape','monkey','macaw','arm','winch','diesel','snow','cut'].forEach(n=>fetch('../az/snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{SB[n]=buf;if(n==='idle')eng=loop('idle',0);if(n==='birds')loop('birds',0.15);if(n==='wade')wadeL=loop('wade',0);}).catch(()=>{}));}
+function loop(n,v){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];s.loop=true;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();return{s,g};}
+function sfx(n,v=1){if(!AC||!SB[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+/* ── 조작 자리(three2 그대로) ── */
+const TOPH=36;
+function brkR(){const h=H*0.18,w=h*194/204;return{x:H*0.07,y:H*0.95-h,w,h};}
+function gasR(){const h=H*0.24,w=h*146/319;return{x:W-H*0.07-w,y:H*0.95-h,w,h};}
+function whR(){const d=H*0.24;return{x:W/2-d/2,y:H*0.85-d/2,w:d,h:d};}
+function fuelR(){const g=gasR();return{x:W-30,y:TOPH+14,w:18,h:g.y-TOPH-80};}
+function fbR(){const f=fuelR();return{x:W-50,y:f.y+f.h+12,w:40,h:40};}
+function boardRect(){const iw=1128,ih=798,sw=Math.min(140,W*0.17),sh=sw*ih/iw,bw=Math.min(W*0.6,(H-TOPH-60)*iw/ih),bh=bw*ih/iw,e=BOARD.e;
+ const s={x:8,y:TOPH+6,w:sw,h:sh},b={x:(W-bw)/2,y:TOPH+(H-TOPH-bh)/2-10,w:bw,h:bh};return{x:lerp(s.x,b.x,e),y:lerp(s.y,b.y,e),w:lerp(s.w,b.w,e),h:lerp(s.h,b.h,e)};}
+function boardCell(p){const r=boardRect();if(!inR(p,r))return null;const bx=(p.x-r.x)*376/r.w,by=(p.y-r.y)*266/r.h;for(let j=0;j<2;j++)for(let i=0;i<5;i++)if(Math.abs(bx-CELLX[i])<30&&Math.abs(by-CELLY[j])<40)return EQ[j*5+i];return 'board';}
+/* 소년 장비판(오른쪽 위) — az25d 그대로: 활·올가미·잠자리채·카메라·정글칼·망원경 */
+const BYK=['bow','lasso','net','cam','mach','scope'],BYCX=[201,404,607],BYCY=[275,569],BYIW=802,BYIH=832;
+function byRect(){const sw=Math.min(92,W*0.11),sh=sw*BYIH/BYIW;return{x:W-34-14-sw,y:TOPH+6,w:sw,h:sh};}
+function byCell(p){const r=byRect();if(!inR(p,r))return null;const bx=(p.x-r.x)*BYIW/r.w,by=(p.y-r.y)*BYIH/r.h;for(let j=0;j<2;j++)for(let i=0;i<3;i++)if(Math.abs(bx-BYCX[i])<95&&Math.abs(by-BYCY[j])<100)return BYK[j*3+i];return 'board';}
+let MAPE=0;function mapR(){const w=lerp(Math.min(170,W*0.2),Math.min(300,W*0.36),MAPE),h=lerp(w*0.46,w*0.56,MAPE);return{x:W/2-w/2,y:TOPH+6,w,h};}
+const inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+cv.addEventListener('pointerdown',e=>{if(!started||!G)return;e.preventDefault();if(AC&&AC.state==='suspended')AC.resume();const p={x:e.clientX,y:e.clientY};
+ if(G.phase==='drive'||G.phase==='gate'){const c=boardCell(p);if(c){if(c==='board'||!BOARD.big){if(G.phase==='gate'||BOARD.big)BOARD.big=!BOARD.big;}else choose(c);return;}if(BOARD.big){BOARD.big=false;return;}}
+ const b=byCell(p);if(b){if(b!=='board')byUse(b);return;}
+ if(inR(p,fbR())){buyFuel();return;}
+ if(inR(p,brkR())){PB=e.pointerId;INP.brk=1;cap(e);return;}
+ if(inR(p,gasR())){PG=e.pointerId;INP.gas=1;cap(e);return;}
+ const wr=whR();if(Math.hypot(p.x-wr.x-wr.w/2,p.y-wr.y-wr.h/2)<wr.w*0.62){WH.id=e.pointerId;WH.x0=p.x;cap(e);return;}
+ tapWorld(p);});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===WH.id)WH.a=clamp((e.clientX-WH.x0)/70,-1,1);});
+function upP(e){if(e.pointerId===PB){PB=null;INP.brk=0;}if(e.pointerId===PG){PG=null;INP.gas=0;}if(e.pointerId===WH.id){WH.id=null;}}
+cv.addEventListener('pointerup',upP);cv.addEventListener('pointercancel',upP);
+function cap(e){try{cv.setPointerCapture(e.pointerId);}catch(er){}}
+const KEY={};addEventListener('keydown',e=>{KEY[e.key]=1;});addEventListener('keyup',e=>{KEY[e.key]=0;});
+function tapWorld(p){for(const t of TAPS){if(Math.hypot(t.x-p.x,t.y-p.y)<Math.max(40,t.r)){const o=t.o;if(!o.on)continue;o.on=0;
+  if(o.t==='g'){G.fruit++;G.coins+=o.val;sfx('coin',0.8);FX.push({k:'+',x:t.x,y:t.y,t:0,v:'+'+o.val});}else{G.photo++;G.coins+=20;sfx(o.snd||o.k,0.7);FX.push({k:'flash',t:0});FX.push({k:'+',x:t.x,y:t.y,t:0,v:'📷 +20'});}vib(15);return;}}}
+function byUse(k){BY.tool=k;BY.flash=0.5;
+ if(k==='mach'){sfx('cut',0.9);if(!VINE.cut&&VINE.z-G.z<3200&&VINE.z-G.z>-200){VINE.cut=1;VINE.ct=0;G.coins+=5;FX.push({k:'+',x:W/2,y:H*0.38,t:0,v:'+5'});vib(20);}}}   /* az25d: 덩굴 자르면 +5 */
+function buyFuel(){if(!G||G.coins<10||G.fuel>=99)return;G.coins-=10;G.fuel=Math.min(100,G.fuel+25);sfx('fuel',0.6);vib(10);if(G.phase==='nofuel')G.phase='drive';}
+/* ── 장비(강) ── */
+function choose(k){if(G.phase!=='gate')return;const p=PRICE[k];
+ if(G.coins<p){note(TX.poor);failOne(TX.poor);return;}G.coins-=p;BOARD.big=false;
+ if(k===RULE.star||RULE.ok.includes(k)){G.phase='cross';G.cross={k,t:0,z0:G.z,z1:CROSSZ,star:k===RULE.star};sfx(ESND[k],0.7);if(G.cross.star)G.coins+=20;}
+ else{sfx(ESND[k]||'arm',0.5);G.ans=RULE.star;G.ansT=2.5;if(!failOne(TX.wrong,true)){note(TX.wrong);setTimeout(()=>{if(G&&G.phase==='gate')note(TX.ans+TX.eq[RULE.star]);},1000);}}}
+function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
+/* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
+const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
+function respawn(back){G.z=Math.max(SEG*3,G.z-back);G.px=0;G.v=0;G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.rollA=0;}
+function step(dt){G.time+=dt;
+ let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=WH.id!=null?WH.a:(KEY.ArrowLeft?-1:KEY.ArrowRight?1:0);
+ if(WH.id==null&&!KEY.ArrowLeft&&!KEY.ArrowRight)WH.a*=Math.pow(0.0005,dt);
+ const seg=segAt(G.z),sp=G.v/VMAX;
+ if(AUTO&&G.phase==='drive'){let cm=0;for(let j=0;j<70;j++)cm=Math.max(cm,Math.abs(segAt(G.z+j*SEG).curve));const vt=VMAX*Math.min(1,0.8/Math.max(0.01,cm*CENT));
+  steer=clamp(sp*seg.curve*CENT-G.px*2.2,-1,1);gas=G.v<vt?1:0;brk=G.v>vt+20?1:0;if(G.z>STOPZ-9000&&G.z<STOPZ){gas=G.v<70?1:0;brk=G.v>100?1:0;}if(!VINE.cut&&VINE.z-G.z<2500&&VINE.z-G.z>0)byUse('mach');WH.a=steer;}
+ G.steer=steer;G.brk=brk;
+ if(G.phase==='cross'){crossStep(dt);return;}
+ if(G.phase!=='drive'&&G.phase!=='gate'&&G.phase!=='nofuel')return;
+ if(G.phase==='gate')gas=0;if(G.fuel<=0)gas=0;
+ const slope=(seg.p2.y-seg.p1.y)/SEG;
+ G.v+=(gas*ACC*(1-G.v/VMAX)-brk*BRK*Math.sign(G.v)-DRAG*G.v-slope*260)*dt;if(brk&&G.v<8)G.v=0;G.v=clamp(G.v,0,VMAX*1.1);
+ const dx=dt*2*sp;if(!G.air){G.px+=steer*dx;G.px-=dx*sp*seg.curve*CENT;}
+ const oz=G.z;G.z+=G.v*VW*dt;
+ /* 높이: 땅을 따라가다 꼭대기에서 뜨면 떨어짐 */
+ const ry=roadY(G.z),rvy=(ry-roadY(oz))/Math.max(dt,1e-4);
+ if(G.air){G.cvy-=GRAV*dt;G.cy+=G.cvy*dt;if(G.cy<=ry){const imp=rvy-G.cvy;G.air=0;G.cy=ry;G.cvy=rvy;
+   if(imp>2600||(imp>1500&&(Math.abs(steer)>0.6||Math.abs(G.px)>0.75))){rollover();return;}if(imp>700){FX.push({k:'shake',t:0});sfx('scrape',0.4);vib(40);}}}
+ else{const nvy=G.cvy-GRAV*dt;if(G.cy+nvy*dt>ry+2&&rvy<G.cvy-200){G.air=1;G.cvy=G.cvy;G.cy+=G.cvy*dt;}else{G.cy=ry;G.cvy=rvy;}}
+ G.fuel=Math.max(0,G.fuel-(gas*1.45+0.15)*dt);G.inv=Math.max(0,G.inv-dt);
+ G.rl+=G.v*dt;
+ if(G.z>=STOPZ-SEG&&!G.riv){G.riv=1;G.z=STOPZ;G.v=0;G.px=0;G.phase='gate';BOARD.big=true;}
+ if(!VINE.cut&&!VINE.warn&&VINE.z-G.z<9000){VINE.warn=1;note(TX.vine,1);}
+ if(!VINE.cut&&G.z>=VINE.z-1000){G.z=VINE.z-1000;G.v=0;if(!VINE.hit){VINE.hit=1;sfx('scrape',0.7);FX.push({k:'shake',t:0});if(failOne(TX.crash))return;}}   /* 덩굴에 막힘 — 실패는 한 번만, 정글칼로 잘라야 지나감 */
+ if(Math.abs(G.px)>1.08&&G.inv<=0&&!G.air){if(G.v>VMAX*0.55&&Math.abs(slope)>3.5){rollover();return;}crash();return;}
+ if(G.fuel<=0&&G.v<5&&G.phase==='drive'){G.phase='nofuel';G.nfT=3;note(TX.nofuel);}
+ if(G.phase==='nofuel'){G.nfT-=dt;if(G.fuel>0)G.phase='drive';else if(G.nfT<=0){if(!failOne(TX.nofuel)){G.fuel=50;G.phase='drive';}}}
+ for(const o of IT){if(!o.on||(o.t!=='c'&&o.t!=='f'))continue;if(o.z>oz-40&&o.z<=G.z+120&&Math.abs(o.off-G.px)<0.3){o.on=0;if(o.t==='c'){G.coins+=5;sfx('coin',0.4);}else{G.fuel=Math.min(100,G.fuel+30);sfx('fuel',0.6);FX.push({k:'+',x:W-70,y:H*0.62,t:0,v:'⛽ +30%'});}}}
+ if(G.z>=FINZ&&G.phase==='drive'){G.phase='fin';G.endT=2.2;note(TX.finish,2);sfx('coin');vib([80,60,80]);}
+ if(eng)eng.g.gain.value=0.12+0.35*gas;
+}
+function crash(){sfx('scrape',0.7);FX.push({k:'shake',t:0});if(failOne(TX.crash))return;G.phase='crash';G.cT=0.9;G.v=0;}
+/* 전복 — 화면이 뒤집혔다 돌아오며 구름 */
+function rollover(){sfx('scrape',0.9);vib([200,60,200]);G.phase='roll';G.rT=0;G.rDir=G.px>=0?1:-1;note(TX.roll);}
+function crossStep(dt){const c=G.cross;c.t+=dt;const D=3.4,u=clamp(c.t/D,0,1),e=u*u*(3-2*u),oz=G.z;G.z=lerp(c.z0,c.z1,e);G.px=0;G.v=(G.z-oz)/Math.max(dt,1e-4)/VW;G.cy=roadY(G.z);G.rl+=60*dt;
+ if(wadeL)wadeL.g.gain.value=c.k==='water'&&u<1?0.5:0;if(u>=1){G.phase='drive';G.cross=null;G.v=60;G.inv=0.5;}}
+
+/* ══ 그리기 ══ */
+let GT=null;function tiled(n){if(tiled[n])return tiled[n];const im=IMG[n];if(!ok(im))return null;const s=im.naturalWidth,c=document.createElement('canvas');c.width=s*4;c.height=s;const o=c.getContext('2d');for(let a=0;a<4;a++){o.save();o.translate(a%2?(a+1)*s:a*s,0);o.scale(a%2?-1:1,1);o.drawImage(im,0,0);o.restore();}tiled[n]=c;return c;}
+function proj(p,camX,camY,camZ,hor){const zc=p.z-camZ;p.zc=zc;if(zc<=1){p.ok=0;return;}p.ok=1;const sc=CD/zc;p.sc=sc;p.sx=W/2+sc*(p.x-camX)*W/2;p.sy=hor-sc*(p.y-camY)*W/2;p.sw=sc*RWD*W/2;}
+function rowGround(tex,y,cxr,hw,wz,lat,flow){const t=tiled(tex);if(!t)return;const s=t.height,wpp=RWD/Math.max(hw,1e-3),K=s/3000,u0=((-cxr)*wpp+lat)*K,span=W*wpp*K,v=((wz+flow)*K%s+s)%s;
+ const sx=((u0%(2*s))+2*s)%(2*s);cx.drawImage(t,sx,v,Math.min(span,s*2),1,0,y,W,1.6);}
+function rowArrow(y,cxr,hw,wz,a){const im=a.d>0?IMG.pv_arrow:arrL();if(!im||!(im.naturalWidth||im.width))return;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,v=(1-clamp((wz-a.i0*SEG)/(10*SEG),0,0.999))*h;cx.drawImage(im,0,v,w,1,cxr-hw*0.5,y,hw*1.0,1.6);}
+function drawArrows(vis){for(const s of vis){if(!s.ar||s.ar.i0!==s.i)continue;const e=S[Math.min(NS-1,s.i+10)];const a=s.p1,b=e.p1;if(!a.ok||!b.ok||!(a.sy>b.sy))continue;
+ const im=s.ar.d>0?IMG.pv_arrow:arrL();if(!im||!(im.naturalWidth||im.width))continue;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,za=a.zc,zb=b.zc;
+ const yTop=Math.max(Math.floor(b.sy),-2),yBot=Math.min(Math.ceil(a.sy),s.clip,H);
+ for(let y=yTop;y<yBot;y++){const u=(a.sy-y)/(a.sy-b.sy),z=1/lerp(1/za,1/zb,u),f=clamp((z-za)/(zb-za),0,0.999),xc=lerp(a.sx,b.sx,u),hw=lerp(a.sw,b.sw,u);cx.drawImage(im,0,(1-f)*h,w,1,xc-hw*0.5,y,hw,1.6);}}}
+let ARL=null;function arrL(){if(ARL)return ARL;const im=IMG.pv_arrow;if(!ok(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const o=c.getContext('2d');o.translate(c.width,0);o.scale(-1,1);o.drawImage(im,0,0);ARL=c;return c;}
+function rowChev(y,cxr,hw,wz,d){const im=d>0?IMG.pv_chev:chevL();if(!ok(im)&&!(im&&im.width))return;const L=SEG*7,ph=((wz%L)+L)%L;if(ph>SEG*3.2)return;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,v=(1-ph/(SEG*3.2))*h*0.999;cx.drawImage(im,0,v,w,1,cxr-hw*0.62,y,hw*1.24,1.6);}
+let CHL=null;function chevL(){if(CHL)return CHL;const im=IMG.pv_chev;if(!ok(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const o=c.getContext('2d');o.translate(c.width,0);o.scale(-1,1);o.drawImage(im,0,0);CHL=c;return c;}
+function rowRoad2(y,cxr,hw,wz){const im=IMG.road2;if(!ok(im))return;const s=im.naturalHeight,K=s/2600,v=((wz*K)%s+s)%s,dw=hw*2/0.31;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-dw*0.525,y,dw,1.6);}   /* 거친 좁은 흙길(길 폭은 그림 가운데 31%) */
+function rowRoad(y,cxr,hw,wz,tex){const im=IMG[tex||'road'];if(!ok(im))return;const s=im.naturalHeight,K=s/2500,v=((wz*K)%s+s)%s;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-hw*1.25,y,hw*2.5,1.6);}
+const FARG=9000;function valleyF(z){let m=0;const y0=roadY(z);for(let j=5;j<160;j+=5)m=Math.max(m,y0-roadY(z+j*SEG));return clamp((m-2500)/3500,0,1);}
+function lookDown(z){let a=0;for(let j=2;j<26;j+=3)a+=(roadY(z+j*SEG)-roadY(z))/(j*SEG);a/=8;return clamp(-a*H*0.9,0,H*0.24);}
+function render(now,camZ,camH,camX){const ahead=valleyF(camZ),pitch=lookDown(camZ);const hor=H*HORF-pitch;const base=segAt(camZ),bp=(camZ-base.p1.z)/SEG;
+ // 하늘·먼 밀림(구부러질수록 옆으로 흐름)
+ for(const [n,al,dy] of[['pv_sky2',1,0.12],['pv_valley',ahead,0.55]]){const sk=IMG[n];if(!ok(sk)||al<=0.01)continue;cx.save();cx.globalAlpha=al;const sw=W*(n==='pv_sky2'?1.05:1.7),sh=sw*sk.naturalHeight/sk.naturalWidth,y0=hor+H*dy-sh;let x0=-((skyX%1+1)%1)*sw;cx.drawImage(sk,0,0,sk.naturalWidth,4,0,0,W,Math.max(0,y0)+2);for(let k=0;k<2;k++)cx.drawImage(sk,x0+k*sw,y0,sw,sh);cx.restore();}   /* 밀림 배경 · 절벽 앞이면 깊은 골짜기 */
+ let x=0,dx=-(base.curve*bp),maxy=H+40;const vis=[];
+ for(let n=0;n<DRAWN;n++){const s=S[Math.min(NS-1,base.i+n)];s.p1.x=x;s.p2.x=x+dx;proj(s.p1,camX*RWD,camH,camZ,hor);proj(s.p2,camX*RWD,camH,camZ,hor);x+=dx;dx+=s.curve;s.clip=maxy;vis.push(s);
+  if(!s.p1.ok||!s.p2.ok||s.p2.sy>=s.p1.sy||s.p2.sy>=maxy)continue;
+  const y1=Math.min(s.p1.sy,maxy),y2=s.p2.sy,fz=1/s.p1.zc,nz=1/s.p2.zc;
+  for(let y=Math.floor(Math.max(y2,-2));y<y1;y++){const t=(s.p1.sy-y)/(s.p1.sy-s.p2.sy),cxr=lerp(s.p1.sx,s.p2.sx,t),hw=lerp(s.p1.sw,s.p2.sw,t),zc=1/lerp(fz,nz,t),wz=camZ+zc;
+   if(s.surf==='water'){rowGround('water',y,cxr,hw,wz,0,now*0.25);}
+   else if(s.surf==='sand'){rowRoad(y,W/2,W*0.8,wz);}
+   else{if(zc<FARG||!ahead)rowGround('floor',y,cxr,hw,wz,0,0);rowRoad2(y,cxr,hw,wz);if(s.surf==='finish'&&ok(IMG.finish)){const im=IMG.finish,v=(1-clamp((wz-(FINI-9)*SEG)/(9*SEG),0,0.999))*im.naturalHeight*0.999;cx.drawImage(im,0,v,im.naturalWidth,1,cxr-hw,y,hw*2,1.6);}}}
+  maxy=y2;}
+ drawArrows(vis);   /* 12-19 사장님 「화살표가 깨져 보인다」 — 조각 대신 한 장으로 길 위에 */
+ // 먼 곳 안개
+ {const g=cx.createLinearGradient(0,hor-H*0.12,0,hor+H*0.22);g.addColorStop(0,'rgba(226,236,222,0)');g.addColorStop(0.35,'rgba(226,236,222,.25)');g.addColorStop(1,'rgba(226,236,222,0)');cx.fillStyle=g;cx.fillRect(0,hor-H*0.12,W,H*0.34);}   /* 옅은 안개 */
+ return vis;}
+function sprite(n,s,off,ww,h,clipY,o){const im=IMG[n];if(!ok(im)||!s.p1.ok)return null;const sc=s.p1.sc,w=ww*sc*W/2,hh=w*im.naturalHeight/im.naturalWidth,x=s.p1.sx+sc*off*RWD*W/2,y=s.p1.sy-(h||0)*sc*W/2;
+ if(w<1.5||y-hh>clipY)return null;cx.save();cx.beginPath();cx.rect(-50,-50,W+100,clipY+50);cx.clip();cx.translate(x,y);if(o&&o.flip)cx.scale(-1,1);if(o&&o.gold){const q=0.5+0.5*Math.sin(performance.now()/300);cx.shadowColor='rgba(255,205,60,.9)';cx.shadowBlur=10+12*q;}
+ cx.drawImage(im,-w/2,-hh*(o&&o.ay!=null?o.ay:1),w,hh);cx.restore();return{x,y:y-hh*(o&&o.ay!=null?o.ay:1)+hh/2,r:Math.max(w,hh)/2};}
+function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#3a5226';cx.fillRect(0,0,W,H);if(!G)return;
+ let sh=0;for(const f of FX)if(f.k==='shake'&&f.t<0.35)sh=7*(1-f.t/0.35);
+ const chase=false;const bump=G.air?0:Math.sin(now/37)*1.2*(G.v/VMAX)+(Math.random()-.5)*1.4*(G.v/VMAX);
+ cx.save();
+ if(G.phase==='roll'){const u=clamp(G.rT/1.6,0,1),a=G.rDir*(u<0.85?u/0.85:1)*Math.PI*2*2*(1-Math.pow(1-Math.min(1,u/0.85),2))/1;cx.translate(W/2,H*0.5);cx.rotate(G.rDir*Math.PI*4*easeRoll(u));cx.scale(1.5,1.5);cx.translate(-W/2,-H*0.5);}
+ cx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh+bump);
+ let camZ=G.z,camH=G.cy+CAMH,camX=G.px;if(chase){camZ=G.z-4200;camH=roadY(G.z)+1050;camX=0;}
+ if(G.phase==='roll'){camH=G.cy+CAMH+Math.sin(G.rT*6)*120;}
+ const vis=render(now,camZ,camH,camX);TAPS.length=0;sceneSprites(now,vis,chase,true);
+ if(!chase)drawBonnet(now);
+ for(const f of FX)if(f.k==='+'){cx.save();cx.globalAlpha=1-f.t;cx.font='bold 20px system-ui';cx.textAlign='center';cx.fillStyle='#FFD43B';cx.strokeStyle='#3a2a00';cx.lineWidth=3;cx.strokeText(f.v,f.x,f.y-f.t*40);cx.fillText(f.v,f.x,f.y-f.t*40);cx.restore();}
+ {cx.save();cx.globalCompositeOperation='soft-light';cx.fillStyle='rgba(255,240,190,.22)';cx.fillRect(-W,-H,W*3,H*3);cx.restore();}   /* 따뜻한 햇빛 */
+ cx.restore();
+ for(const f of FX)if(f.k==='flash'&&f.t<0.33){cx.fillStyle='rgba(255,255,255,'+(0.85*(1-f.t*3)).toFixed(3)+')';cx.fillRect(0,0,W,H);}
+ drawUI(now);}
+function sceneSprites(now,vis,chase,main){for(let n=vis.length-1;n>=0;n--){const s=vis[n];if(!s.p1.ok)continue;const cy=s.clip;
+  for(const d of s.sp)sprite(d.k,s,d.off,d.w,0,cy,{flip:d.flip});
+  if(s.i===Math.floor(VINE.z/SEG)&&(!VINE.cut||VINE.ct<1)){const im=IMG.vine;if(ok(im)){if(!VINE.cut)sprite('vine',s,0,RWD*2.3,0,cy,{});else{const u=VINE.ct;for(const sd of[-1,1]){cx.save();cx.globalAlpha=1-u;const r=sprite('vine',s,sd*u*1.4,RWD*2.3*(1-u*0.3),-u*600,cy,{});cx.restore();}}}}
+  if(s.i===FINI)sprite('pv_fgate',s,0,RWD*3.3,0,cy,{});
+  for(const o of IT){if(!o.on||Math.floor(o.z/SEG)!==s.i)continue;let r=null;
+   if(o.t==='c')r=sprite('coin',s,o.off,170,90+Math.sin(now/200+o.z)*20,cy,{ay:0.5});else if(o.t==='f')r=sprite('fuel_ic',s,o.off,240,0,cy,{});else if(o.t==='g'){r=sprite('by_f'+o.k,s,o.off,300,o.h,cy,{ay:0.5,gold:1});if(r&&main){TAPS.push({o,x:r.x,y:r.y,r:r.r});if(r.y>TOPH&&r.y<H*0.7)seenOnce('fruit');}}
+   else if(o.t==='a'&&!o.fly){r=sprite(o.k,s,o.off,o.w||620,o.h||0,cy,{flip:o.off>0});if(r&&main){TAPS.push({o,x:r.x,y:r.y,r:r.r});if(r.y>TOPH&&r.y<H*0.7)seenOnce('photo');}}}
+  for(const o of IT){if(!o.on||!o.fly)continue;const fz=o.z+(G.z-o.z+20000)*0.35;if(Math.floor(fz/SEG)!==s.i||G.z<o.z-20000||G.z>o.z+12000)continue;const off=-3+(G.z-o.z+20000)/32000*6;const r=sprite('macaw',s,off,700,1400,cy,{ay:0.5});if(r&&main)TAPS.push({o,x:r.x,y:r.y,r:r.r});}
+  if(chase&&s.i===Math.floor(G.z/SEG))drawChaseCar(now,s);}}
+/* 12-19 사장님 「장비를 쓸 때는 약도 네모에 뒤에서 찍은 화면을 — 본 화면과 움직임을 맞춰」
+   같은 순간을 차 뒤 카메라로 한 번 더 그림(작은 캔버스) · 장비 종류는 drawChaseCar 가 맡음(수중 프로펠러·헬기·리프트 등 같은 칸에) */
+const GV=document.createElement('canvas'),gctx=GV.getContext('2d');
+function gearView(now){const r=mapR(),k=2;if(GV.width!==Math.round(r.w*k)||GV.height!==Math.round(r.h*k)){GV.width=Math.round(r.w*k);GV.height=Math.round(r.h*k);}
+ const sv=[cx,W,H];cx=gctx;W=r.w;H=r.h;try{cx.setTransform(k,0,0,k,0,0);cx.fillStyle='#3a5226';cx.fillRect(0,0,W,H);
+  const camZ=G.z-2600,camH=roadY(G.z)+950,vis=render(now,camZ,camH,0);sceneSprites(now,vis,true,false);
+  cx.save();cx.globalCompositeOperation='soft-light';cx.fillStyle='rgba(255,240,190,.22)';cx.fillRect(0,0,W,H);cx.restore();}finally{[cx,W,H]=sv;}
+ return GV;}
+function easeRoll(u){u=clamp(u/0.85,0,1);return u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
+function seenOnce(k){if(SEEN[k])return;SEEN[k]=1;note(TX[k]);}
+/* 보닛·앞바퀴(나노바나나 pv_bonnet 0~3 — 달린 만큼 바퀴 무늬 넘김) + 앞바퀴 흙먼지·물보라 */
+function drawBonnet(now){const fr=IMG['pv_bonnet'+(3-(((G.rl/7)|0)%4))];if(!ok(fr))return;const w=W,h=w*fr.naturalHeight/fr.naturalWidth,y0=H-h;
+ const sg=segAt(G.z),sf=sg.surf==='water'?'water':sg.surf==='snow'?'snow':'dust',k=sf==='snow'?'snowsp':sf==='water'?'splash_w':'dust';
+ wheelFx(now,[[w*0.18,H-h*0.06],[w*0.82,H-h*0.06]],k,true);
+ cx.drawImage(fr,0,y0+(G.air?-6:0),w,h);
+ wheelFx(now,[[w*0.18,H-h*0.06],[w*0.82,H-h*0.06]],k,false);}
+let PTt=0;
+function wheelFx(now,P,k,back){if(back){const dt=Math.min(0.1,(now-(PTt||now))/1000);PTt=now;const v=G.air?0:G.v;
+  if(v>15){const n=v/VMAX*22*dt;for(const [x,y] of P){const sd=x<W/2?-1:1;let m=n;while(m>0){if(Math.random()<m)PT.push({k,x:x+(Math.random()-.5)*20,y,vx:sd*(40+Math.random()*90)*(0.5+v/VMAX),vy:-(60+Math.random()*90)*(0.4+v/VMAX),s:0.045+0.04*v/VMAX,t:0,L:0.5+Math.random()*0.35,r:(Math.random()-.5)*1.4,fr:Math.random()<0.5});m-=1;}}}
+  for(let i=PT.length-1;i>=0;i--){const q=PT[i];q.t+=dt;if(q.t>q.L){PT.splice(i,1);continue;}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.vx*=Math.pow(0.5,dt);}}
+ for(const q of PT){if(q.fr!==back)continue;const im=IMG[q.k];if(!ok(im))continue;const u=q.t/q.L,ww=W*q.s*(0.6+u*1.6),hh=ww*im.naturalHeight/im.naturalWidth;cx.save();cx.globalAlpha=(q.k==='dust'?0.8:0.95)*(1-u)*Math.min(1,u*6);cx.translate(q.x,q.y);cx.rotate(q.r*u);cx.drawImage(im,-ww/2,-hh*0.6,ww,hh);cx.restore();}}
+/* 강 건널 때만 밖에서 보기 — 프로펠러 버기 뒤를 따라가는 카메라 */
+const PC=[0.50,0.84,0.36];
+function drawChaseCar(now,s){const c=G.cross,wade=c.k==='water',lift=c.k==='heli'||c.k==='rocket'?Math.sin(Math.PI*clamp(c.t/3.4,0,1)):c.k==='lift'||c.k==='walk'?0.35*Math.sin(Math.PI*clamp(c.t/3.4,0,1)):0;
+ const im=wade?IMG.buggy_prop:IMG.buggy_rear;if(!ok(im))return;const p=(G.z-s.p1.z)/SEG,sx=lerp(s.p1.sx,s.p2.sx,p),sy=lerp(s.p1.sy,s.p2.sy,p),sc=lerp(s.p1.sc,s.p2.sc,p),w=1700*sc*W/2,h=w*im.naturalHeight/im.naturalWidth,y=sy-lift*1400*sc*W/2;
+ cx.save();cx.translate(sx,y);if(wade){cx.beginPath();cx.rect(-w,-h*1.2,w*2,h*1.1);cx.clip();}cx.drawImage(im,-w/2,-h*0.95,w,h);
+ if(wade){const pi=IMG.prop;if(ok(pi)){const d=PC[2]*w*0.82,hd=d*pi.naturalHeight/pi.naturalWidth,ra=now/28;cx.save();cx.translate(-w/2+PC[0]*w,-h*0.95+PC[1]*h);for(const [o,al] of [[-0.5,0.25],[-0.32,0.38],[-0.16,0.55],[0,1]]){cx.save();cx.rotate(ra+o);cx.globalAlpha=al;cx.drawImage(pi,-d/2,-hd/2,d,hd);cx.restore();}cx.restore();}}
+ cx.restore();
+ if(wade){const sp=IMG.splash_w;if(ok(sp)){const t=now/90,R=sp.naturalHeight/sp.naturalWidth;for(let k=0;k<3;k++){const f=((now/700+k/3)%1),ww=w*(0.7+f*0.9),hh=ww*R;cx.save();cx.globalAlpha=0.75*(1-f);cx.translate(sx,sy+h*0.02+f*h*0.35);cx.scale(1,0.6);cx.drawImage(sp,-ww/2,-hh*0.6,ww,hh);cx.restore();}
+  for(const sd of[-1,1,0]){const ww=w*(sd?0.95:1.15),hh=ww*R,pu=1+0.18*Math.sin(t*1.7+sd*2);cx.save();cx.globalAlpha=0.95;cx.translate(sx+sd*w*0.5,sy-h*0.02);cx.scale((sd||1)*pu,pu*(1+0.12*Math.sin(t*2.3+sd)));cx.drawImage(sp,-ww/2,-hh*0.8,ww,hh);cx.restore();}
+  for(let k=0;k<6;k++){const f=((now/450+k/6)%1),sd=k%2?1:-1,ww=w*0.32*(1-f*0.5),hh=ww*R;cx.save();cx.globalAlpha=0.9*(1-f);cx.translate(sx+sd*w*(0.3+f*0.45),sy-h*(0.05+f*0.3)+f*f*h*0.25);cx.drawImage(sp,-ww/2,-hh/2,ww,hh);cx.restore();}}}}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function coinI(x,y,r){if(ok(IMG.coin))cx.drawImage(IMG.coin,x-r,y-r,r*2,r*2);}
+function drawMap(){MAPE+=((G.cross?1:0)-MAPE)*0.18;if(G.cross&&MAPE>0.05){const r=mapR(),g=gearView(performance.now());cx.save();rr(r.x,r.y,r.w,r.h,8);cx.clip();cx.drawImage(g,r.x,r.y,r.w,r.h);cx.restore();cx.save();cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=2;rr(r.x,r.y,r.w,r.h,8);cx.stroke();cx.restore();return;}
+ const r=mapR();cx.save();cx.fillStyle='rgba(30,38,34,.62)';rr(r.x,r.y,r.w,r.h,8);cx.fill();cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.stroke();
+ const pad=8,kx=(r.w-pad*2)/Math.max(1,MB.x1-MB.x0),ky=(r.h-pad*2)/Math.max(1,MB.y1-MB.y0),k=Math.min(kx,ky),ox=r.x+r.w/2-(MB.x0+MB.x1)/2*k,oy=r.y+r.h/2-(MB.y0+MB.y1)/2*k,P=q=>[ox+q.x*k,oy+q.y*k];
+ cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=2;cx.lineJoin='round';cx.beginPath();MAP.forEach((q,i)=>{const [a,b]=P(q);i?cx.lineTo(a,b):cx.moveTo(a,b);});cx.stroke();
+ const at=i=>MAP[clamp(Math.round(i/6),0,MAP.length-1)];
+ {const [a,b]=P(at((RIVA+RIVB)/2));cx.fillStyle='#38c6f0';cx.beginPath();cx.arc(a,b,3.5,0,7);cx.fill();}
+ {const [a,b]=P(at(FINI));cx.fillStyle='#FFD43B';cx.beginPath();cx.arc(a,b,3.5,0,7);cx.fill();}
+ {const q=at(Math.floor(G.z/SEG)),[a,b]=P(q);cx.translate(a,b);cx.rotate(q.h);cx.fillStyle='#F22';cx.strokeStyle='#fff';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(0,-7);cx.lineTo(5,5);cx.lineTo(-5,5);cx.closePath();cx.fill();cx.stroke();}   /* 빨간 삼각형 = 내 차 */
+ cx.restore();}
+function drawUI(now){
+ for(const [n,r,on] of[['brake',brkR(),INP.brk||KEY.ArrowDown],['accel',gasR(),INP.gas||KEY.ArrowUp]]){const im=IMG[n];if(!ok(im))continue;cx.save();cx.globalAlpha=0.95;cx.translate(r.x+r.w/2,r.y+r.h);cx.scale(1,on?0.9:1);const k=Math.min(r.w/im.naturalWidth,r.h/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=10;cx.drawImage(im,-w/2,-h,w,h);cx.restore();}
+ {const r=whR(),im=IMG.wheel;if(ok(im)){cx.save();cx.globalAlpha=0.95;cx.translate(r.x+r.w/2,r.y+r.h/2);cx.rotate(WH.a*2.1);cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=10;cx.drawImage(im,-r.w/2,-r.h/2,r.w,r.h);cx.restore();}}
+ {const r=fuelR(),f=clamp(G.fuel/100,0,1);cx.fillStyle='#141a14';rr(r.x-4,r.y-4,r.w+8,r.h+8,(r.w+8)/2);cx.fill();cx.strokeStyle=f<0.2?'#F24A3C':'#3bd16f';cx.lineWidth=2;cx.stroke();
+  const g=cx.createLinearGradient(0,r.y+r.h,0,r.y);g.addColorStop(0,'#F24A3C');g.addColorStop(0.3,'#FFD43B');g.addColorStop(1,'#3bd16f');cx.fillStyle=g;rr(r.x,r.y+r.h*(1-f),r.w,r.h*f,r.w/2);cx.fill();
+  if(ok(IMG.fuel_ic))cx.drawImage(IMG.fuel_ic,r.x-5,r.y-30,28,28);
+  const b=fbR(),dim=G.coins<10||G.fuel>=99,pu=G.phase==='nofuel'?0.5+0.5*Math.sin(now/90):0;cx.save();cx.globalAlpha=dim?0.45:1;cx.fillStyle='rgba(20,26,20,.85)';rr(b.x-2,b.y-2,b.w+4,b.h+16,10);cx.fill();if(pu){cx.strokeStyle='rgba(255,60,40,'+pu+')';cx.lineWidth=4;cx.stroke();}
+  if(ok(IMG.fuel_buy))cx.drawImage(IMG.fuel_buy,b.x,b.y,b.w,b.h);cx.font='bold 11px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText('10',b.x+b.w/2-5,b.y+b.h+7);coinI(b.x+b.w/2+9,b.y+b.h+7,5);cx.restore();}
+ drawMap();
+ {const r=byRect(),im=IMG.by_board;if(ok(im)){cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.drawImage(im,r.x,r.y,r.w,r.h);cx.shadowBlur=0;
+  const k=r.w/BYIW;if(BY.tool){const i=BYK.indexOf(BY.tool),x=r.x+BYCX[i%3]*k,y=r.y+BYCY[i/3|0]*k,s=92*k;cx.strokeStyle='#FFD43B';cx.lineWidth=Math.max(1.5,10*k);cx.shadowColor='#FFC400';cx.shadowBlur=10;rr(x-s,y-s,s*2,s*2,22*k);cx.stroke();}
+  if(!VINE.cut&&VINE.z-G.z<9000&&VINE.z-G.z>0){const x=r.x+BYCX[1]*k,y=r.y+BYCY[1]*k,s=92*k,pu=.5+.5*Math.sin(now*0.012);cx.strokeStyle='rgba(62,224,106,'+(0.5+0.5*pu)+')';cx.lineWidth=Math.max(2,12*k);rr(x-s,y-s,s*2,s*2,22*k);cx.stroke();}cx.restore();}}
+ BOARD.e+=((BOARD.big?1:0)-BOARD.e)*0.25;const r=boardRect(),b=IMG.r_board;if(ok(b)){const e=BOARD.e;if(e>0.02){cx.fillStyle='rgba(0,0,0,'+0.35*e+')';cx.fillRect(0,0,W,H);}
+  cx.save();if(G.phase==='gate'&&e<0.1){const q=now*0.001%1.1,j=q<0.55?Math.sin(q/0.55*Math.PI*4)*(1-q/0.55):0;cx.translate(r.x+r.w/2,r.y+r.h/2);cx.rotate(j*0.09);cx.translate(-(r.x+r.w/2),-(r.y+r.h/2));}
+  cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8+20*e;cx.drawImage(b,r.x,r.y,r.w,r.h);cx.shadowBlur=0;const k=r.w/376;
+  EQ.forEach((q,i)=>{const x=r.x+CELLX[i%5]*k,y=r.y+CELLY[i<5?0:1]*k,s=26*k,can=G.coins>=PRICE[q];
+   if(G.ansT>0&&q===G.ans){const pu=.5+.5*Math.sin(now*0.012);cx.strokeStyle='rgba(62,224,106,'+(0.5+0.5*pu)+')';cx.lineWidth=Math.max(3,7*k);rr(x-s-5*k,y-s-5*k,s*2+10*k,s*2+10*k,12*k);cx.stroke();}
+   if(can){cx.strokeStyle='#FFD43B';cx.lineWidth=Math.max(1.5,4*k);cx.shadowColor='#FFC400';cx.shadowBlur=10*k;rr(x-s,y-s,s*2,s*2,10*k);cx.stroke();cx.shadowBlur=0;}else{cx.fillStyle='rgba(110,110,110,.6)';rr(x-s,y-s,s*2,s*2,10*k);cx.fill();}
+   if(e>0.3){cx.fillStyle='rgba(222,230,238,1)';rr(x-s-2*k,y+s+5*k,s*2+4*k,24*k,6*k);cx.fill();cx.font='bold '+Math.max(7,Math.round(15*k))+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=can?'#3a3a3a':'#9a9a9a';cx.fillText(PRICE[q]+'',x-5*k,y+s+17*k);coinI(x+s*.72,y+s+16.5*k,5.5*k);}});
+  cx.restore();}
+ $('info').innerHTML='🪙 '+G.coins+' &nbsp; ❌ '+G.fails+'/3 &nbsp; ⏱ '+Math.floor(G.time/60)+':'+String(Math.floor(G.time%60)).padStart(2,'0')+' &nbsp; '+Math.min(100,Math.round(G.z/FINZ*100))+'%';}
+/* ── 루프 ── */
+let last=performance.now();function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(started&&G)update(dt);draw(now);requestAnimationFrame(frame);}
+function update(dt){if(['drive','gate','nofuel','cross'].includes(G.phase))step(dt);
+ if(G.phase==='crash'){G.cT-=dt;if(G.cT<=0){G.phase='drive';G.px=0;G.inv=1;}}
+ if(G.phase==='roll'){G.rT+=dt;G.z+=G.v*VW*dt*Math.max(0,1-G.rT);G.v*=Math.pow(0.2,dt);if(G.rT>=1.6){if(!failOne(TX.roll,true)){note(TX.fail.replace('{n}',G.fails));respawn(1200);}}}
+ if(G.phase==='over'||G.phase==='fin'){G.endT-=dt;if(G.phase==='fin'){G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt;G.cy=roadY(G.z);}if(G.endT<=0&&!G.shown){G.shown=1;showRes(G.phase==='fin');}}
+ G.ansT=Math.max(0,G.ansT-dt);if(VINE.cut)VINE.ct=Math.min(1,VINE.ct+dt*1.2);
+ skyX+=segAt(G.z).curve*(G.v/VMAX)*dt*0.012;
+ for(const f of FX)f.t+=dt*(f.k==='+'?0.9:1);FX=FX.filter(f=>f.t<1);}
+function fmtT(t){const d=Math.round(t*10),m=Math.floor(d/600),r=(d%600)/10;return m+':'+(r<10?'0':'')+r.toFixed(1);}
+function showRes(win){$('nt').classList.remove('on');clearTimeout(note.t);$('rh').innerHTML='<img class="wimg" src="img/w_'+LANG+'_'+(win?'ok':'fail')+'.webp" alt="">';
+ $('rt').innerHTML=win?'<tr><td colspan="2" style="text-align:center;font-size:40px;font-weight:900;color:#3F51B5;font-family:var(--nf)">⏱ '+fmtT(G.time)+'</td></tr><tr><td>'+TX.fails+'</td><td>'+G.fails+'/3</td></tr>':'<tr><td colspan="2" style="text-align:center">'+TX.fails+' 3/3</td></tr>';$('res').style.display='flex';
+ if(win){const t=Math.round(G.time*10);try{if(parent!==window)parent.postMessage({azEnd:1,t,sc:Math.max(1,36000-t),lv:3},'*');}catch(e){}}}
+/* ── 시작: 인트로 영상(눌러서 건너뛰기) → 출발선 ── */
+$('ttl').textContent='🏁 '+TX.title;$('go').innerHTML='<img class="wimg" src="img/w_'+LANG+'_start.webp" alt="start">';$('again').innerHTML='<img class="wimg" src="img/w_'+LANG+'_retry.webp" alt="retry">';$('rotT').textContent=TX.rot;
+function begin(){newGame();started=true;}
+function intro(){const v=$('iv'),box=$('vid');box.style.display='block';let done=false;const end=()=>{if(done)return;done=true;v.pause();box.style.display='none';begin();};
+ v.onended=end;box.onclick=end;v.currentTime=0;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end);});}
+$('go').onclick=()=>{initAudio();$('start').style.display='none';try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}if(Q.has('shot'))begin();else intro();};
+$('again').onclick=()=>{$('res').style.display='none';begin();};
+if(Q.has('shot')){$('start').style.display='none';begin();}
+window.__ready=true;requestAnimationFrame(frame);
+</script></body></html>
