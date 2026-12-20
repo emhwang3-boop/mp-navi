@@ -111,7 +111,7 @@ addEventListener("resize",function(){zApply(0);});setTimeout(function(){zApply(0
 /* ── 시계: 왼쪽 = 흑, 오른쪽 = 백 · 둔 사람 쪽 단추가 눌리고 상대 시계가 0부터 돈다 ── */
 function clockPaint(){var run=G&&!G.over&&G.t0?G.turn:0,el=run?Math.min(LIM,Date.now()-G.t0):0,deg=46;
   var aL=run===1?el/LIM*360:0,aR=run===2?el/LIM*360:0;$("hL").style.transform="rotate("+(aL-deg)+"deg)";$("hR").style.transform="rotate("+(aR-deg)+"deg)";
-  var tb=G?G.turn:1;$("bB").classList.toggle("dn",!!G&&tb===1);$("bW").classList.toggle("dn",!!G&&tb===2);   /* 12-13 사장님 「나」 — 지금 차례인 쪽 단추가 눌림(그쪽 시계에 색·바늘) */
+  var tb=G?G.turn:1;$("bB").classList.toggle("dn",!!G&&tb===2);$("bW").classList.toggle("dn",!!G&&tb===1);   /* 12-20 사장님 「룰대로」 — 실제 대국 시계처럼 방금 둔 사람 쪽 단추가 눌림(상대 차례). 색·바늘은 차례인 쪽 그대로 */
   var live=G&&!G.over&&(G.mode!==1||G.ph==="play");var hot=run&&LIM-el<10000;$("rL").className="ring"+(live&&tb===1?(hot?" hot":" on"):"");$("rR").className="ring"+(live&&tb===2?(hot?" hot":" on"):"");
   var sL=$("sL"),sR=$("sR");if(sL)sL.textContent=run===1?Math.ceil((LIM-el)/1000):"";if(sR)sR.textContent=run===2?Math.ceil((LIM-el)/1000):"";
   if(run&&el>=LIM&&MODE===0)timeOut();}
