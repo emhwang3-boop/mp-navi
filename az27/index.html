@@ -400,7 +400,7 @@ let CS=null;function drawCS(dt){const T=CS.t,IW=1344,IH=768,bg=IMG.cs_canyon,car
  const w=(40+30*fly)*2.2;if(fly>0&&fly<0.999&&Math.random()<.7)CS.P.push({x:px-w*0.45,y:py+w*0.05,sz:40+Math.random()*27,a:0,r:Math.random()*6.28});
  const sm=IMG.pv_smoke;CS.P=CS.P.filter(q=>{q.a+=dt;const k=q.a/1.2;if(k>=1)return false;q.x-=27*dt;q.y-=11*dt;q.r+=0.7*dt;if(ok(sm)){const z=q.sz*(1+k*1.4)*s;cx.save();cx.globalAlpha=0.8*(1-k);cx.translate((q.x-ox)*s,(q.y-oy)*s);cx.rotate(q.r);cx.drawImage(sm,-z/2,-z/2,z,z);cx.restore();}return true;});
  if(T>=0.2&&ok(car)){const h=w*car.naturalHeight/car.naturalWidth;cx.save();cx.globalAlpha=fly<0.08?fly/0.08:1;cx.translate((px-ox)*s,(py-w*0.3+h/2-oy)*s);cx.rotate((-18+22*fly)*Math.PI/180);cx.drawImage(car,-w*s/2,-h*s/2,w*s,h*s);cx.restore();}}
-let last=performance.now(),HELP=false;function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(CS){CS.t+=dt;if(CS.t>=2.55)CS=null;}if(started&&G&&!HELP&&!CS)update(dt);audTick();draw(now);if(CS){cx.setTransform(DPR,0,0,DPR,0,0);drawCS(dt);}requestAnimationFrame(frame);}
+let last=performance.now(),HELP=false;function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(CS){CS.t+=dt;if(CS.t>=2.3)CS=null;}if(started&&G&&!HELP&&!CS)update(dt);audTick();draw(now);if(CS){cx.setTransform(DPR,0,0,DPR,0,0);drawCS(dt);}requestAnimationFrame(frame);}
 function update(dt){if(G.phase==='gate'){G.gT=(G.gT||0)+dt;if(G.gT>0.7){G.gT=0;choose(RULE.star);BOARD.big=false;}}   /* 12-19 사장님 「주행 위주 — 장비는 자동으로 눌러줌」 */
  if(['drive','gate','nofuel','cross'].includes(G.phase))step(dt);
  if(G.phase==='wreck'){G.wT+=dt;if(G.wT>=2.4){if(!failOne(TX.crash,true)){note(TX.fail.replace('{n}',G.fails));respawn(0);}}}
