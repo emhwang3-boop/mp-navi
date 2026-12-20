@@ -210,7 +210,7 @@ function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:
 /* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
 const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
 const inGorge=()=>G.z>CANZ0&&G.z<UPZ+SEG*6;   /* 협곡~굴다리 */
-function respawn(back){const inC=inGorge();   /* 12-20 사장님 「협곡 근처(협곡~굴다리)에서 실패하면 터널 입구(내리막 꼭대기)부터 달리던 속도로」 */G.z=G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:G.pudR?G.pudR-5000:Math.max(SEG*3,G.z-back);G.bmpR=0;G.pudR=0;   /* 웅덩이 전복은 웅덩이 5000 앞에서 */G.lz=null;G.px=0;G.v=inC?VMAX*0.85:0;   /* 12-19 사장님 「충돌 뒤 다시 터널로 달려 들어가는 장면부터」 — 내리막 꼭대기에서 달리던 속도로 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.gear='D';G.gBl=0;G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkPop=null;G.wT=0;G.rT=0;G.mud=0;G.inv=inC?3:1.5;}
+function respawn(back){const inC=inGorge();   /* 12-20 사장님 「협곡 근처(협곡~굴다리)에서 실패하면 터널 입구(내리막 꼭대기)부터」 */G.z=G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:G.pudR?G.pudR-5000:Math.max(SEG*3,G.z-back);G.bmpR=0;G.pudR=0;   /* 웅덩이 전복은 웅덩이 5000 앞에서 */G.lz=null;G.px=0;G.v=0;   /* 12-20 사장님 「자동으로 다시 시작한다, 수동으로 다시 시작해야」 — 내리막 꼭대기에서 멈춰 기다렸다가 가속 페달로 출발 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.gear='D';G.gBl=0;G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkPop=null;G.wT=0;G.rT=0;G.mud=0;G.inv=inC?3:1.5;}
 function step(dt){G.time+=dt;
  let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=0;{const tg=((PR!=null||KEY.ArrowRight)?1:0)-((PL!=null||KEY.ArrowLeft)?1:0);WH.a+=(tg-WH.a)*(1-Math.exp(-dt/0.12));steer=WH.a;}   /* 12-19 핸들: 끝까지 140px, 0.12초 부드럽게 따라감 */
  const seg=segAt(G.z),sp=G.v/VMAX;
