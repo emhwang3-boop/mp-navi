@@ -38,9 +38,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 /* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const Q=new URLSearchParams(location.search),LG=Q.get('l')||'ko',LANG=LG==='ko'?'ko':'en';document.documentElement.lang=LANG;
-const TX={ko:{title:(+(new URLSearchParams(location.search).get('ep')||1)===2?'아마존 레이싱 2편 (수중 프로펠러)':'아마존 레이싱 1편 (로켓 점프)'),fruit:'황금 열매를 손가락으로 짚어요',photo:'동물 사진을 찍으세요',wrong:'장비선택 오류',ans:'정답: ',poor:'금화가 모자라요',crash:'충돌!',roll:'전복!',detour:'돌아가시오! 길이 막혔어요',nofuel:'연료 바닥!',fail:'실패 {n}/3',finish:'골인!',land:'멋진 착지!',fails:'실패',vine:'가시 덩굴! 정글칼',
+const TX={ko:{title:(+(new URLSearchParams(location.search).get('ep')||1)===2?'아마존 레이싱 2편 (수중 프로펠러)':'아마존 레이싱 1편 (로켓 점프)'),fruit:'황금 열매를 손가락으로 짚어요',photo:'동물 사진을 찍으세요',wrong:'장비선택 오류',ans:'정답: ',poor:'금화가 모자라요',crash:'충돌!',roll:'전복!',pud:'웅덩이에 빠짐!',detour:'돌아가시오! 길이 막혔어요',nofuel:'연료 바닥!',fail:'실패 {n}/3',finish:'골인!',land:'멋진 착지!',fails:'실패',vine:'가시 덩굴! 정글칼',
  eq:{water:"수중 프로펠러",arm:"기계 팔",lift:"높이 올리기",heli:"헬리콥터",winch:"윈치",rocket:"로켓 부스터",snow:"눈길 체인",dozer:"불도저 날",narrow:"폭 줄이기",walk:"사족 보행"},rot:'가로로 돌려 주세요'},
-en:{title:(+(new URLSearchParams(location.search).get('ep')||1)===2?'Amazon Racing Ep.2 (Underwater Propeller)':'Amazon Racing Ep.1 (Rocket Jump)'),fruit:'Tap the golden fruit',photo:'Take a photo of the animal',wrong:'WRONG GEAR!',ans:'Answer: ',poor:'Not enough coins',crash:'CRASH!',roll:'ROLLOVER!',detour:'DETOUR! Road blocked',nofuel:'OUT OF FUEL!',fail:'Fail {n}/3',finish:'FINISH!',land:'Nice landing!',fails:'Fails',vine:'Thorn vines! Machete',
+en:{title:(+(new URLSearchParams(location.search).get('ep')||1)===2?'Amazon Racing Ep.2 (Underwater Propeller)':'Amazon Racing Ep.1 (Rocket Jump)'),fruit:'Tap the golden fruit',photo:'Take a photo of the animal',wrong:'WRONG GEAR!',ans:'Answer: ',poor:'Not enough coins',crash:'CRASH!',roll:'ROLLOVER!',pud:'STUCK IN A PUDDLE!',detour:'DETOUR! Road blocked',nofuel:'OUT OF FUEL!',fail:'Fail {n}/3',finish:'FINISH!',land:'Nice landing!',fails:'Fails',vine:'Thorn vines! Machete',
  eq:{water:"Water propeller",arm:"Robot arm",lift:"Lift up",heli:"Helicopter",winch:"Winch",rocket:"Rocket booster",snow:"Snow chains",dozer:"Dozer blade",narrow:"Narrow body",walk:"Walking legs"},rot:'Please turn sideways'}}[LANG];
 const EQ=["water","arm","lift","heli","winch","rocket","snow","dozer","narrow","walk"];
 const PRICE={water:40,arm:20,lift:40,heli:60,winch:20,rocket:60,snow:30,dozer:30,narrow:25,walk:50};
@@ -237,7 +237,7 @@ function step(dt){G.time+=dt;
  G.rl+=G.v*dt;
  for(const o of OBS)if(oz<o.z&&G.z>=o.z&&o.bad(G.px)){G.z=o.z-(o.back||5000);G.px=typeof o.px0==="number"&&o.px0!==1?o.px0:(o.px0?0:clamp(G.px,-0.9,0.9));G.keepPx=1;G.cy=roadY(G.z);G.cvy=0;G.air=0;crash();return;}   /* 12-20 사장님 「바위 앞에서 저절로 충돌 2번」 — 2500 물러나 좌우 위치 그대로 다시 꺾을 시간 · 바위는 갈라지기 전 자리로 */   /* 거목·바위·굴다리 기둥 */
  if(seg.bumpy&&!G.air&&G.phase==='drive'){G.v-=G.v*0.35*dt;G.bpT=(G.bpT||0)-dt;if(G.bpT<=0){G.bpT=0.13;vib(25);FX.push({k:'shake',t:0.22});}}   /* 요철길 */
- G.mud=Math.max(0,(G.mud||0)-dt);for(const u of PUD)if(oz<u.z+SEG&&G.z>=u.z+SEG&&!G.air){const wL=G.px-0.45,wR=G.px+0.45,inL=Math.abs(wL-u.off)<0.30,inR=Math.abs(wR-u.off)<0.30;   /* 12-20 사장님 「가운데 웅덩이를 양 바퀴 사이로 넘어가도 뒤집힌다」 — 바퀴 간격 ±0.45(화면 차 폭)·물 ±0.30 → 가운데 ±0.15 안이면 바퀴 사이로 통과 */if(inL||inR){G.mud=0.9;sfx('wade',0.8);if(G.inv<=0){G.pudR=u.z;rollover();G.rDir=inR&&!inL?1:inL&&!inR?-1:G.rDir;return;}}else if(Math.min(Math.abs(wL-u.off),Math.abs(wR-u.off))<0.45){G.mud=0.5;sfx('wade',0.4);}}   /* 깊은 웅덩이: 바퀴(차 가운데 ±0.25) 한쪽이라도 물에 빠지면 그쪽으로 전복 · 스치면 흙탕물만 */
+ G.mud=Math.max(0,(G.mud||0)-dt);for(const u of PUD)if(oz<u.z+SEG&&G.z>=u.z+SEG&&!G.air){const wL=G.px-0.45,wR=G.px+0.45,inL=Math.abs(wL-u.off)<0.30,inR=Math.abs(wR-u.off)<0.30;   /* 12-20 사장님 「가운데 웅덩이를 양 바퀴 사이로 넘어가도 뒤집힌다」 — 바퀴 간격 ±0.45(화면 차 폭)·물 ±0.30 → 가운데 ±0.15 안이면 바퀴 사이로 통과 */if(inL||inR){G.mud=0.9;sfx('wade',0.8);if(G.inv<=0){G.pudR=u.z;rollover();note(TX.pud);G.rPud=1;G.rDir=inR&&!inL?1:inL&&!inR?-1:G.rDir;return;}}else if(Math.min(Math.abs(wL-u.off),Math.abs(wR-u.off))<0.45){G.mud=0.5;sfx('wade',0.4);}}   /* 깊은 웅덩이: 바퀴(차 가운데 ±0.25) 한쪽이라도 물에 빠지면 그쪽으로 전복 · 스치면 흙탕물만 */
  if(G.air&&oz<GAPE*SEG&&G.z>=GAPE*SEG-SEG&&G.cy<LIPY-780||G.air&&G.z>LIP*SEG&&G.z<GAPE*SEG&&G.cy<LIPY-9000){wallHit();return;}   /* 속도가 모자라 건너편 벼랑에 쾅 */
  if(G.z>=STOPZ-SEG&&!G.riv){G.riv=1;G.z=STOPZ;G.v=0;G.px=0;G.phase='gate';BOARD.big=true;}
  if(!VINE.cut&&!VINE.warn&&VINE.z-G.z<9000){VINE.warn=1;note(TX.vine,1);}
@@ -257,7 +257,7 @@ function fireRocket(){if(!G||G.rkF||!(G.rkT>0))return;G.rkF=1;G.rkT=0;G.v=G.rkV*
 function crash(){sfx('scrape',0.7);sfx('sfx_crash',0.8);vib([160,40,80]);FX.push({k:'shake',t:0});if(failOne(TX.crash))return;if(inGorge()){respawn(0);return;}if(!G.keepPx&&spO(G.z)>0.05){G.z=(ROCKI-102)*SEG;G.cy=roadY(G.z);}   /* 갈림길에서 길 밖 충돌 → 갈라지기 전으로(가운데가 길이 아니라 연속 충돌 나던 것) */G.phase='crash';G.cT=0.9;G.v=0;}
 /* 전복 — 화면이 뒤집혔다 돌아오며 구름 */
 function wallHit(){sfx('scrape',0.5);sfx('sfx_crash',1);vib([260,60,260]);FX.push({k:'shake',t:0});G.phase='wreck';G.wT=0;G.v=0;G.air=0;G.z=GAPE*SEG-500;G.cy=Math.max(G.cy,LIPY-2600);G.cvy=0;note(TX.crash);}
-function rollover(){sfx('scrape',0.4);sfx('sfx_rollover',1);vib([200,60,200]);G.phase='roll';G.rT=0;G.rDir=G.px>=0?1:-1;note(TX.roll);}
+function rollover(){sfx('scrape',0.4);sfx('sfx_rollover',1);vib([200,60,200]);G.phase='roll';G.rT=0;G.rDir=G.px>=0?1:-1;G.rPud=0;note(TX.roll);}
 function crossStep(dt){const c=G.cross;c.t+=dt;const D=3.4,u=clamp(c.t/D,0,1),e=u*u*(3-2*u),oz=G.z;G.z=lerp(c.z0,c.z1,e);G.px=0;G.v=(G.z-oz)/Math.max(dt,1e-4)/VW;G.cy=roadY(G.z);G.rl+=60*dt;
  if(wadeL)wadeL.g.gain.value=c.k==='water'&&u<1?0.5:0;if(u>=1){G.phase='drive';G.cross=null;G.v=60;G.inv=0.5;}}
 
@@ -424,7 +424,7 @@ function update(dt){if(G.phase==='gate'){G.gT=(G.gT||0)+dt;if(G.gT>0.7){G.gT=0;c
  if(['drive','gate','nofuel','cross'].includes(G.phase))step(dt);
  if(G.phase==='wreck'){G.wT+=dt;if(G.wT>=2.4){if(!failOne(TX.crash,true)){note(TX.fail.replace('{n}',G.fails));respawn(0);}}}
  if(G.phase==='crash'){G.cT-=dt;if(G.cT<=0){G.phase='drive';if(!G.keepPx)G.px=0;G.keepPx=0;G.inv=1;}}
- if(G.phase==='roll'){G.rT+=dt;G.z+=G.v*VW*dt*Math.max(0,1-G.rT);G.v*=Math.pow(0.2,dt);if(G.rT>=1.6){if(!failOne(TX.roll,true)){note(TX.fail.replace('{n}',G.fails));respawn(1200);}}}
+ if(G.phase==='roll'){G.rT+=dt;G.z+=G.v*VW*dt*Math.max(0,1-G.rT);G.v*=Math.pow(0.2,dt);if(G.rT>=1.6){if(!failOne(G.rPud?TX.pud:TX.roll,true)){note((G.rPud?TX.pud+' · ':'')+TX.fail.replace('{n}',G.fails));respawn(1200);}}}
  if(G.phase==='over'||G.phase==='fin'){G.endT-=dt;if(G.phase==='fin'){G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt;G.cy=roadY(G.z);}if(G.endT<=0&&!G.shown){G.shown=1;showRes(G.phase==='fin');}}
  G.ansT=Math.max(0,G.ansT-dt);if(VINE.cut)VINE.ct=Math.min(1,VINE.ct+dt*1.2);
  skyX+=segAt(G.z).curve*(G.v/VMAX)*dt*0.012;
