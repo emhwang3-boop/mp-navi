@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="start"><div class="card"><h1 id="ttl"></h1><button class="go" id="go"></button></div></div>
 <div id="res"><div class="card"><div id="rh"></div><table id="rt"></table><button class="go" id="again"></button></div></div>
 <div id="rot"><span id="rotT"></span></div>
-<script>const IMV='1221sd';
+<script>const IMV='1221tn';
 "use strict";
 /* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -84,7 +84,7 @@ addRoad(30,40,30,-4,800);
 addLin(35,550,0);addLin(35,-800,0);addRoad(20,30,30,0,0);   /* 언덕 점프 2 */
 /* 12-19 사장님 「높은 내리막 → 동굴 → 그 속도로 그랜드캐년 같은 협곡 점프(속도로만)」 */
 let DOWN0=0,CAVE0=0,CAVE1=0,LIP=0,GAPE=0,LIPY=0;
-if(!RIVER||true){addRoad(20,30,20,0,2500);DOWN0=S.length;addRoad(15,150,20,0,-9000);   /* 길고 가파른 내리막 */
+if(!RIVER||true){addRoad(20,30,20,0,2500);addRoad(10,45,0,0,-3000);addRoad(5,20,5,14,-1200);addRoad(0,12,0,0,-1300);DOWN0=S.length;addRoad(15,85,20,0,-3500);   /* 12-21 사장님 「동굴 앞 긴 내리막이 지루 — 90도로 꺾이는 구간」 — 내리막 중간에 오른쪽 90도(세기 14·약 0.7초, 사장님 「그래줘」 확 꺾이게) · 그림(pv_down)은 꺾은 뒤 직선부터 */   /* 길고 가파른 내리막 */
  CAVE0=S.length;addRoad(0,55,0,0,-300);CAVE1=S.length;for(let i=CAVE0;i<CAVE1;i++)S[i].cave=1;   /* 동굴 */
  /* 12-19 사장님 「굴을 나오자마자 길 없이 붕 떠올라 협곡 위를 날아가게」 — 도약대를 동굴 출구 바로 뒤로 */
  {let y0=lastY();for(let k=1;k<=5;k++)addSeg(0,y0+260*k/5);}LIP=S.length;LIPY=lastY();   /* 벼랑 쪽으로 내려가다 끝에 짧은 도약대 — 건너편·협곡이 보이게 */
@@ -531,4 +531,4 @@ $('clq').onclick=e=>{e.stopPropagation();$('clhb').innerHTML='<ul>'+azL(AZR.f).m
 $('clhelp').onclick=()=>{$('clhelp').className='';HELP=false;};
 $('clx').onclick=e=>{e.stopPropagation();if(EMB){postP({azFull:0});postP({clExit:1});}else{started=false;$('res').style.display='none';$('vid').style.display='none';try{$('iv').pause();}catch(_){}$('start').style.display='flex';}};
 $('skip').textContent=LANG==='ko'?'건너뛰기 ▶▶':'Skip ▶▶';$('skip').onclick=e=>{e.stopPropagation();$('vid').click();};
-</script><style>#sdn{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.3) rotate(-6deg);z-index:30;pointer-events:none;opacity:0;font-family:Bangers,Jalnan2,sans-serif;font-size:min(15vw,120px);letter-spacing:.04em;color:#5BE33A;-webkit-text-stroke:5px #0d3d10;paint-order:stroke fill;text-shadow:5px 6px 0 #0d3d10;white-space:nowrap}#sdn.ko{font-family:Jalnan2,sans-serif}#sdn.on{animation:sdn 1s ease-out forwards}@keyframes sdn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-6deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}}</style><script>/* 12-21 사장님 「협곡 건너 착지 후 코너 전·낭떠러지 입구에 SPEED DOWN(한글 감속) 만화풍 초록 1초」 */(()=>{const T=[(GAPE+40)*SEG,(CLF0-25)*SEG],e=document.getElementById('sdn');e.textContent=LANG==='ko'?'감속':'SPEED DOWN';if(LANG==='ko')e.classList.add('ko');let pz=0;const f=()=>{const z=G.z;if(z<pz-SEG*5)pz=z;for(const t of T)if(pz<t&&z>=t){e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}pz=z;requestAnimationFrame(f);};requestAnimationFrame(f);})();</script></body></html>
+</script><style>#sdn{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.3) rotate(-6deg);z-index:30;pointer-events:none;opacity:0;font-family:Bangers,Jalnan2,sans-serif;font-size:min(15vw,120px);letter-spacing:.04em;color:#5BE33A;-webkit-text-stroke:5px #0d3d10;paint-order:stroke fill;text-shadow:5px 6px 0 #0d3d10;white-space:nowrap}#sdn.ko{font-family:Jalnan2,sans-serif}#sdn.on{animation:sdn 1s ease-out forwards}@keyframes sdn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-6deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}}</style><script>/* 12-21 사장님 「협곡 건너 착지 후 코너 전·낭떠러지 입구에 SPEED DOWN(한글 감속) 만화풍 초록 1초」 */(()=>{const T=[(DOWN0-Math.round(42*KL)-20)*SEG,(GAPE+40)*SEG,(CLF0-25)*SEG],e=document.getElementById('sdn');e.textContent=LANG==='ko'?'감속':'SPEED DOWN';if(LANG==='ko')e.classList.add('ko');let pz=0;const f=()=>{const z=G.z;if(z<pz-SEG*5)pz=z;for(const t of T)if(pz<t&&z>=t){e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}pz=z;requestAnimationFrame(f);};requestAnimationFrame(f);})();</script></body></html>
