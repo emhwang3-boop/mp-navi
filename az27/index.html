@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="start"><div class="card"><h1 id="ttl"></h1><button class="go" id="go"></button></div></div>
 <div id="res"><div class="card"><div id="rh"></div><table id="rt"></table><button class="go" id="again"></button></div></div>
 <div id="rot"><span id="rotT"></span></div>
-<script>const IMV='1221tx';
+<script>const IMV='1221nl';
 "use strict";
 /* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -258,7 +258,7 @@ function step(dt){G.time+=dt;
  /* 높이: 땅을 따라가다 꼭대기에서 뜨면 떨어짐 */
  const ry=roadY(G.z),rvy=(ry-roadY(oz))/Math.max(dt,1e-4);
  if(G.air){G.cvy-=GRAV*dt;G.cy+=G.cvy*dt;if(G.cy<=ry){const imp=rvy-G.cvy;G.air=0;G.cy=ry;G.cvy=rvy;
-   const cl=G.z>GAPE*SEG-SEG&&G.z<GAPE*SEG+16000;if(cl?(Math.abs(steer)>0.6||Math.abs(G.px)>0.75):(imp>2600||(imp>1500&&(Math.abs(steer)>0.6||Math.abs(G.px)>0.75)))){rollover();return;}if(cl){G.v=Math.max(G.v*0.97,VMAX*0.8);FX.push({k:'shake',t:0});sfx('scrape',0.5);vib(60);note(TX.land||'',1);}if(imp>700){FX.push({k:'shake',t:0});sfx('scrape',0.4);vib(40);}}}
+   const cl=G.z>GAPE*SEG-SEG&&G.z<GAPE*SEG+16000;if(cl?(Math.abs(steer)>0.6||Math.abs(G.px)>0.75):(imp>2600||(imp>1500&&(Math.abs(steer)>0.6||Math.abs(G.px)>0.75)))){rollover();return;}if(cl){G.v=Math.max(G.v*0.97,VMAX*0.8);FX.push({k:'shake',t:0});sfx('scrape',0.5);vib(60);}if(imp>700){FX.push({k:'shake',t:0});sfx('scrape',0.4);vib(40);}}}
  else{const nvy=G.cvy-GRAV*(G.hang>0&&G.cvy<200?0.12:1)*dt;if(G.hang>0&&G.cvy<0)G.cvy*=0.9;if(G.cy+nvy*dt>ry+2&&rvy<G.cvy-200){G.air=1;G.cvy=G.cvy;G.cy+=G.cvy*dt;if(!G.jS&&G.z>(LIP-6)*SEG&&G.z<GAPE*SEG){G.jS=1;sfx('jump_sting',0.6);G.rkV=G.v;G.rkY=G.cvy;G.v*=0.4;G.rkT=RKWIN;G.rkF=0;G.rkP=0;G.rkPop=null;CS={t:0,P:[]};fireRocket(1);/* 12-19 사장님 「공중에 떠 있는 순간 로켓 버튼」 — 안 누르면 모자라 벼랑에 쾅 */}}else{G.cy=ry;G.cvy=rvy;}}
  G.fuel=Math.max(0,G.fuel-(gas*1.45+0.15)*dt);G.inv=Math.max(0,G.inv-dt);
  G.rl+=G.v*dt;
