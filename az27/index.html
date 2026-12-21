@@ -28,12 +28,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="top"><span id="info"></span></div><button id="clq" aria-label="?"></button><button id="clx" aria-label="✕"></button><div id="clhelp"><div id="clhb"></div></div>
-<div id="nt" class="nt"></div>
+<div id="nt" class="nt"></div><div id="sdn"></div>
 <div id="vid"><video id="iv" playsinline webkit-playsinline preload="auto" poster="vid/intro_poster.jpg?v=1219zc" src="vid/intro.mp4?v=1219zc"></video><button id="skip" type="button"></button></div>
 <div id="start"><div class="card"><h1 id="ttl"></h1><button class="go" id="go"></button></div></div>
 <div id="res"><div class="card"><div id="rh"></div><table id="rt"></table><button class="go" id="again"></button></div></div>
 <div id="rot"><span id="rotT"></span></div>
-<script>const IMV='1221fn';
+<script>const IMV='1221sd';
 "use strict";
 /* 12-19 아마존 레이싱 1편 — 운전석 시점(az27) · 사장님 「운전자 소년의 시점으로」 · 그림은 전부 나노바나나(tour_icons\topdown_1219\pov\raw · az26_raw) · 장비판은 az25d 그대로 */
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -531,4 +531,4 @@ $('clq').onclick=e=>{e.stopPropagation();$('clhb').innerHTML='<ul>'+azL(AZR.f).m
 $('clhelp').onclick=()=>{$('clhelp').className='';HELP=false;};
 $('clx').onclick=e=>{e.stopPropagation();if(EMB){postP({azFull:0});postP({clExit:1});}else{started=false;$('res').style.display='none';$('vid').style.display='none';try{$('iv').pause();}catch(_){}$('start').style.display='flex';}};
 $('skip').textContent=LANG==='ko'?'건너뛰기 ▶▶':'Skip ▶▶';$('skip').onclick=e=>{e.stopPropagation();$('vid').click();};
-</script></body></html>
+</script><style>#sdn{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.3) rotate(-6deg);z-index:30;pointer-events:none;opacity:0;font-family:Bangers,Jalnan2,sans-serif;font-size:min(15vw,120px);letter-spacing:.04em;color:#5BE33A;-webkit-text-stroke:5px #0d3d10;paint-order:stroke fill;text-shadow:5px 6px 0 #0d3d10;white-space:nowrap}#sdn.ko{font-family:Jalnan2,sans-serif}#sdn.on{animation:sdn 1s ease-out forwards}@keyframes sdn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-6deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}}</style><script>/* 12-21 사장님 「협곡 건너 착지 후 코너 전·낭떠러지 입구에 SPEED DOWN(한글 감속) 만화풍 초록 1초」 */(()=>{const T=[(GAPE+40)*SEG,(CLF0-25)*SEG],e=document.getElementById('sdn');e.textContent=LANG==='ko'?'감속':'SPEED DOWN';if(LANG==='ko')e.classList.add('ko');let pz=0;const f=()=>{const z=G.z;if(z<pz-SEG*5)pz=z;for(const t of T)if(pz<t&&z>=t){e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}pz=z;requestAnimationFrame(f);};requestAnimationFrame(f);})();</script></body></html>
