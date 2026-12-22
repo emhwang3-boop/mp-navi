@@ -22,12 +22,20 @@ function size(){W=Math.min(innerWidth,480);H=innerHeight-44;S=devicePixelRatio||
 size();addEventListener("resize",size);
 var nums,hit,shots,score,lines,splats,fly,drag,over;
 var N=5,L8=[];for(var q=0;q<N;q++){var rw=[],cl=[];for(var k=0;k<N;k++){rw.push(q*N+k);cl.push(k*N+q);}L8.push(rw,cl);}(function(){var d1=[],d2=[];for(var k=0;k<N;k++){d1.push(k*N+k);d2.push(k*N+N-1-k);}L8.push(d1,d2);})();
-function start(){nums=[];for(var i=0;i<N*N;i++)nums.push(1+Math.floor(Math.random()*9));hit=[];for(i=0;i<N*N;i++)hit.push(0);shots=10;score=0;tl0=0;fin=0;lines=[];splats=[];gifts=[];newWind();obsMsg='';fly=null;over=0;aimD=0;
+function start(){nums=[];for(var i=0;i<N*N;i++)nums.push(1+Math.floor(Math.random()*9));hit=[];for(i=0;i<N*N;i++)hit.push(0);shots=10;score=0;tl0=0;fin=0;AXU=0;AXG=0;XS=0;axHide();lines=[];splats=[];gifts=[];newWind();obsMsg='';fly=null;over=0;aimD=0;
  document.getElementById("msg").textContent="";document.getElementById("again").style.display="none";upd();}
 var TLIM=120,tl0=0,fin=0;function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}function tStart(){if(!tl0)tl0=Date.now();}
 function upd(){var r=Math.ceil(tLeft());document.getElementById("info").textContent=T("rem",{s:shots,p:score})+" · ⏱ "+Math.floor(r/60)+":"+("0"+r%60).slice(-2);}
-setInterval(function(){if(!over)upd();if(tl0&&!over&&!fin&&tLeft()<=0&&!fly&&!fuse){fin=1;finish();}},250);
-function finish(){over=1;try{parent.postMessage({cbEnd:1,sc:score,lv:lv},"*")}catch(e){}endS();flash(T("end",{p:score}),1);}
+setInterval(function(){if(!over)upd();if(tl0&&!over&&!fin&&tOut()&&!fly&&!fuse){fin=1;finish();}},250);
+/* 12-21 광고 보고 한 번 더 (부모 event.js 약속 pzAd/pzAdReq/pzAdRes) — 시간·공이 다 떨어진 판에서 1번: 공 1개(시간이 끝났으면 그 한 발만) · 쓴 판은 끝 메시지에 cont:1 */
+var PZA={on:0,t:{}},AXU=0,AXG=0,XS=0,AXW=null;
+function tOut(){return tl0&&tLeft()<=0&&XS!==1;}
+function axHide(){var b=document.getElementById("pzMore");if(b)b.remove();if(AXW){clearTimeout(AXW);AXW=null;}}
+function finish(){if(PZA.on&&!AXU&&PZA.t&&PZA.t.more){AXU=1;over=1;var b=document.createElement("button");b.id="pzMore";b.textContent=PZA.t.more;b.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:99;border:0;border-radius:16px;background:#FFD43B;color:#14183a;font-size:20px;font-weight:900;padding:14px 22px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;max-width:86vw";b.onclick=function(){b.disabled=true;if(AXW){clearTimeout(AXW);AXW=null;}try{parent.postMessage({pzAdReq:"more"},"*");}catch(e){axHide();finish0();}};document.body.appendChild(b);AXW=setTimeout(function(){axHide();finish0();},6000);return;}finish0();}
+addEventListener("message",function(e){var d=e.data||{};if(d.pzAd){PZA=d.pzAd;if(!PZA.on)axHide();}if(d.pzAdRes==="more"&&document.getElementById("pzMore")){axHide();if(d.ok){AXG=1;XS=(tl0&&tLeft()<=0)?1:0;axGrant();}else finish0();}});
+try{parent.postMessage({pzAdAsk:1},"*");}catch(e){}
+function axGrant(){if(!shots)shots=1;else if(XS===1)shots=Math.max(shots,1);fin=0;over=0;upd();}
+function finish0(){over=1;try{parent.postMessage({cbEnd:1,sc:score,lv:lv,cont:AXG?1:0},"*")}catch(e){}endS();flash(T("end",{p:score}),1);}
 function aimHit(p){var g=geo();if(!aimD)aimReset();var tx=g.cx+Math.cos(aimA)*aimD,ty=g.cy+Math.sin(aimA)*aimD,lm=aimLim(),hl=44+(aimD-lm.lo)/(lm.hi-lm.lo)*26,hx=g.cx-Math.cos(aimA)*hl,hy=g.cy-Math.sin(aimA)*hl;if(Math.hypot(p.x-tx,p.y-ty)<46||Math.hypot(p.x-hx,p.y-hy)<40||Math.hypot(p.x-g.cx,p.y-g.cy)<46)return true;var vx=tx-g.cx,vy=ty-g.cy,L2=vx*vx+vy*vy,k=Math.max(0,Math.min(1,((p.x-g.cx)*vx+(p.y-g.cy)*vy)/L2));return Math.hypot(p.x-(g.cx+vx*k),p.y-(g.cy+vy*k))<22;}
 cv.addEventListener("touchstart",function(e){if(fuse||fly||over||!shots)return;var t=e.touches[0],r=cv.getBoundingClientRect(),p={x:t.clientX-r.left,y:t.clientY-r.top};if(onSoldier(p)||aimHit(p))e.preventDefault();},{passive:false});
 cv.addEventListener("touchmove",function(e){if(drag)e.preventDefault();},{passive:false});
@@ -66,7 +74,7 @@ cv.addEventListener("pointermove",function(e){if(!drag)return;var p=pos(e),q=dra
  aimA=Math.max(-Math.PI+0.17,Math.min(-0.17,drag.a+(p.x-drag.s.x)*0.0035));aimD=Math.max(lim.lo,Math.min(lim.hi,drag.d+(p.y-drag.s.y)*1.2));
  if(Math.hypot(p.x-q.x,p.y-q.y)>6&&(!drag.lt||Date.now()-drag.lt>110)){drag.lt=Date.now();pull();}});
 addEventListener("pointerup",function(){drag=null;});
-function fire(){if(fuse||fly||over||!shots||(tl0&&tLeft()<=0))return;tStart();ac();if(!aimD)aimReset();var g=geo(),tx=g.cx+Math.cos(aimA)*aimD,ty=g.cy+Math.sin(aimA)*aimD,sp=g.cell*0.18*LV[lv][1];tx+=(Math.random()-0.5)*sp;ty+=(Math.random()-0.5)*sp;var wk=ws*g.cell*0.3*(aimD/220);tx+=Math.cos(wa)*wk;ty+=Math.sin(wa)*wk;
+function fire(){if(fuse||fly||over||!shots||tOut())return;if(XS===1)XS=2;tStart();ac();if(!aimD)aimReset();var g=geo(),tx=g.cx+Math.cos(aimA)*aimD,ty=g.cy+Math.sin(aimA)*aimD,sp=g.cell*0.18*LV[lv][1];tx+=(Math.random()-0.5)*sp;ty+=(Math.random()-0.5)*sp;var wk=ws*g.cell*0.3*(aimD/220);tx+=Math.cos(wa)*wk;ty+=Math.sin(wa)*wk;
  shots--;upd();hiss();fuse={t0:Date.now(),ang:aimA,tx:tx,ty:ty};}
 var fuse=null,lastAng=-Math.PI/2;
 var WR=[[0,1],[0.6,2],[1.2,3],[2,4]],wa=0,ws=0;function newWind(){var r=WR[lv];ws=r[0]+Math.random()*(r[1]-r[0]);wa=Math.random()*Math.PI*2;}
@@ -77,7 +85,7 @@ function land(x,y){if(lv>0&&OBS&&Math.abs(x-OBS.x)<OBS.h*0.45&&y>OBS.y-OBS.h-6&&
  splats.push({x:x,y:y,k:Math.random()<0.5?"splat1":"splat2",a:Math.random()*6.28,t:0});
  if(inb){var i=r*N+c;if(!hit[i]){hit[i]=1;L8.forEach(function(l,li){if(lines.indexOf(li)<0&&l.every(function(v){return hit[v];})){lines.push(li);var p=l.reduce(function(a,v){return a+nums[v];},0);score+=p;shots+=3;ding();gifts.push({t:0});setTimeout(giftS,350);flash(T('bingo',{p:p})+' · <img src="gift.png" style="height:30px;vertical-align:-6px"> '+T('ammo'));}});}}
  upd();if(!fin&&hit.filter(function(v){return v;}).length>=N*N){fin=1;var tb=Math.floor(tLeft());if(tb>0){score+=tb;upd();setTimeout(function(){ding();flash("⏱ +"+tb,1);},900);}setTimeout(finish,tb>0?2600:700);return;}   /* 12-10 다 맞히면 남은 1초당 1점 */
- if((!shots||(tl0&&tLeft()<=0))&&!fin){fin=1;setTimeout(finish,700);}}
+ if((!shots||tOut())&&!fin){fin=1;setTimeout(finish,700);}}
 var ft;function flash(s,keep){var m=document.getElementById("msg");m.innerHTML=s;clearTimeout(ft);if(!keep)ft=setTimeout(function(){m.textContent="";},1800);}
 document.getElementById("again").onclick=start;document.getElementById("again").textContent=T("again");
 function draw(){var g=geo();cx.clearRect(0,0,W,H);
