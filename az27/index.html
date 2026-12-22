@@ -69,7 +69,7 @@ function addRoad(en,ho,le,curve,dy){en=Math.round(en*KL);ho=Math.round(ho*KL);le
 function addLin(n,dy,curve){n=Math.round(n*KL);const y0=lastY();for(let k=1;k<=n;k++)addSeg(curve||0,y0+dy*k/n);}   /* 곧은 비탈 — 꼭대기에서 차가 뜸 */
 addRoad(30,60,30,0,0);addRoad(40,80,40,3,0);addRoad(40,60,40,-3,600);
 addRoad(40,90,40,6,0);addRoad(40,90,40,-6,0);addRoad(40,90,40,6,0);   /* 큰 S자 1 (약도에 뚜렷하게) */
-const HPN=215,RCa=45,RCb=82,RCc=128,RCd=166;const LOGI=S.length+Math.round(70*KL);addRoad(40,60,40,-5,900);const HP0=S.length;addLin(HPN,940);const HP1=S.length,HPE=Math.round(40*KL),HPK0=HP0+HPE+4,HPK1=HP1-HPE-4,LC0=HP0+RCa,LT0=HP0+RCb,LT1=HP0+RCc,LO1=HP0+RCd;for(let i=HP0;i<HP1;i++){const q=Math.min(1,Math.min(i-HP0,HP1-1-i)/HPE);S[i].hp=q*q*(3-2*q);if(i>=HPK0&&i<HPK1)S[i].hprg=1;}for(let i=LC0;i<LO1;i++){const q=i<LT0?(i-LC0)/(LT0-LC0):i<LT1?1:(LO1-i)/(LO1-LT1);S[i].lc=q*q*(3-2*q);}   /* 12-22 사장님 「롤러코스터 구간」 — 0~1초 곧은 하프파이프 → 1~2초 길이 휘며 바깥 벽이 말려 원통 → 2~3초 원통 안 한 바퀴(천장) → 3~4초 다시 벌어져 하프파이프·출구 */addLin(30,150);   /* 파이프 출구 뒤 평평한 오르막 약 0.5초 — 가운데로 돌아와 언덕 점프 준비 */   /* 12-22 사장님 「스케이트보드 시합의 하프파이프 — 왼쪽이든 오른쪽이든 벽을 타고 · 일정 속도(최고 속도 65%) 안 되면 바닥으로 떨어져 전복 · 가운데엔 마른 냇바닥 바위(부딪히면 충돌) · 입구 좌우 둔덕은 미끈하게 솟게」 — 입구 40·안쪽 80·출구 40칸(사장님 「길이는 늘려도 돼」) · 그림 나노바나나 pv_hpwall·pv_hprock */   /* 12-20 사장님 「직선에 회전 한 번 — 쓰러진 이끼 낀 거목 밑을 지나게」 → 12-20 「거목이 길 위로 비스듬히 쓰러져 있고 그 틈을 조준해 지나가는 게 핵심」(나노바나나 pv_logdiag, 들린 오른쪽 틈만 통과) */
+const HPN=215,RCa=45,RCb=82,RCc=128,RCd=166;const LOGI=S.length+Math.round(70*KL);addRoad(40,60,40,-5,900);addLin(60,-650);   /* 12-22 사장님 「가+나」 나) 입구 앞 곧은 내리막 도움닫기 약 1.2초 */const HP0=S.length;addLin(HPN,-380);   /* 가) 하프파이프는 살짝 내리막(옛 오르막 +940) — 뒤 구간은 높이가 이어 붙는 방식이라 그대로 */const HP1=S.length,HPE=Math.round(40*KL),HPK0=HP0+HPE+4,HPK1=HP1-HPE-4,LC0=HP0+RCa,LT0=HP0+RCb,LT1=HP0+RCc,LO1=HP0+RCd;for(let i=HP0;i<HP1;i++){const q=Math.min(1,Math.min(i-HP0,HP1-1-i)/HPE);S[i].hp=q*q*(3-2*q);if(i>=HPK0&&i<HPK1)S[i].hprg=1;}for(let i=LC0;i<LO1;i++){const q=i<LT0?(i-LC0)/(LT0-LC0):i<LT1?1:(LO1-i)/(LO1-LT1);S[i].lc=q*q*(3-2*q);}   /* 12-22 사장님 「롤러코스터 구간」 — 0~1초 곧은 하프파이프 → 1~2초 길이 휘며 바깥 벽이 말려 원통 → 2~3초 원통 안 한 바퀴(천장) → 3~4초 다시 벌어져 하프파이프·출구 */addLin(30,150);   /* 파이프 출구 뒤 평평한 오르막 약 0.5초 — 가운데로 돌아와 언덕 점프 준비 */   /* 12-22 사장님 「스케이트보드 시합의 하프파이프 — 왼쪽이든 오른쪽이든 벽을 타고 · 일정 속도(최고 속도 65%) 안 되면 바닥으로 떨어져 전복 · 가운데엔 마른 냇바닥 바위(부딪히면 충돌) · 입구 좌우 둔덕은 미끈하게 솟게」 — 입구 40·안쪽 80·출구 40칸(사장님 「길이는 늘려도 돼」) · 그림 나노바나나 pv_hpwall·pv_hprock */   /* 12-20 사장님 「직선에 회전 한 번 — 쓰러진 이끼 낀 거목 밑을 지나게」 → 12-20 「거목이 길 위로 비스듬히 쓰러져 있고 그 틈을 조준해 지나가는 게 핵심」(나노바나나 pv_logdiag, 들린 오른쪽 틈만 통과) */
 addLin(40,-1150);addRoad(20,30,30,0,0);   /* 오르막 → 언덕 점프 */
 const VINEI=S.length+Math.round(40*KL);addRoad(20,25,10,0,0);addRoad(12,34,12,-12,0);addRoad(20,20,20,0,0);   /* 12-19 사장님 「가시덩굴 대신 급커브 한 개」 — 헤어핀(S자보다 두 배 꺾임) */
 const BMP0=S.length;addRoad(30,80,30,-5,0);const BMP1=S.length;for(let i=BMP0;i<BMP1;i++){S[i].rough=0.7;S[i].bumpy=1;}addRoad(20,40,10,0,300);   /* 12-20 사장님 「요철길을 넣고 거기서 커브길」 — 울퉁불퉁 노면 위 왼쪽 커브(덜컹·진동·약간 감속) */
@@ -239,12 +239,12 @@ function choose(k){if(G.phase!=='gate')return;const p=PRICE[k];
 function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.ovPh=G.phase;G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
 /* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
 const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
-const HPV=0.65,HPC=0.80,LTH=Math.PI+HPF/HPW;   /* 12-22 원통 천장: 최고 속도 80% 밑이면 떨어짐 */
+const HPV=0.60,HPC=0.70,LTH=Math.PI+HPF/HPW;   /* 12-22 원통 천장: 최고 속도 80% 밑이면 떨어짐 */
 function lpProf(s,ph){return ph<=Math.PI?[s*(HPF+HPW*Math.sin(ph))*RWD,HPH*(1-Math.cos(ph))]:[s*(HPF-(ph-Math.PI)*HPW)*RWD,2*HPH];}   /* 원통 단면: 바닥(가운데 평평)→벽 반원→천장(평평) */
 function bxz(z){const a=(LC0-10)*SEG,b=(LO1+10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a),k=Math.sin(Math.PI*t);return 3600*k*k;}function bdz(z){const a=(LC0-10)*SEG,b=(LO1+10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a);return 3600*Math.PI/(b-a)*Math.sin(2*Math.PI*t);}   /* 3D 길 굽힘(한쪽으로 휘었다 돌아옴) */   /* 12-22 사장님 「65%로 하지」 — 벽 위에서 이 속도 밑이면 미끄러져 전복 */
 function hpStep(dt,h){if(G.air)return false;
  if(!G.lp&&G.z>=LT0*SEG&&G.z<(LT0+4)*SEG&&Math.abs(G.px)>HPF){G.lp={s:Math.sign(G.px),a0:Math.asin(hpU(G.px)),t:0,th:Math.asin(hpU(G.px))};G.lpF=1;}   /* 원통 들어서며 벽 위에 있으면 한 바퀴 시작 */
- if(G.lp){const L=G.lp,t=clamp((G.z-LT0*SEG)/((LT1-6-LT0)*SEG),0,1),th=L.a0+t*(2*LTH-2*L.a0),ph=th<=LTH?th:2*LTH-th;L.t=t;L.th=th;G.px=L.s*(HPF+0.5);G.hpSl=0;
+ if(G.lp){const L=G.lp,t=clamp((G.z-LT0*SEG)/((LT1-6-LT0)*SEG),0,1),th=L.a0+t*(2*LTH-2*L.a0),ph=th<=LTH?th:2*LTH-th;L.t=t;L.th=th;G.px=L.s*(HPF+0.5);G.hpSl=0;if(!G.gas||G.brk)G.v=Math.max(0,G.v-VMAX*0.6*dt);   /* 12-22 사장님 「가」 — 원통 안에서 가속 떼면(브레이크 포함) 빠르게 감속 → 넘어가다 떨어짐 */
   if(G.inv<=0){if(ph<Math.PI/2&&G.v<VMAX*HPV){G.lp=0;G.hpR=1;rollover();return true;}if(ph>=Math.PI/2&&G.v<VMAX*HPC){G.lp=0;G.hpR=1;G.px=0;crash();return true;}}   /* 벽은 65%, 천장은 80% 밑이면 실패 */
   if(t>=1){G.px=-L.s*(HPF+HPW*Math.sin(L.a0));G.lp=0;G.lpF=-1;G.hpRA=Math.sign(G.px)*hpAng(G.px,1)*0.8;}return false;}const a=Math.abs(G.px),lim=lerp(1.5,HPF+HPW*0.92,h);if(a>lim){G.px=Math.sign(G.px)*lim;G.v-=G.v*0.8*dt;}   /* 벽 꼭대기 넘어가지 못함(긁히며 감속) */
  if(h>0.5&&a>HPF){G.px-=Math.sign(G.px)*0.3*hpU(G.px)*dt;   /* 벽 기울기만큼 아래로 끌림 — 핸들로 버텨야 */
@@ -264,7 +264,7 @@ function step(dt){G.time+=dt;
  if(G.phase!=='drive'&&G.phase!=='gate'&&G.phase!=='nofuel')return;
  if(G.phase==='gate')gas=0;if(G.air&&G.jS&&!G.rkF)gas=0;if(G.fuel<=0)gas=0;
  if(AUTO&&G.gear!=='D'){G.gear='D';G.gBl=0;}const gr=G.gear||'D',VR=VMAX*VREV;let pb=brk;if(gr==='P')pb=1;   /* P=주차(못 감)·R=후진·N=바퀴에 힘 없음·D=주행 */
- const drv=gr==='D'?gas*ACC*(1-G.v/VMAX):gr==='R'?-gas*ACC*0.6*Math.max(0,1-Math.max(0,-G.v)/VR):0;
+ G.gas=gas;const drv=gr==='D'?gas*ACC*(1-G.v/VMAX):gr==='R'?-gas*ACC*0.6*Math.max(0,1-Math.max(0,-G.v)/VR):0;
  const slope=(seg.p2.y-seg.p1.y)/SEG;
  G.v+=(drv-pb*BRK*Math.sign(G.v)-DRAG*G.v-(G.air?0:slope*260))*dt;if(pb&&Math.abs(G.v)<8)G.v=0;G.v=clamp(G.v,gr==='R'?-VR*1.05:0,VMAX*1.1);
  const dx=dt*2*(spO(G.z)>0.05?Math.max(sp,0.45):sp);   /* 갈림길에선 느려도 핸들이 먹게 */if(!G.air){G.px+=steer*dx;G.px-=dx*sp*seg.curve*CENT;}
