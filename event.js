@@ -2552,11 +2552,11 @@ function pzSync(){ var b=document.getElementById("pzNoAd"); if(b&&(!ANDAPP||pzPr
 /* 지도 세 게임(머니퍼즐·세계/한국 보물상자) — 힌트를 다 본 뒤 「힌트 하나 더」(이웃 나라 등) · 한 문제에 1번 */
 function pzMapAh(){ if(!pzRwOn()) return; var g=MODE==="thunt"?"th":MODE==="wt"?"wt":MODE==="mp"?"mp":""; if(!g) return; var m=document.getElementById("evMode"); if(!m) return;
   var hb=m.querySelector(g==="mp"?"#mpHb":"#evThN"), hh=m.querySelector("#evThH"); if(!hb||!hh) return; var f=hh.firstElementChild, key=g+"|"+(f?f.textContent:"");
-  var a=PZAH[g]; if(a&&a.k===key&&a.tx&&!hh.querySelector(".pzahl")){ var d=document.createElement("div"); d.className="pzahl"; d.style.cssText="font-weight:800;font-size:15px;color:#4B5AFD;margin-top:3px"; d.textContent=a.tx; hh.appendChild(d); }
+  var a=PZAH[g]; if(a&&a.k===key&&a.tx&&!hh.querySelector(".pzahl")){ var d=document.createElement("div"); d.className="pzahl"; d.style.cssText="font-weight:800;font-size:15px;color:#4B5AFD;margin-top:3px"; d.textContent=(hh.children.length+1)+". "+a.tx;   /* 12-23 사장님 「6번째 힌트」 — 앞 힌트들처럼 번호(세계 6. · 한국 11.) */ hh.appendChild(d); }
   var ex=m.querySelector("#pzAh"); if(!hb.disabled||(a&&a.k===key)){ if(ex) ex.remove(); return; } if(ex) return;
   var b=document.createElement("button"); b.type="button"; b.id="pzAh"; b.style.cssText="border:0;background:#2f9e44;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;font-family:inherit"; if(pzPrem()) b.textContent=pzRwT("hint"); else { b.style.whiteSpace="pre-line"; b.style.lineHeight="1.25"; b.style.borderRadius="14px"; b.textContent=L(PZADP).replace(/\s*·?\s*\{x\}\s*$/,"")+"\n"+L(PZRW.hint); }   /* 12-23 사장님 「두 줄로 — 광고 보고 / 힌트 하나 더」 */ hb.parentNode.insertBefore(b,hb.nextSibling);
-  b.onclick=function(){ b.disabled=true; pzRew(function(ok){ if(!ok){ b.remove(); PZAH[g]={k:key}; return; }
-    post("/npg/"+g+"/adhint",{sess:sess(),l:lg()}).then(function(j){ b.remove(); var ah=j&&j.ok&&j.ah; if(!ah||!ah.nm){ PZAH[g]={k:key}; if(!(j&&j.err==="hint")) toast(L(T.err),"#e8322f"); return; }
+  b.onclick=function(){ b.disabled=true; pzRew(function(ok){ if(!ok){ b.disabled=false; toast(L(PZT.fail),"#1d1d1f"); return; }   /* 12-23 광고를 끝까지 안 봤거나 못 불러오면 단추를 남겨 다시 볼 수 있게(전엔 말없이 사라짐) */
+    post("/npg/"+g+"/adhint",{sess:sess(),l:lg()}).then(function(j){ b.remove(); var ah=j&&j.ok&&j.ah; if(!ah||!ah.nm){ PZAH[g]={k:key}; toast(L(T.err),"#e8322f"); return; }
       PZAH[g]={k:key,tx:L(g==="th"?PZT.xh:PZT.nb).replace("{n}",ah.nm)}; fxSnd("hint"); pzMapAh(); }).catch(function(){ b.disabled=false; toast(L(T.err),"#e8322f"); }); }); }; }
 function pzLoginTick(){ if(!GM) return; var s=lsess(); if(s!==PZLS){ var was=PZLS; PZLS=s; if(was!==null||s) pzPremChk().then(function(){ pzRebind(); pzBcast(); if(PZWANT&&s){ PZWANT=0; if(!pzPrem()&&ANDAPP) pzPremOpen(); } }); }
   pzBan(pzBanWant()); pzSync(); try{ pzMapAh(); }catch(e){} }
