@@ -190,7 +190,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});},true);
 function loop(n,v){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];s.loop=true;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();return{s,g};}
 function sfx(n,v=1){if(!AC||!SB[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();}
-function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+function vib(p){try{if(localStorage.getItem('pz_vib')==='0')return;navigator.vibrate&&navigator.vibrate(p);}catch(e){}}   /* 12-23 사장님 「진동 스위치 작동 안 함」 — ☰ 진동 끔(pz_vib=0)을 따름 */
 /* ── 조작 자리(three2 그대로) ── */
 const TOPH=36;
 function brkR(){const h=H*0.18,w=h*194/204,g=gasR();return{x:g.x-H*0.05-w,y:H*0.95-h,w,h};}   /* 12-19 사장님 「브레이크는 가속 옆, 왼쪽엔 좌우 화살표」 */
