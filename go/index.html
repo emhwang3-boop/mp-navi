@@ -132,7 +132,7 @@ function sfx(k,dl){window.SFXLOG&&SFXLOG.push(k);if(!sndOn())return;try{var a=sA
 addEventListener("pointerdown",function(){var a=sAC();if(a&&a.state==="suspended")a.resume();for(var k in SBUF){var x=SBUF[k];if(a&&x&&!x.duration&&!x._d){x._d=1;(function(k){a.decodeAudioData(x.slice(0),function(b){SBUF[k]=b;});})(k);}}},true);
 function endSfx(o){if(/^(win|tWin|lWin)$/.test(o))sfx("win",0.25);else if(/^(lose|tLose)$/.test(o))sfx("lose",0.25);}
 /* 12-13 사장님 힌트 — 컴퓨터 대국만 한 판 3번(모든 단계) · 전문가 엔진(웹워커)이 내 차례 최선 수를 찾아 그 자리에 빨간 네 모서리(⌜⌝⌞⌟) 깜빡임 · 돌 놓을 때까지 · 돌은 직접 놓아야 함 · 점수 영향 없음 */
-var HW=null,HID=0;function hLeft(){return Math.max(0,3-(G.hn||0));}
+var HW=null,HID=0;function hLeft(){return Math.max(0,3+(G.hx||0)-(G.hn||0));}
 function hint(){if(!G||G.over||G.mode!==0||G.turn!==G.me||hLeft()<=0||G.hBusy)return;G.hn=(G.hn||0)+1;G.hBusy=1;var g=G,b=G.b.slice(),id=++HID;paint();
   var got=function(i){if(G!==g||id!==HID)return;g.hBusy=0;if(!g.over&&g.turn===g.me&&i>=0&&!g.b[i]){g.hint=i;zShow(i);}paint();};
   try{if(!HW){HW=new Worker("engine.js?v=1213gs");HW.onerror=function(){HW=null;};}HW.onmessage=function(e){var d=e.data;if(d&&d.id===HID)got(d.i);};HW.postMessage({b:b,p:g.me,lv:3,id:id});}catch(e){setTimeout(function(){got(GE.choose(b,g.me,3));},30);}}
@@ -146,16 +146,21 @@ function comMove(){var tk=++TOK,b=G.b.slice(),p=G.turn,t=Date.now();
   var done=function(i){if(tk!==TOK||!G||G.over)return;var w=Math.max(0,450-(Date.now()-t));setTimeout(function(){if(tk!==TOK||!G||G.over)return;if(G.b[i])i=G.b.indexOf(0);place(i,p);},w);};
   try{if(!WK){WK=new Worker("engine.js?v=1213gs");WK.onmessage=function(e){var d=e.data;if(d&&d.id===WID&&WK._cb){var f=WK._cb;WK._cb=null;f(d.i);}};WK.onerror=function(){WK=null;};}
     WID++;WK._cb=done;WK.postMessage({b:b,p:p,lv:G.lv,id:WID});}catch(e){setTimeout(function(){done(GE.choose(b,p,G.lv));},30);}}
-function unLeft(){return G.lv>=2?Math.max(0,3-(G.un||0)):99;}   /* 12-13 사장님 고급·전문가 무르기 한 판 3번 · 초급·중급 무제한 */
+function unLeft(){return G.lv>=2?Math.max(0,3+(G.ux||0)-(G.un||0)):99;}
+/* 12-21 안드로이드 앱 보상형 — 힌트 3개·무르기(고급 이상) 다 쓰면 그 판에 1번씩 광고 보고 +1 · 쓴 것마다 기록 수 +3(벌칙) · 부모 event.js 가 광고·구독 처리 */
+var PZA={on:0,prem:0,t:{},wait:""};try{parent.postMessage({pzAdAsk:1},"*");}catch(e){}
+addEventListener("message",function(e){var d=e.data||{};if(d.pzAd){PZA.on=+d.pzAd.on||0;PZA.prem=+d.pzAd.prem||0;PZA.t=d.pzAd.t||{};if(G)paint();return;}if(d.pzAdRes){var k=d.pzAdRes;PZA.wait="";if(G&&!G.over&&G.mode===0){if(k==="hint"){G.hxU=1;if(d.ok)G.hx=1;}else if(k==="undo"){G.uxU=1;if(d.ok)G.ux=1;}}if(G)paint();}});
+function adCan(k){return PZA.on&&G&&!G.over&&G.mode===0&&(k==="hint"?(!G.hxU&&hLeft()<=0):(G.lv>=2&&!G.uxU&&unLeft()<=0));}
+function adAsk(k){if(!adCan(k)||PZA.wait)return;PZA.wait=k;paint();try{parent.postMessage({pzAdReq:k},"*");}catch(e){PZA.wait="";}}   /* 12-13 사장님 고급·전문가 무르기 한 판 3번 · 초급·중급 무제한 */
 function undo(){if(!G||G.over||G.mode!==0||G.turn!==G.me||G.hist.length<2||unLeft()<=0||G.hBusy)return;G.hint=-1;G.un=(G.un||0)+1;TOK++;for(var k=0;k<2;k++){var i=G.hist.pop();G.b[i]=0;}G.last=G.hist.length?G.hist[G.hist.length-1]:-1;G.t0=G.hist.length?Date.now():0;G.started=G.hist.length?1:0;paint();}
 function timeOut(){if(!G||G.over)return;end(G.turn===G.me?"tLose":"tWin");}
-function end(why){G.over=why;endSfx(why);G.t0=0;TOK++;paint();if(G.mode===0){var w=why==="win"||why==="tWin"?1:why==="draw"?-1:0;try{parent.postMessage({goEnd:1,m:0,lv:G.lv,win:w,mv:moves(G.me)},"*");}catch(e){}}}
+function end(why){G.over=why;endSfx(why);G.t0=0;TOK++;paint();if(G.mode===0){var w=why==="win"||why==="tWin"?1:why==="draw"?-1:0;var _ad=(G.hx||0)+(G.ux||0);try{parent.postMessage(_ad?{goEnd:1,m:0,lv:G.lv,win:w,mv:moves(G.me)+3*_ad,ad:1}:{goEnd:1,m:0,lv:G.lv,win:w,mv:moves(G.me)},"*");}catch(e){}}}
 function endTxt(){var o=G.over;if(o==="win")return tr("win",{n:moves(G.me)});return tr(o);}
 
 function paint(){modes();whoPaint();draw();clockPaint();var m=$("msg"),p=$("panel"),h="";m.className="";
   if(MODE===0){if(G.over){m.textContent=endTxt();if(/lose|tLose/.test(G.over))m.className="bad";h=EMB?'':'<div class="btns"><button type="button" id="bNx">'+esc(tr("again"))+'</button></div>';}
-    else{m.textContent=G.turn===G.me?tr("tMe"):tr("tCom");var ul=unLeft();h='<div class="btns"><button type="button" class="w" id="bUn"'+(G.turn===G.me&&G.hist.length>=2&&ul>0?'':' disabled')+'>'+esc(tr("undo"))+(G.lv>=2?' ('+ul+')':'')+'</button><button type="button" class="w" id="bHt"'+(G.turn===G.me&&hLeft()>0&&!G.hBusy?'':' disabled')+'>💡 '+esc(tr("hint"))+' ('+hLeft()+')</button></div>';}
-    p.innerHTML=h;if($("bNx"))$("bNx").onclick=newGame;if($("bUn"))$("bUn").onclick=undo;if($("bHt"))$("bHt").onclick=hint;}
+    else{m.textContent=G.turn===G.me?tr("tMe"):tr("tCom");var ul=unLeft(),aU=adCan("undo")&&PZA.t.undo,aH=adCan("hint")&&PZA.t.hint;h='<div class="btns">'+(aU?'<button type="button" class="w" id="bUa"'+(PZA.wait?' disabled':'')+'>'+esc(PZA.t.undo)+'</button>':'<button type="button" class="w" id="bUn"'+(G.turn===G.me&&G.hist.length>=2&&ul>0?'':' disabled')+'>'+esc(tr("undo"))+(G.lv>=2?' ('+ul+')':'')+'</button>')+(aH?'<button type="button" class="w" id="bHa"'+(PZA.wait||G.turn!==G.me?' disabled':'')+'>💡 '+esc(PZA.t.hint)+'</button>':'<button type="button" class="w" id="bHt"'+(G.turn===G.me&&hLeft()>0&&!G.hBusy?'':' disabled')+'>💡 '+esc(tr("hint"))+' ('+hLeft()+')</button>')+'</div>';}
+    p.innerHTML=h;if($("bNx"))$("bNx").onclick=newGame;if($("bUn"))$("bUn").onclick=undo;if($("bHt"))$("bHt").onclick=hint;if($("bUa"))$("bUa").onclick=function(){adAsk("undo");};if($("bHa"))$("bHa").onclick=function(){adAsk("hint");};}
   else mpPanel(m,p);
   setTimeout(postH,0);}
 
