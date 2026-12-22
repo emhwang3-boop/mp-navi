@@ -233,7 +233,7 @@ function choose(k){if(G.phase!=='gate')return;const p=PRICE[k];
  if(G.coins<p){note(TX.poor);failOne(TX.poor);return;}G.coins-=p;BOARD.big=false;
  if(k===RULE.star||RULE.ok.includes(k)){G.phase='cross';G.cross={k,t:0,z0:G.z,z1:CROSSZ,star:k===RULE.star};sfx(ESND[k],0.7);if(G.cross.star)G.coins+=20;}
  else{sfx(ESND[k]||'arm',0.5);G.ans=RULE.star;G.ansT=2.5;if(!failOne(TX.wrong,true)){note(TX.wrong);setTimeout(()=>{if(G&&G.phase==='gate')note(TX.ans+TX.eq[RULE.star]);},1000);}}}
-function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
+function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.ovPh=G.phase;G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
 /* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
 const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
 const inGorge=()=>G.z>CANZ0&&G.z<UPZ+SEG*6;   /* 협곡~굴다리 */
@@ -507,14 +507,20 @@ function update(dt){if(G.phase==='gate'){G.gT=(G.gT||0)+dt;if(G.gT>0.7){G.gT=0;c
  grvStep(dt);if(G.phase==='fall'){G.fT+=dt;G.cvy-=GRAV*0.7*dt;G.cy+=G.cvy*dt;G.px-=dt*(0.8+G.fT);G.z+=G.fv*VW*dt*Math.max(0,0.6-G.fT*0.4);if(G.fT>=1.8){if(!failOne(TX.fall||TX.crash,true)){note((TX.fall||'')+' · '+TX.fail.replace('{n}',G.fails),1.5);G.clfR=1;respawn(0);}}}   /* 낭떠러지 추락 — 기울며 떨어진 뒤 실패 1회 */
  if(G.phase==='crash'){G.cT-=dt;G.wT+=dt;if(G.cT<=0){G.phase='drive';if(!G.keepPx)G.px=0;G.keepPx=0;G.inv=1;}}
  if(G.phase==='roll'){G.rT+=dt;G.z+=G.v*VW*dt*Math.max(0,1-G.rT);G.v*=Math.pow(0.2,dt);if(G.rT>=1.6){if(!failOne(G.rPud?TX.pud:TX.roll,true)){note((G.rPud?TX.pud+' · ':'')+TX.fail.replace('{n}',G.fails));respawn(1200);}}}
- if(G.phase==='over'||G.phase==='fin'){G.endT-=dt;if(G.phase==='fin'){G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt;G.cy=roadY(G.z);}if(G.endT<=0&&!G.shown){G.shown=1;showRes(G.phase==='fin');}}
+ if(G.phase==='over'||G.phase==='fin'){G.endT-=dt;if(G.phase==='fin'){G.v*=Math.pow(0.3,dt);G.z+=G.v*VW*dt;G.cy=roadY(G.z);}if(G.endT<=0&&!G.shown){G.shown=1;showRes(G.phase==='fin');if(G.phase==='over')pzOffer();}}
  G.ansT=Math.max(0,G.ansT-dt);if(VINE.cut)VINE.ct=Math.min(1,VINE.ct+dt*1.2);
  skyX+=segAt(G.z).curve*(G.v/VMAX)*dt*0.012;
  for(const f of FX)f.t+=dt*(f.k==='+'?0.9:1);FX=FX.filter(f=>f.t<1);}
+/* 12-21 보상형 이어하기(안드로이드 앱·유료판만, 부모 event.js 가 pzAd.on 을 줌) — 실패 3번으로 끝난 판에서 1번: 실패한 자리에서 다시 달림(시간은 그대로 흐름) · 쓴 판은 azEnd 에 cont:1 */
+let PZAD={on:0,t:{}};
+function pzOffer(){const o=$('pzCont');if(o)o.remove();if(!PZAD.on||G.adU||parent===window)return;const b=document.createElement('button');b.id='pzCont';b.className='go';b.type='button';b.textContent=PZAD.t.cont||'+1';b.style.cssText='display:block;margin:10px auto 0;background:#2f9e44;color:#fff;font-weight:900;font-size:18px;border:0;border-radius:14px;padding:12px 18px;width:auto;cursor:pointer';b.onclick=()=>{b.disabled=true;try{parent.postMessage({pzAdReq:'cont'},'*');}catch(e){b.remove();}};const c=document.querySelector('#res .card');if(c)c.appendChild(b);}
+function pzCont(){const b=$('pzCont');if(b)b.remove();if(!G||G.phase!=='over'||G.adU)return;G.adU=1;G.fails=2;G.shown=0;G.endT=0;$('res').style.display='none';const ph=G.ovPh;if(ph==='fall')G.clfR=1;respawn(ph==='roll'?1200:0);}
+window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||e.source!==parent)return;if(d.pzAd){PZAD={on:d.pzAd.on?1:0,t:d.pzAd.t||{}};if(!PZAD.on){const b=$('pzCont');if(b)b.remove();}}if(d.pzAdRes==='cont'){if(d.ok)pzCont();else{const b=$('pzCont');if(b)b.remove();}}});
+try{if(parent!==window)parent.postMessage({pzAdAsk:1},'*');}catch(e){}
 function fmtT(t){const d=Math.round(t*10),m=Math.floor(d/600),r=(d%600)/10;return m+':'+(r<10?'0':'')+r.toFixed(1);}
 function showRes(win){$('nt').classList.remove('on');clearTimeout(note.t);$('rh').innerHTML='<img class="wimg" src="img/w_'+LANG+'_'+(win?'ok':'fail')+'.webp" alt="">';
  $('rt').innerHTML=win?'<tr><td colspan="2" style="text-align:center;font-size:40px;font-weight:900;color:#3F51B5;font-family:var(--nf)">⏱ '+fmtT(G.time)+'</td></tr><tr><td>'+TX.fails+'</td><td>'+G.fails+'/3</td></tr>':'<tr><td colspan="2" style="text-align:center">'+TX.fails+' 3/3</td></tr>';$('res').style.display='flex';
- if(win){const t=Math.round(G.time*10);try{if(parent!==window)parent.postMessage({azEnd:1,t,sc:Math.max(1,36000-t),lv:3},'*');}catch(e){}try{const k='az_best_'+EP,b=+localStorage.getItem(k)||0;if(!b||t<b)localStorage.setItem(k,String(t));}catch(e){}}}
+ if(win){const t=Math.round(G.time*10);try{if(parent!==window)parent.postMessage({azEnd:1,t,sc:Math.max(1,36000-t),lv:3,cont:G.adU?1:0},'*');}catch(e){}try{const k='az_best_'+EP,b=+localStorage.getItem(k)||0;if(!b||t<b)localStorage.setItem(k,String(t));}catch(e){}}}
 /* ── 시작: 인트로 영상(눌러서 건너뛰기) → 출발선 ── */
 $('ttl').textContent='🏁 '+TX.title;$('go').innerHTML='<img class="wimg" src="img/w_'+LANG+'_start.webp" alt="start">';$('again').innerHTML='<img class="wimg" src="img/w_'+LANG+'_retry.webp" alt="retry">';$('rotT').textContent=TX.rot;
 function begin(){newGame();started=true;fanP=0;}
@@ -532,7 +538,7 @@ function azCard(){const c=document.querySelector('#start .card');let u=c.querySe
 azCard();if(Q.has('go'))setTimeout(()=>$('go').onclick(),300);
 document.querySelector('#start .card').style.cursor='pointer';document.querySelector('#start .card').onclick=()=>$('go').onclick();   /* 12-19 사장님 「흰 사각형 아무 데나 눌러도 시작」 */
 $('go').onclick=e=>{if(e)e.stopPropagation();initAudio();$('start').style.display='none';try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}if(Q.has('shot'))begin();else intro();};
-$('again').onclick=()=>{$('res').style.display='none';begin();};
+$('again').onclick=()=>{const _pb=$('pzCont');if(_pb)_pb.remove();$('res').style.display='none';begin();};
 if(Q.has('shot')){$('start').style.display='none';begin();}
 window.__ready=true;requestAnimationFrame(frame);
 
