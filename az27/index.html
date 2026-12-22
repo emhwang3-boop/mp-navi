@@ -69,7 +69,7 @@ function addRoad(en,ho,le,curve,dy){en=Math.round(en*KL);ho=Math.round(ho*KL);le
 function addLin(n,dy,curve){n=Math.round(n*KL);const y0=lastY();for(let k=1;k<=n;k++)addSeg(curve||0,y0+dy*k/n);}   /* 곧은 비탈 — 꼭대기에서 차가 뜸 */
 addRoad(30,60,30,0,0);addRoad(40,80,40,3,0);addRoad(40,60,40,-3,600);
 addRoad(40,90,40,6,0);addRoad(40,90,40,-6,0);addRoad(40,90,40,6,0);   /* 큰 S자 1 (약도에 뚜렷하게) */
-const HPN=215,RCa=45,RCb=82,RCc=128,RCd=166;const LOGI=S.length+Math.round(70*KL);addRoad(40,60,40,-5,900);addLin(60,-650);   /* 12-22 사장님 「가+나」 나) 입구 앞 곧은 내리막 도움닫기 약 1.2초 */const HP0=S.length;addLin(HPN,-380);   /* 가) 하프파이프는 살짝 내리막(옛 오르막 +940) — 뒤 구간은 높이가 이어 붙는 방식이라 그대로 */const HP1=S.length,HPE=Math.round(40*KL),HPK0=HP0+HPE+4,HPK1=HP1-HPE-4,LC0=HP0+RCa,LT0=HP0+RCb,LT1=HP0+RCc,LO1=HP0+RCd;for(let i=HP0;i<HP1;i++){const q=Math.min(1,Math.min(i-HP0,HP1-1-i)/HPE);S[i].hp=q*q*(3-2*q);if(i>=HPK0&&i<HPK1)S[i].hprg=1;}for(let i=LC0;i<LO1;i++){const q=i<LT0?(i-LC0)/(LT0-LC0):i<LT1?1:(LO1-i)/(LO1-LT1);S[i].lc=q*q*(3-2*q);}   /* 12-22 사장님 「롤러코스터 구간」 — 0~1초 곧은 하프파이프 → 1~2초 길이 휘며 바깥 벽이 말려 원통 → 2~3초 원통 안 한 바퀴(천장) → 3~4초 다시 벌어져 하프파이프·출구 */addLin(30,150);   /* 파이프 출구 뒤 평평한 오르막 약 0.5초 — 가운데로 돌아와 언덕 점프 준비 */   /* 12-22 사장님 「스케이트보드 시합의 하프파이프 — 왼쪽이든 오른쪽이든 벽을 타고 · 일정 속도(최고 속도 65%) 안 되면 바닥으로 떨어져 전복 · 가운데엔 마른 냇바닥 바위(부딪히면 충돌) · 입구 좌우 둔덕은 미끈하게 솟게」 — 입구 40·안쪽 80·출구 40칸(사장님 「길이는 늘려도 돼」) · 그림 나노바나나 pv_hpwall·pv_hprock */   /* 12-20 사장님 「직선에 회전 한 번 — 쓰러진 이끼 낀 거목 밑을 지나게」 → 12-20 「거목이 길 위로 비스듬히 쓰러져 있고 그 틈을 조준해 지나가는 게 핵심」(나노바나나 pv_logdiag, 들린 오른쪽 틈만 통과) */
+const HPN=215,RCa=45,RCb=82,RCc=128,RCd=166;const LOGI=S.length+Math.round(70*KL);addRoad(40,60,40,-5,900);addLin(30,-650);   /* 12-22 사장님 「가+나」 나) 입구 앞 곧은 내리막 도움닫기 약 1.2초 */const HP0=S.length;addLin(HPN,-380);   /* 가) 하프파이프는 살짝 내리막(옛 오르막 +940) — 뒤 구간은 높이가 이어 붙는 방식이라 그대로 */const HP1=S.length,HPE=Math.round(40*KL),HPK0=HP0+HPE+4,HPK1=HP1-HPE-4,LC0=HP0+RCa,LT0=HP0+RCb,LT1=HP0+RCc,LO1=HP0+RCd;for(let i=HP0;i<HP1;i++){const q=Math.min(1,Math.min(i-HP0,HP1-1-i)/HPE);S[i].tb=1;}   /* 12-22 사장님 「하프파이프 말고 그냥 동그란 터널 — 안에서 S자로 휘어지며 나옴 · 개울 없애고 흙바닥 · 바닥에 거대한 흙덩어리(피하려면 옆벽)」 */for(let i=LC0;i<LO1;i++){const q=i<LT0?(i-LC0)/(LT0-LC0):i<LT1?1:(LO1-i)/(LO1-LT1);S[i].lc=q*q*(3-2*q);}   /* 12-22 사장님 「롤러코스터 구간」 — 0~1초 곧은 하프파이프 → 1~2초 길이 휘며 바깥 벽이 말려 원통 → 2~3초 원통 안 한 바퀴(천장) → 3~4초 다시 벌어져 하프파이프·출구 */addLin(30,150);   /* 파이프 출구 뒤 평평한 오르막 약 0.5초 — 가운데로 돌아와 언덕 점프 준비 */   /* 12-22 사장님 「스케이트보드 시합의 하프파이프 — 왼쪽이든 오른쪽이든 벽을 타고 · 일정 속도(최고 속도 65%) 안 되면 바닥으로 떨어져 전복 · 가운데엔 마른 냇바닥 바위(부딪히면 충돌) · 입구 좌우 둔덕은 미끈하게 솟게」 — 입구 40·안쪽 80·출구 40칸(사장님 「길이는 늘려도 돼」) · 그림 나노바나나 pv_hpwall·pv_hprock */   /* 12-20 사장님 「직선에 회전 한 번 — 쓰러진 이끼 낀 거목 밑을 지나게」 → 12-20 「거목이 길 위로 비스듬히 쓰러져 있고 그 틈을 조준해 지나가는 게 핵심」(나노바나나 pv_logdiag, 들린 오른쪽 틈만 통과) */
 addLin(40,-1150);addRoad(20,30,30,0,0);   /* 오르막 → 언덕 점프 */
 const VINEI=S.length+Math.round(40*KL);addRoad(20,25,10,0,0);addRoad(12,34,12,-12,0);addRoad(20,20,20,0,0);   /* 12-19 사장님 「가시덩굴 대신 급커브 한 개」 — 헤어핀(S자보다 두 배 꺾임) */
 const BMP0=S.length;addRoad(30,80,30,-5,0);const BMP1=S.length;for(let i=BMP0;i<BMP1;i++){S[i].rough=0.7;S[i].bumpy=1;}addRoad(20,40,10,0,300);   /* 12-20 사장님 「요철길을 넣고 거기서 커브길」 — 울퉁불퉁 노면 위 왼쪽 커브(덜컹·진동·약간 감속) */
@@ -150,7 +150,7 @@ for(let i=CLF0-30;i<CLF1+12;i++){const c=S[i].clf||0,e=lerp(1.6,CLW+0.06,c),k=['
   {const G2=[null,'pv_ag_flood','pv_ag_under','pv_ag_palm','pv_ag_river'][k];if(G2&&i%5===0)for(const sd of[-1,1]){const h=zh(i*2.9+sd*13);if(h<0.55)s.sp.push({k:G2,off:sd*(1.9+h*8),w:DECW[G2]*(0.55+zh(i+sd)*0.5),flip:zh(i*1.3+sd)<0.5});}}}   /* 구간 띠 풀(나노바나나) */
  [1200,1640].forEach(i=>{S[i].sp=S[i].sp.filter(d=>d.off>0||d.off<-2.6);S[i].sp.push({k:'pv_zreeds',off:-1.75,w:460},{k:'pv_zheron',off:-1.4,w:260});});}   /* 12-20 사장님 「백로가 거인 새 같다·자주 나와 이상」 — 습지 구간에 딱 두 번, 갈대 옆, 실제 크기(약 1m) */   /* 12-20 사장님 「셋 다 고쳐」 — 구간마다 옛 꽃덤불·둥근 관목·나무를 크게 줄이고 그 구간 그림으로, 먼 배경이 틈으로 보이게 길가를 솎음(출발 밀림·낭떠러지 길은 그대로) */
 for(let i=CLF1;i<CLF1+CLX;i++)S[i].sp=S[i].sp.filter(d=>d.hill||d.off>-2.1&&d.off<3.1);for(let i=CLF0-75;i<CLF1+CLX;i++){if(i>=CLF0&&i<CLF1)continue;const e=i<CLF1?1.45:lerp(1.65,2.2,clamp((i-CLF1)/12,0,1));S[i].sp=S[i].sp.filter(d=>d.hill||d.off>=0||-d.off+(d.w||0)*0.35/RWD<e);}   /* 12-20 낭떠러지 입구·출구 왼쪽: 땅 띠 밖(계곡 허공)에 걸친 꽃·나무 없앰 */   /* 출구 뒤: 비탈 면 바깥 허공에 뜨는 나무 없앰 */
-for(let i=HP0;i<HP1;i++){const s=S[i],h=s.hp;s.sp=s.sp.filter(d=>Math.abs(d.off)>HPF+HPW+0.6+(d.w||0)/2/RWD);if(i%3===0&&!(s.lc>0.02))for(const sd of[-1,1]){const k=['pv_jtree','pv_bush','tree2','pv_shrub'][(i/3+(sd>0?1:0))%4|0];s.sp.push({k,off:sd*(HPF+HPW*0.98+0.35+rnd()*0.9),w:(k==='pv_jtree'||k==='tree2'?2400:1500)*(0.85+rnd()*0.3),h:HPH*h});}}   /* 12-22 하프파이프: 벽 안 길가 그림 빼고 벽 위에 숲 · 바닥 가운데 마른 냇바닥 바위 */
+for(let i=HP0;i<HP1;i++){const s=S[i],h=s.hp;s.sp=s.sp.filter(d=>Math.abs(d.off)>HPF+HPW+0.6+(d.w||0)/2/RWD);if(i%3===0&&!(s.lc>0.02))for(const sd of[-1,1]){const k=['pv_jtree','pv_bush','tree2','pv_shrub'][(i/3+(sd>0?1:0))%4|0];s.sp.push({k,off:sd*(HPF+HPW*0.98+0.35+rnd()*0.9),w:(k==='pv_jtree'||k==='tree2'?2400:1500)*(0.85+rnd()*0.3),h:HPH*(h||0)});}}   /* 12-22 하프파이프: 벽 안 길가 그림 빼고 벽 위에 숲 · 바닥 가운데 마른 냇바닥 바위 */
 for(let i=CLF0;i<CLF1;i++){const s=S[i],c=s.clf;{const e=lerp(1.6,CLW+0.06,c);s.sp=s.sp.filter(d=>d.hill||d.off>3.5||(d.off<0&&-d.off+(d.w||0)/2/RWD<e-0.05&&rnd()>c*1.15));}}   /* 낭떠러지 길: 입구부터 숲이 점점 줄며 왼쪽은 계곡이 열리고, 오른쪽 바위 절벽은 clfWall 이 이어진 띠로(출구는 거꾸로) */
 {const JW=['pv_jw1','pv_jw2','pv_jw3','pv_jw4'],JA={pv_jw1:509/1200,pv_jw2:526/1200,pv_jw3:566/1200,pv_jw4:538/1200,pv_jwf:522/1200},jz=(a)=>{const x=Math.sin(a*12.9898)*43758.5453;return x-Math.floor(x);};let lw={'-1':-1,'1':-1};
  for(let i=4;i<NS-DRAWN;i++){const s=S[i];if(i>=CAVE0-6&&i<GAPE+12)continue;if(i>=CLF0-80&&i<CLF1+CLX)continue;if(s.bare||s.cave||s.surf==='gap'||s.sand||i>=FINI+20)continue;const z=i*SEG;if(z>CANZ0&&z<CANZ1)continue;
@@ -171,7 +171,7 @@ VINE={z:VINEZ,cut:NOVINE?1:0,ct:NOVINE?1:0,warn:NOVINE?1:0};
 
 /* ── 상태 ── */
 let G=null,started=false,INP={gas:0,brk:0},WH={id:null,x0:0,a:0,t:0},PG=null,PB=null,PL=null,PR=null,ARG={L:0,R:0},BOARD={e:0,big:false},BY={tool:null,flash:0},FX=[],SEEN={},TAPS=[],PT=[];
-let AUTO=Q.has('auto'),skyX=0;
+let TBA=null;let AUTO=Q.has('auto'),skyX=0;
 function segAt(z){return S[clamp(Math.floor(z/SEG),0,NS-1)];}
 function roadY(z){const s=segAt(z),p=(z-s.p1.z)/SEG;return lerp(s.p1.y,s.p2.y,clamp(p,0,1));}
 function newGame(){G={z:3*SEG,px:0,v:0,fuel:100,coins:40,fails:0,fruit:0,photo:0,time:0,phase:'drive',inv:0,riv:0,cross:null,ans:null,ansT:0,endT:0,cy:0,cvy:0,air:0,roll:0,rollA:0,rl:0,steer:0,gear:'D',gBl:0,gDn:0};if(Q.has('z')){G.z=+Q.get('z')*SEG;G.cy=roadY(G.z);}   /* 점검용: ?z=세그먼트 번호에서 출발(없으면 아무것도 안 함) */
@@ -239,9 +239,19 @@ function choose(k){if(G.phase!=='gate')return;const p=PRICE[k];
 function failOne(m,keep){G.fails++;sfx('brake',0.5);vib([160,40,80]);FX.push({k:'shake',t:0});if(G.fails>=3){G.ovPh=G.phase;G.phase='over';G.endT=1.4;note(m);return true;}if(!keep)note(m+' · '+TX.fail.replace('{n}',G.fails));return false;}
 /* ── 물리: 관성·가속·접지 한계(az26 느낌) + 비탈·점프·전복 ── */
 const VMAX=330,ACC=300,BRK=560,DRAG=0.15,CENT=0.3;
+const TBR=1400,TBW=0.50,TBC=0.65,TBML=4.5;const TBM=[HP0+75,HP0+150];   /* 둥근 터널: 반지름 · 벽 50%·천장 65% 밑이면 떨어짐 · 흙덩어리 반길이(칸) */
+function tbStep(dt){G.air=false;G.cy=roadY(G.z);   /* 둥근 터널 안은 늘 면에 붙어 감(뜸 없음) */if(G.tq==null||Math.abs(G.z-(G.tbL||-1e9))>SEG*3){G.tq=clamp(G.px*RWD/TBR,-0.4,0.4);G.tqT=0;G.tbSl=0;}G.tbL=G.z;
+ const v=Math.max(0,G.v/VMAX);G.tbCd=Math.max(0,(G.tbCd||0)-dt);if(!G.tbRo&&G.tbCd<=0&&v>0.70&&Math.abs(G.tq)<0.6&&G.z<(HP1-30)*SEG)G.tbRo={dir:(G.steer||0)<-0.1?-1:1,acc:0};   /* 12-22 사장님 「70% 넘으면 저절로 360도 회전 — 운전하는 재미」 */
+ let d;if(G.tbRo){d=G.tbRo.dir*2*Math.PI/1.1*dt;G.tbRo.acc+=Math.abs(d);if(G.tbRo.acc>=2*Math.PI-Math.abs(G.tq)*0+0.001){G.tbRo=0;G.tbCd=1.3;}}else d=(G.steer||0)*2.6*(0.35+0.65*v)*dt-Math.sin(G.tq)*1.1*(1-0.6*v)*dt;G.tq+=d;G.tqT=(G.tqT||0)+d;if(G.tq>Math.PI)G.tq-=2*Math.PI;if(G.tq<-Math.PI)G.tq+=2*Math.PI;   /* 핸들로 둘레를 오르내림 · 벽 기울기만큼 아래로 끌림 */
+ if(G.z>(HP1-14)*SEG)G.tq*=Math.pow(0.03,dt);   /* 출구 앞에선 바닥으로 내려옴 */
+ const a=Math.abs(G.tq);
+ if(G.inv<=0){if(a>2.0){if(!G.gas||G.brk)G.v=Math.max(0,G.v-VMAX*0.6*dt);if(G.v<VMAX*TBC){G.hpR=1;G.tq=0;G.px=0;crash();return true;}G.tbSl=0;}   /* 천장 근처: 가속 떼면 빨리 줄고 65% 밑이면 떨어짐 */
+  else if((a>0.45||(G.tbSl||0)>0)&&G.v<VMAX*TBW){G.tbSl=(G.tbSl||0)+dt;G.tq-=Math.sign(G.tq)*1.6*dt;if(G.tbSl>0.4){G.tbSl=0;G.hpR=1;rollover();return true;}}else G.tbSl=0;   /* 벽: 50% 밑이면 미끄러져 전복 */
+  for(const m of TBM)if(Math.abs(G.z-m*SEG)<TBML*SEG&&a<0.6){G.hpR=1;G.tq=0;G.px=0;crash();return true;}}   /* 바닥 가운데 흙덩어리 */
+ G.px=clamp(G.tq*TBR/RWD,-0.9,0.9);return false;}
 const HPV=0.60,HPC=0.70,LTH=Math.PI+HPF/HPW;   /* 12-22 원통 천장: 최고 속도 80% 밑이면 떨어짐 */
 function lpProf(s,ph){return ph<=Math.PI?[s*(HPF+HPW*Math.sin(ph))*RWD,HPH*(1-Math.cos(ph))]:[s*(HPF-(ph-Math.PI)*HPW)*RWD,2*HPH];}   /* 원통 단면: 바닥(가운데 평평)→벽 반원→천장(평평) */
-function bxz(z){const a=(LC0-10)*SEG,b=(LO1+10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a),k=Math.sin(Math.PI*t);return 3600*k*k;}function bdz(z){const a=(LC0-10)*SEG,b=(LO1+10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a);return 3600*Math.PI/(b-a)*Math.sin(2*Math.PI*t);}   /* 3D 길 굽힘(한쪽으로 휘었다 돌아옴) */   /* 12-22 사장님 「65%로 하지」 — 벽 위에서 이 속도 밑이면 미끄러져 전복 */
+function bxz(z){const a=(HP0+8)*SEG,b=(HP1-10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a),k=Math.sin(Math.PI*t);return 4200*k*k;}function bdz(z){const a=(HP0+8)*SEG,b=(HP1-10)*SEG;if(z<=a||z>=b)return 0;const t=(z-a)/(b-a);return 4200*Math.PI/(b-a)*Math.sin(2*Math.PI*t);}   /* 3D 길 굽힘(한쪽으로 휘었다 돌아옴) */   /* 12-22 사장님 「65%로 하지」 — 벽 위에서 이 속도 밑이면 미끄러져 전복 */
 function hpStep(dt,h){if(G.air)return false;
  if(!G.lp&&G.z>=LT0*SEG&&G.z<(LT0+4)*SEG&&Math.abs(G.px)>HPF){G.lp={s:Math.sign(G.px),a0:Math.asin(hpU(G.px)),t:0,th:Math.asin(hpU(G.px))};G.lpF=1;}   /* 원통 들어서며 벽 위에 있으면 한 바퀴 시작 */
  if(G.lp){const L=G.lp,t=clamp((G.z-LT0*SEG)/((LT1-6-LT0)*SEG),0,1),th=L.a0+t*(2*LTH-2*L.a0),ph=th<=LTH?th:2*LTH-th;L.t=t;L.th=th;G.px=L.s*(HPF+0.5);G.hpSl=0;if(!G.gas||G.brk)G.v=Math.max(0,G.v-VMAX*0.6*dt);   /* 12-22 사장님 「가」 — 원통 안에서 가속 떼면(브레이크 포함) 빠르게 감속 → 넘어가다 떨어짐 */
@@ -252,12 +262,12 @@ function hpStep(dt,h){if(G.air)return false;
  if(G.z>HPK0*SEG&&G.z<HPK1*SEG&&a<HPF&&G.inv<=0){G.hpR=1;crash();return true;}   /* 바닥 가운데 바위 → 충돌 */
  return false;}
 const inGorge=()=>G.z>CANZ0&&G.z<UPZ+SEG*6;   /* 협곡~굴다리 */
-function respawn(back){G.lp=0;G.lpF=1;const inC=inGorge();   /* 12-20 사장님 「협곡 근처(협곡~굴다리)에서 실패하면 터널 입구(내리막 꼭대기)부터」 */G.z=G.hpR?(HP0-35)*SEG:G.clfR?(CLF0-14)*SEG:G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:G.pudR?G.pudR-5000:Math.max(SEG*3,G.z-back);G.bmpR=0;G.pudR=0;G.clfR=0;G.hpR=0;G.hpSl=0;GRV.length=0;   /* 낭떠러지 실패는 낭떠러지 길 입구 앞에서 멈춘 채 · 웅덩이 전복은 웅덩이 5000 앞에서 */G.lz=null;G.px=0;G.v=0;   /* 12-20 사장님 「자동으로 다시 시작한다, 수동으로 다시 시작해야」 — 내리막 꼭대기에서 멈춰 기다렸다가 가속 페달로 출발 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.gear='D';G.gBl=0;G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkPop=null;G.wT=0;G.rT=0;G.mud=0;G.inv=inC?3:1.5;}
+function respawn(back){G.lp=0;G.tq=null;G.tbRo=0;G.tbCd=0;G.lpF=1;const inC=inGorge();   /* 12-20 사장님 「협곡 근처(협곡~굴다리)에서 실패하면 터널 입구(내리막 꼭대기)부터」 */G.z=G.hpR?(HP0-35)*SEG:G.clfR?(CLF0-14)*SEG:G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:G.pudR?G.pudR-5000:Math.max(SEG*3,G.z-back);G.bmpR=0;G.pudR=0;G.clfR=0;G.hpR=0;G.hpSl=0;GRV.length=0;   /* 낭떠러지 실패는 낭떠러지 길 입구 앞에서 멈춘 채 · 웅덩이 전복은 웅덩이 5000 앞에서 */G.lz=null;G.px=0;G.v=0;   /* 12-20 사장님 「자동으로 다시 시작한다, 수동으로 다시 시작해야」 — 내리막 꼭대기에서 멈춰 기다렸다가 가속 페달로 출발 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.gear='D';G.gBl=0;G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkPop=null;G.wT=0;G.rT=0;G.mud=0;G.inv=inC?3:1.5;}
 function step(dt){G.time+=dt;
  let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=0;{const tg=((PR!=null||KEY.ArrowRight)?1:0)-((PL!=null||KEY.ArrowLeft)?1:0);WH.a+=(tg-WH.a)*(1-Math.exp(-dt/0.12));steer=WH.a;}   /* 12-19 핸들: 끝까지 140px, 0.12초 부드럽게 따라감 */
  const seg=segAt(G.z),sp=G.v/VMAX;
  if(AUTO&&G.phase==='drive'){let cm=0;for(let j=0;j<70;j++){const q=segAt(G.z+j*SEG);cm=Math.max(cm,Math.abs(q.curve));}const vt=VMAX*Math.min(1,0.8/Math.max(0.01,cm*CENT));
-  steer=clamp(sp*seg.curve*CENT-(G.px-((seg.hp||0)>0.15?(+Q.get('hpx')||1.0)*(G.lpF||1):0))*2.2,-1,1);gas=G.v<vt?1:0;brk=G.v>vt+20?1:0;if(G.z>STOPZ-9000&&G.z<STOPZ){gas=G.v<70?1:0;brk=G.v>100?1:0;}if(!VINE.cut&&VINE.z-G.z<2500&&VINE.z-G.z>0)byUse('mach');if(G.z>BUMPZ-6000&&G.z<BUMPZ){gas=G.v<200?1:0;brk=G.v>215?1:0;}WH.a=steer;}
+  steer=clamp(sp*seg.curve*CENT-(G.px-((seg.hp||0)>0.15?(+Q.get('hpx')||1.0)*(G.lpF||1):0))*2.2,-1,1);gas=G.v<vt?1:0;brk=G.v>vt+20?1:0;if(G.z>STOPZ-9000&&G.z<STOPZ){gas=G.v<70?1:0;brk=G.v>100?1:0;}if(!VINE.cut&&VINE.z-G.z<2500&&VINE.z-G.z>0)byUse('mach');if(G.z>BUMPZ-6000&&G.z<BUMPZ){gas=G.v<200?1:0;brk=G.v>215?1:0;}if(segAt(G.z).tb&&G.tq!=null){const m=TBM.find(q=>q*SEG-G.z>-TBML*SEG&&q*SEG-G.z<70*SEG),lp=TBA==='loop'&&G.z>(TBM[0]+TBML)*SEG&&Math.abs(G.tqT||0)<6.6;const tg=TBA==='mid'?0:typeof TBA==='number'?TBA:(m!=null?1.25:0.3);steer=lp?1:clamp((tg-G.tq)*2.5,-1,1);}WH.a=steer;}
  if(G.rkPop!=null){G.rkPop+=dt;if(G.rkPop>2.1)G.rkPop=null;}if(G.hang>0)G.hang=Math.max(0,G.hang-dt);if(G.rkT>0){G.rkT=Math.max(0,G.rkT-dt);}
  G.steer=steer;G.brk=brk;skidT=Math.max(0,skidT-dt);if(G.phase==='drive'&&!G.air&&brk&&G.v>VMAX*0.35&&Math.abs(seg.curve)>=4&&Math.abs(steer)>0.25&&skidT<=0){sfx('sfx_skid',0.7);skidT=1.6;}
  if(G.phase==='cross'){crossStep(dt);return;}
@@ -285,7 +295,7 @@ function step(dt){G.time+=dt;
  if(!VINE.cut&&!VINE.warn&&VINE.z-G.z<9000){VINE.warn=1;note(TX.vine,1);}
  if(!VINE.cut&&G.z>=VINE.z-1000){G.z=VINE.z-1000;G.v=0;if(!VINE.hit){VINE.hit=1;sfx('scrape',0.7);FX.push({k:'shake',t:0});if(failOne(TX.crash))return;}}   /* 덩굴에 막힘 — 실패는 한 번만, 정글칼로 잘라야 지나감 */
  {const fe=FORKE*SEG;if(oz<fe&&G.z>=fe&&Math.abs(G.px-brO(fe-1))<Math.abs(G.px)){sfx('scrape',0.6);FX.push({k:'shake',t:0});vib([160,40,80]);if(failOne(TX.detour))return;G.z=FORKI*SEG;G.px=0;G.v=0;G.cy=roadY(G.z);G.cvy=0;G.inv=1.2;return;}}   /* 막다른 갈래 → 실패 1번, 갈림길에서 다시 출발 */
- const cf=seg.clf||0,hpv=seg.hp||0;if(hpv>0.3){if(hpStep(dt,hpv))return;}else if(cf>0.02){if(clfStep(dt,cf,sp))return;}else{const so=spO(G.z),offD=Math.min(so<SPLIT?Math.abs(G.px):9,so<SPLIT?Math.abs(G.px-brO(G.z)):9,Math.abs(G.px-so),Math.abs(G.px+so));if(offD>1.08&&offD<=1.5&&!G.air){const gs=so>0.05;G.v-=G.v*(gs?1.4:2.2)*dt;G.v=Math.min(G.v,VMAX*(gs?0.6:0.45));G.grT=(G.grT||0)-dt;if(G.grT<=0){G.grT=0.35;sfx('scrape',0.35);FX.push({k:'shake',t:0.2});vib(20);}}   /* 12-19 길가 풀숲(1.08~1.5)은 크게 느려지기만, 더 나가면 충돌 */
+ const cf=seg.clf||0,hpv=seg.hp||0;if(seg.tb){if(tbStep(dt))return;}else if(hpv>0.3){if(hpStep(dt,hpv))return;}else if(cf>0.02){if(clfStep(dt,cf,sp))return;}else{const so=spO(G.z),offD=Math.min(so<SPLIT?Math.abs(G.px):9,so<SPLIT?Math.abs(G.px-brO(G.z)):9,Math.abs(G.px-so),Math.abs(G.px+so));if(offD>1.08&&offD<=1.5&&!G.air){const gs=so>0.05;G.v-=G.v*(gs?1.4:2.2)*dt;G.v=Math.min(G.v,VMAX*(gs?0.6:0.45));G.grT=(G.grT||0)-dt;if(G.grT<=0){G.grT=0.35;sfx('scrape',0.35);FX.push({k:'shake',t:0.2});vib(20);}}   /* 12-19 길가 풀숲(1.08~1.5)은 크게 느려지기만, 더 나가면 충돌 */
  if(offD>1.5&&G.inv<=0&&!G.air){if(G.v>VMAX*0.55&&Math.abs(slope)>3.5){rollover();return;}crash();return;}}
  if(G.fuel<=0&&G.v<5&&G.phase==='drive'){G.phase='nofuel';G.nfT=3;note(TX.nofuel);}
  if(G.phase==='nofuel'){G.nfT-=dt;if(G.fuel>0)G.phase='drive';else if(G.nfT<=0){if(!failOne(TX.nofuel)){G.fuel=50;G.phase='drive';}}}
@@ -436,72 +446,58 @@ function hp3Init(){const T=window.THREE;if(!T||HP3.ok||HP3.fail)return;try{
  const XS=(sd,u,h)=>[sd*(HPF+u*HPW)*RWD,HPH*h*(1-Math.sqrt(1-u*u))];   /* 단면: u 0=밑동 1=꼭대기 */
  const strip=(P,U,IX)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(IX);g.computeVertexNormals();return g;};
  const sweep=(nc,fn,mat,i0,i1)=>{const P=[],U=[],IX=[];let row=0;for(let i=i0;i<=i1;i++){const F=FR(i);for(let j=0;j<nc;j++){const[lat,ht,u,v]=fn(F,j,i);P.push(...at(F,lat,ht));U.push(u,v);}if(row){const a=(row-1)*nc,b=row*nc;for(let j=0;j<nc-1;j++)IX.push(a+j,b+j,a+j+1,a+j+1,b+j,b+j+1);}row++;}const m=new T.Mesh(strip(P,U,IX),mat);m.receiveShadow=true;sc.add(m);return m;};
- /* 벽 — 단면 28줄 + 꼭대기 턱 2줄 */
- const NU=HP3LOW?22:36,stT=tx('pv3_strata',1);stT.wrapT=T.ClampToEdgeWrapping;const wallM=new T.MeshLambertMaterial({map:stT,side:T.DoubleSide});
- const PM0=Math.asin(0.98);for(const s of[-1,1])sweep(NU+3,(F,j)=>{const h=F.h,c=F.c,pm=PM0+(LTH-PM0)*c;if(j<=NU){const[lat,ht]=lpProf(s,j/NU*pm);return[lat,ht*h,F.z/3200,0.02+0.9*(j/NU)];}const t=lpProf(s,pm),k=1-c;return[t[0]+s*(j-NU)*0.45*RWD*k,t[1]*h+(j-NU)*12*h*k,F.z/3200,0.93+(j-NU)*0.03];},wallM,I0,I1);   /* 단면 U→O→U(원통은 같은 흙 띠가 천장까지) */
- /* 돌 밑 틈 — 어두운 젖은 흙 */
- sweep(5,(F,j)=>[(-HPF-0.03+j/4*(HPF+0.03)*2)*RWD,-6,j/4*2,F.z/700],new T.MeshLambertMaterial({map:tx('pv3_wet'),color:0x6a5a4a,side:T.DoubleSide}),I0,I1);
- /* 12-22 사장님 「돌이 하나로 찍어 복사한 것 같다 · 물도 직선」 →
-    돌: 원형 12종(꼭짓점 무작위 일그러뜨림 — 납작·둥근·모난·길쭉), 크기는 자갈~바위 거듭제곱 분포(작은 것 많게), 돌마다 색·밝기(회갈·황토·검푸른·붉은·바랜 흰), 꼭짓점 명암(윗면 밝고 밑동·틈 어둡게)
-    배치: 줄 없이 무작위 + 겹침 검사(포아송 원반 비슷) + 밀도 무늬(모인 곳·성긴 곳) · 물길: 굽이치는 중심선·폭 변화·갈라졌다 합쳐짐, 맑은 물(pv3_water2) 반짝임·흐름
-    「수생식물 여기저기 크고 작게」 → 물가 물풀(pv3_grass)·갈대(pv_zreeds)·수련 잎(pv3_lily, 물 위에 눕힘) — 물길 따라 모이고 돌 틈에서, 시야 안 가리게 낮게 */
- const LCZ=z=>S[Math.floor(z/SEG)]?S[Math.floor(z/SEG)].lc||0:0;   /* 12-22 사장님 「동굴 안엔 식물 없게·천장에 물길 보인다」 — → 정정 「개울은 맞다, 헷갈린 건 천장 풀뿌리」: 원통 구간은 식물만 뺌(돌·바위 판정 그대로, 경계에서 서서히) */
- const wcz=z=>0.26*Math.sin(z/1900+0.4)+0.13*Math.sin(z/640+1.3)+0.06*Math.sin(z/260+2.1);   /* 물길 가운데(가로, 길 폭 비율) */
- const www=z=>0.055+0.035*Math.sin(z/830+0.7)+0.02*Math.sin(z/310);   /* 물길 반폭 */
- const spl=z=>{const k=Math.sin(z/2600+1.1);return k>0.55?(k-0.55)/0.45*0.22:0;};   /* 갈라짐 정도(0=한 줄) */
- const chans=z=>{const c=wcz(z),w=www(z),d=spl(z);return d>0.01?[[c-d,w*0.8],[c+d,w*0.7]]:[[c,w]];};
- const wt=tx('pv3_water2',1);const wM=new T.MeshLambertMaterial({map:wt,emissiveMap:wt,color:0xe8f6f8,emissive:0x9fd6e0,transparent:true,opacity:0.8,side:T.DoubleSide,depthWrite:false});
- for(const ci of[0,1]){let P=[],U=[],IX=[],row=0;const flush=()=>{/*물줄기 뺌 12-22*/;P=[];U=[];IX=[];row=0;};
-  for(let z=(HP0+3)*SEG;z<=(HP1-3)*SEG;z+=SEG/2){const i=Math.floor(z/SEG),F=FR(i),fw=z-F.z,gy=roadY(z)-F.y,ch=chans(z);if(ci>=ch.length){flush();continue;}const[c,w]=ch[ci];
-   for(let j=0;j<=2;j++){const t=j/2;P.push(...at(F,(c+(t*2-1)*w)*RWD,gy+9,fw));U.push(t*0.6+c,z/1500);}if(row){const n=P.length/3,a=n-6,b=n-3;IX.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2);}row++;}flush();}
- HP3.wt=wt;
- /* 돌 원형 12종 */
- const PROT=[];for(let p=0;p<12;p++){const g=new T.IcosahedronGeometry(1,HP3LOW?1:2),pa=g.attributes.position,a1=rr()*9,a2=rr()*9,a3=rr()*9,f1=1.5+rr()*3,f2=2+rr()*4,ang=p%3===2?0.22:0.08,ax=[0.7+rr()*0.7,0.55+rr()*0.5,0.7+rr()*0.8];
-  for(let k=0;k<pa.count;k++){let x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k);let n=1+0.16*Math.sin(x*f1+a1)*Math.cos(z*f1+a2)+0.10*Math.sin(y*f2+a3+x)+ang*(Math.abs(Math.sin(x*5+a2))-0.5);if(y<0)n*=0.9;pa.setXYZ(k,x*n*ax[0],Math.max(y*n*ax[1],-0.35*ax[1]),z*n*ax[2]);}
-  g.computeVertexNormals();const nr=g.attributes.normal,col=[];for(let k=0;k<pa.count;k++){const up=(nr.getY(k)+1)/2,yy=pa.getY(k)/ax[1];const ao=Math.min(1,0.32+0.75*Math.pow(up,0.9))*(0.55+0.45*Math.min(1,(yy+0.35)/0.6));col.push(ao,ao,ao);}g.setAttribute('color',new T.Float32BufferAttribute(col,3));PROT.push(g);}
- const PAL=[0x9a9186,0xb09a7a,0x7b8488,0x5f6a6e,0x9c7a66,0xc8c0b0,0x8a7f70,0xa48d6c,0x6e6458,0xbfb5a2];
- const MS={dry:new T.MeshLambertMaterial({map:tx('pv3_stone',1),vertexColors:true}),moss:new T.MeshLambertMaterial({map:tx('pv3_moss',1),vertexColors:true}),wet:new T.MeshLambertMaterial({map:tx('pv3_wet',1),vertexColors:true})};
- /* 무작위 배치 — 겹침 검사 격자 */
- const zA=(HP0+3)*SEG,zB=(HP1-3)*SEG,hw=(HPF-0.02)*RWD,G2={},GC=160,ST=[];
- const dens=(x,z)=>0.8+0.2*Math.sin(x/230+z/700)*Math.sin(z/1100+x/400);
- const fits=(x,z,r)=>{const gx=Math.floor(x/GC),gz=Math.floor(z/GC);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=G2[(gx+a)+','+(gz+b)];if(L)for(const o of L){const dx=o[0]-x,dz=o[1]-z,m=(o[2]+r)*0.74;if(dx*dx+dz*dz<m*m)return false;}}return true;};
- const wet=(x,z,r)=>{for(const[c,w]of chans(z)){if(Math.abs(x-c*RWD)<w*RWD+r*0.35)return true;}return false;};
- const TRY=HP3LOW?25000:70000;for(let t=0;t<TRY;t++){const x=(rr()*2-1)*hw,z=zA+rr()*(zB-zA);if(rr()>dens(x,z))continue;const r=7+150*Math.pow(rr(),3.2);if(Math.abs(x)+r*0.6>hw+40)continue;if(wet(x,z,r))continue;if(!fits(x,z,r))continue;const k=Math.floor(x/GC)+','+Math.floor(z/GC);(G2[k]||(G2[k]=[])).push([x,z,r]);ST.push([x,z,r]);}
- const CH={};const ch=z=>{const k=Math.floor(z/SEG/20);return CH[k]||(CH[k]={z:(k*20+10)*SEG,b:{},s:{}});};
- const M4=new T.Matrix4(),Qt=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sv=new T.Vector3(),CO=new T.Color();
- for(const[x,z,r]of ST){const i=Math.floor(z/SEG),F=FR(i),gy=roadY(z)-F.y,near=chans(z).some(([c,w])=>Math.abs(x-c*RWD)<(w+0.22)*RWD),big=r>34;
-  const kind=big&&rr()<(near?0.32:0.09)?'moss':near&&rr()<0.35?'wet':'dry',p=Math.floor(rr()*PROT.length),o=ch(z),B=big?o.b:o.s,key=kind+p;if(!B[key])B[key]={g:PROT[p],m:MS[kind],a:[]};
-  E.set((rr()-0.5)*(r<20?1.2:0.5),rr()*6.3,(rr()-0.5)*(r<20?1.2:0.5));Qt.setFromEuler(E);const fl=0.45+rr()*0.45;M4.compose(V.set(...at(F,x,gy+r*fl*0.12,z-F.z)),Qt,Sv.set(r*(0.8+rr()*0.5),r*fl,r*(0.8+rr()*0.5)));
-  CO.setHex(PAL[Math.floor(rr()*PAL.length)]).multiplyScalar(0.8+rr()*0.4);if(kind==='wet')CO.multiplyScalar(0.75);B[key].a.push([M4.clone(),CO.clone()]);}
- const mk=(o,cast)=>{const im=new T.InstancedMesh(o.g,o.m,o.a.length);o.a.forEach(([m,c],k)=>{im.setMatrixAt(k,m);im.setColorAt(k,c);});im.castShadow=cast;im.receiveShadow=true;sc.add(im);return im;};
- for(const k in CH){const o=CH[k];HP3.chunks.push({z:o.z,big:Object.values(o.b).map(v=>mk(v,true)),small:Object.values(o.s).map(v=>mk(v,false))});}
- HP3.nst=ST.length;
- /* 수생식물 */
- {const SPM={};const spm=n=>SPM[n]||(SPM[n]=new T.SpriteMaterial({map:spt(n),alphaTest:0.4,fog:true}));const NP=HP3LOW?40:90;
-  for(let t=0;t<NP;t++){const z=zA+rr()*(zB-zA),i=Math.floor(z/SEG),F=FR(i),gy=roadY(z)-F.y,cs=chans(z),[c,w]=cs[Math.floor(rr()*cs.length)],sd=rr()<0.5?-1:1,x=(c+sd*(w+0.01+rr()*0.12))*RWD;if(Math.abs(x)>hw)continue;
-   if(rr()<LCZ(z)*2)continue;const reed=rr()<0.25,n=reed?'pv_zreeds':'pv3_grass',hh=reed?180+rr()*260:70+rr()*230,o=new T.Sprite(spm(n));o.center.set(0.5,0.03);o.position.set(...at(F,x,gy,z-F.z));o.scale.set(hh*(reed?0.9:0.6)*(0.8+rr()*0.4),hh,1);sc.add(o);}
-  const lm=new T.MeshLambertMaterial({map:spt('pv3_lily'),transparent:true,alphaTest:0.4,side:T.DoubleSide});const lg=new T.PlaneGeometry(1,1);lg.rotateX(-Math.PI/2);
-  for(let t=0;t<(HP3LOW?12:28);t++){const z=zA+rr()*(zB-zA),i=Math.floor(z/SEG),F=FR(i),gy=roadY(z)-F.y,[c,w]=chans(z)[0],x=(c+(rr()*2-1)*w*0.7)*RWD;if(rr()<LCZ(z)*2)continue;const sz=Math.max(70,w*RWD*(1.2+rr()*1.2));const m=new T.Mesh(lg,lm);m.position.set(...at(F,x,gy+11,z-F.z));m.rotation.y=rr()*6.3;m.scale.set(sz,1,sz);sc.add(m);}}
- /* 벽 윗가장자리 덤불·풀, 벽 군데군데 고사리·덩굴, 바깥 정글 나무 — 기존 나노 그림을 판으로 세움 */
+ /* 12-22 사장님 「고쳐」 — 둥근 굴: 차가 도는 면은 매끈한 원(판정·회전 그대로), 겉은 실제 동굴 사진 참고 나노 바위 그림 + 같은 그림에서 만든 요철(노멀) 그림 · 빛은 입구 밝고 → 안은 어둡고 → 출구 쪽 다시 밝게 */
+ const NC=HP3LOW?32:56,rT=tx('pv3_rock',1),rN=tx('pv3_rockn',1);rN.colorSpace=T.NoColorSpace;const stT=rT;
+ const wallM=new T.MeshStandardMaterial({map:rT,normalMap:rN,normalScale:new T.Vector2(1.4,1.4),roughness:0.95,metalness:0,vertexColors:true,side:T.DoubleSide});
+ const sm3=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q);},LB=row=>{const t=row/(HP1-HP0);return 0.95-0.77*sm3(t/0.3)+0.82*sm3((t-0.72)/0.28);};
+ const TM=sweep(NC+1,(F,j)=>{const th=-Math.PI+j/NC*2*Math.PI;return[TBR*Math.sin(th),TBR*(1-Math.cos(th)),F.z/3200,(th+Math.PI)/(2*Math.PI)*2.75];},wallM,HP0,HP1);
+ {const n=TM.geometry.attributes.position.count,C=[];for(let k=0;k<n;k++){const b=LB(Math.floor(k/(NC+1)));C.push(b,b*0.95,b*0.9);}TM.geometry.setAttribute('color',new T.Float32BufferAttribute(C,3));}
+ /* 바닥 — 입구 앞 흙길(2D 길과 같은 road2 그림)이 굴 안 바닥까지 그대로 이어짐 · 앞쪽은 서서히 나타나 2D 길과 겹쳐 경계 없음 */
+ {const rdT=tx('road2');rdT.wrapS=T.ClampToEdgeWrapping;const rdM=new T.MeshStandardMaterial({map:rdT,roughness:1,vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false});
+  const NB=9,TH=0.62,P=[],U=[],C=[],IX=[];let row=0;for(let i=HP0-48;i<=HP1;i++){const F=FR(i),ins=i>=HP0;for(let j=0;j<NB;j++){const s=j/(NB-1)*2-1;let lat,ht;if(ins){const th=s*TH;lat=(TBR-4)*Math.sin(th);ht=(TBR-4)*(1-Math.cos(th))+4;}else{lat=s*TBR*TH;ht=4;}
+   P.push(...at(F,lat,ht));U.push(0.5+s*TBR*TH/(2*RWD/0.31),-F.z/2600);const b=ins?LB(i-HP0):1,al=Math.min(1,Math.max(0,(i-(HP0-48))/18))*Math.min(1,(1-Math.abs(s))*4);C.push(b,b,b,al);}
+   if(row){const a=(row-1)*NB,b2=row*NB;for(let j=0;j<NB-1;j++)IX.push(a+j,b2+j,a+j+1,a+j+1,b2+j,b2+j+1);}row++;}
+  const g=strip(P,U,IX);g.setAttribute('color',new T.Float32BufferAttribute(C,4));const m=new T.Mesh(g,rdM);m.renderOrder=1;m.receiveShadow=true;sc.add(m);}
+ /* 입구·출구 흙 둔덕 면(고리) + 위 덤불·옆 나무 */
+ const mT=tx('pv3_mound');mT.repeat.set(3,3);const mM=new T.MeshLambertMaterial({map:mT,side:T.DoubleSide});
+ for(const i of[HP1]){const F=FR(i),g=new T.RingGeometry(TBR*0.995,TBR*2.7,64,2),m=new T.Mesh(g,mM);m.position.set(...at(F,0,TBR));m.rotation.y=-F.yaw;sc.add(m);}
  const SM={};const sp=(n,p,w,h)=>{const m=SM[n]||(SM[n]=new T.SpriteMaterial({map:spt(n),alphaTest:0.35,fog:true}));const o=new T.Sprite(m);o.center.set(0.5,0.02);o.position.set(p[0],p[1],p[2]);o.scale.set(w,h,1);sc.add(o);};
- for(let i=HP0;i<HP1;i+=2){const F=FR(i),h=F.h;if(h<0.15)continue;const top=XS(1,0.98,h)[1],cl=F.c>0.02;
-  for(const s of[-1,1]){const k=['pv_bush','pv_shrub','pv_zfern','pv_bush'][(i/2+(s>0?1:0))%4|0];if(!cl)sp(k,at(F,s*(HPF+HPW*0.98+0.15+rr()*0.35)*RWD,top-20,rr()*SEG),(650+rr()*450)*h,(520+rr()*380)*h);
-   if(i%6===0&&!cl)sp('pv_jtree',at(F,s*(HPF+HPW+1.2+rr()*1.6)*RWD,top,rr()*SEG),2000+rr()*900,2600+rr()*1000);
-   if(i%10===4){const[lat,ht]=XS(s,0.45+rr()*0.3,h);sp(rr()<0.5?'pv_zfern2':'pv_zfern3',at(F,lat,ht-30,rr()*SEG),330,280);}
-   if(i%14===8&&!cl)sp('pv_vines',at(F,s*(HPF+HPW*0.9)*RWD,top-520*h,rr()*SEG),420,560*h);}}
- /* 원통 천장 뿌리·덩굴(기존 나노 그림 pv_vines, 천장에 매달린 판) */
- {const vm=new T.MeshLambertMaterial({map:spt('pv_vines'),alphaTest:0.4,side:T.DoubleSide}),vg=new T.PlaneGeometry(1,1);vg.translate(0,-0.5,0);
-  for(let i=LT0+2;i<LT0+2&&0;i+=HP3LOW?6:3){const F=FR(i);for(let k=0;k<1;k++){const m=new T.Mesh(vg,vm);m.position.set(...at(F,(rr()*2-1)*HPF*RWD*0.95,2*HPH-4,rr()*SEG));m.rotation.y=-F.yaw+(rr()-0.5)*0.5;m.scale.set(220+rr()*180,220+rr()*300,1);sc.add(m);}}}
+ for(const[i0,dz]of[[HP1,1]])for(let q=0;q<(HP3LOW?14:26);q++){const F=FR(i0),an=rr()*Math.PI*2,rd=TBR*(1.15+rr()*1.4),k=['pv_bush','pv_shrub','pv_zfern','pv_jtree'][q%4];const y=TBR+rd*Math.cos(an);if(y<-50)continue;sp(k,at(F,rd*Math.sin(an),Math.max(-30,y-300),dz*(60+rr()*200)),k==='pv_jtree'?1800:900+rr()*500,k==='pv_jtree'?2400:700+rr()*500);}   /* 입구·출구 흙 면 둘레 덤불(터널 밖에만) */
+ for(let i=HP0-1;i<HP1+2;i+=3){const F=FR(i);for(const s of[-1,1]){
+  if(i%9===0)sp('pv_jtree',at(F,s*(TBR*1.9+rr()*1500),-40,rr()*SEG),2200+rr()*900,2800+rr()*1000);}}
+ /* 12-22 사장님 「흙덩어리 빼고 통나무 — 바닥이 어딘지 알려 주는 것, 오래된 고목 토막이 바싹 마른 모습」 — 3D 원통을 울퉁불퉁·결 따라 갈라진 홈으로 깎고, 표면은 나노 마른 나무껍질·나이테 단면 · 밑면은 바닥에 살짝 묻고 흙 부스러기 */
+ {const bT=tx('pv3_bark',1);bT.repeat.set(1,2);const eT=spt('pv3_logend'),bM=new T.MeshLambertMaterial({map:bT,color:0x7a5236}),eM=new T.MeshLambertMaterial({map:eT,color:0xc09068}),dT=tx('pv3_mound');dT.repeat.set(2,2);const dM=new T.MeshLambertMaterial({map:dT,color:0xc8b8a0}),stM=new T.MeshLambertMaterial({map:tx('pv3_stone',1)}),sg=new T.IcosahedronGeometry(1,1);
+  TBM.forEach((c,n)=>{const a0=rr()*9,JG=(an,top)=>(Math.max(0,170*Math.sin(an*2+a0)+120*Math.sin(an*5+a0*2)+70*Math.sin(an*11-a0))+60+50*Math.abs(Math.sin(an*17+a0))+260*Math.max(0,-Math.sin(an)))*(top?1.3:0.9),F=FR(c),R0=(n?300:240)+rr()*30,L=n?2000:1750,hol=false,stm=n===1,   /* 12-22 사장님 「속 빈 것을 다 채워」 — 속 꽉 찬 고목 */g=new T.CylinderGeometry(R0*0.92,R0,L,40,24,hol),pa=g.attributes.position,cr=[rr()*6.3,rr()*6.3,rr()*6.3,rr()*6.3],a1=rr()*9;
+   for(let k=0;k<pa.count;k++){const x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k),rad=Math.hypot(x,z);if(rad<1)continue;const an=Math.atan2(z,x),t=y/L;let f=1+0.05*Math.sin(an*3+a1+t*4)+0.04*Math.sin(t*19+an*2)+0.03*Math.sin(an*9+t*7);
+    for(const q of cr){let d=Math.abs(((an-q+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);if(d<0.07&&Math.abs(t)<0.47)f-=0.13*(1-d/0.07);}   /* 결 따라 깊게 갈라진 틈(실제 홈) */
+    if(Math.abs(t)>0.49)f*=0.97;let y2=y;if(hol&&Math.abs(y)>L/2-1)y2=Math.sign(y)*(L/2-JG(an,y>0));pa.setXYZ(k,x*f,y2,z*f);}
+   g.computeVertexNormals();const lg=new T.Mesh(g,hol?bM:[bM,eM,eM]);lg.castShadow=true;lg.receiveShadow=true;const cg=new T.Group();cg.rotation.set(Math.PI/2,0,0);cg.add(lg);
+   const grp=new T.Group();grp.add(cg);if(stm){if(0){const ig=new T.CylinderGeometry(R0*0.7,R0*0.66,L,32,8,true),ip=ig.attributes.position;for(let k=0;k<ip.count;k++){const y=ip.getY(k);if(Math.abs(y)>L/2-1)ip.setY(k,Math.sign(y)*(L/2-JG(Math.atan2(ip.getZ(k),ip.getX(k)),y>0)));}ig.computeVertexNormals();cg.add(new T.Mesh(ig,new T.MeshLambertMaterial({map:bT,color:0x4a3222,side:T.BackSide})));   /* 속이 텅 빈 고목 — 끝은 불규칙하게 깨짐 */
+    for(const sd of[-1,1]){const rg=new T.RingGeometry(R0*0.68,R0*0.93,40,1);rg.rotateX(-Math.PI/2);const rp=rg.attributes.position;for(let k=0;k<rp.count;k++){const an=Math.atan2(rp.getZ(k),rp.getX(k));rp.setY(k,sd*(L/2-JG(an,sd>0)));}rg.computeVertexNormals();cg.add(new T.Mesh(rg,new T.MeshLambertMaterial({map:eT,color:0xc09068,side:T.DoubleSide})));}}
+    for(const[zo,h,r,tl]of[[-0.22,330,115,0.25],[0.16,250,90,-0.45],[0.34,170,70,0.2]]){const sg2=new T.CylinderGeometry(r*0.72,r,h,16,5,false),sp2=sg2.attributes.position,c2=rr()*9;
+      for(let k=0;k<sp2.count;k++){const x=sp2.getX(k),y=sp2.getY(k),z=sp2.getZ(k),an=Math.atan2(z,x),w=1+0.08*Math.sin(an*3+c2+y/60);if(y>h/2-1)sp2.setY(k,h/2-(0.5+0.5*Math.sin(an+c2))*r*1.3-0.25*r*Math.abs(Math.sin(an*5+c2)));sp2.setX(k,x*w);sp2.setZ(k,z*w);}   /* 둥근 가지 — 끝이 비스듬히 부러짐 */
+      sg2.computeVertexNormals();const st2=new T.Mesh(sg2,[bM,eM,eM]);st2.position.set(Math.sin(tl)*R0*0.6,R0*0.9+h/2-30,zo*L);st2.rotation.set(0.12,rr()*3,tl);st2.castShadow=true;grp.add(st2);}}
+   grp.position.set(...at(F,0,R0*(hol?0.02:0.36)));   /* 12-22 둘째는 깨진 끝이 바닥 안으로 묻히게 조금 더 낮춤 · 두 고목 짙은 고동색 */   /* 사장님 「모래에 1/3쯤 파묻히게」 */grp.rotation.y=-F.yaw+(n?-0.22:0.18);sc.add(grp);   /* 밑면 22% 묻힘 · 길 방향에서 살짝 비스듬히 */
+   /* 12-22 사장님 「흙둔덕 없애」 — 통나무 밑 흙 원판·부스러기 뺌, 해 그림자만 */   /* 밑동 흙 부스러기 */
+   });}
+ /* 12-22 사장님 「자연 동굴처럼 — 둥근 구멍 말고, 명암·입체감, 나무 잘리지 않게 한 장으로」 — 실제 사진(페루 아마존 틴고 마리아 「쿠에바 데 라스 레추사스」) 참고 나노 그림, 굴 안 깊은 그늘 부분만 투명하게 따내 3D 둥근 굴 안쪽과 이어짐 */
+ {const F=FR(HP0),K=2*TBR/300,PW=1344*K,PH=612*K,g=new T.PlaneGeometry(PW,PH);g.translate((672-710)*K,PH/2,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:spt('pv3_cave'),transparent:true,side:T.DoubleSide,fog:true}));m.position.set(...at(F,0,-4,-2));m.rotation.y=-F.yaw;m.renderOrder=2;sc.add(m);
+  const rM=new T.MeshStandardMaterial({map:rT,normalMap:rN,roughness:0.95});   /* 입구 테두리 3D 바위(차 지나는 원 밖에만) — 다가갈수록 입체 */
+  for(let q=0;q<(HP3LOW?14:30);q++){const al=-0.22+rr()*(Math.PI+0.44),sz=240+rr()*420,rad=TBR+sz*0.65+rr()*520,g=new T.IcosahedronGeometry(1,3),pa=g.attributes.position,a1=rr()*9,a2=rr()*9;
+   for(let k=0;k<pa.count;k++){const x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k),f=1+0.18*Math.sin(x*3+a1)*Math.cos(y*2.6+a2)+0.08*Math.sin(z*6+a1)+0.12*Math.max(0,Math.sin(x*2+y*3+a2));pa.setXYZ(k,x*f,y*f,z*f);}
+   g.computeVertexNormals();const r=new T.Mesh(g,rM);r.position.set(...at(F,Math.cos(al)*rad,TBR+Math.sin(al)*rad,-(80+rr()*420)));r.scale.set(sz,sz*(0.6+rr()*0.5),sz*0.85);r.rotation.set(rr()*3,rr()*3,rr()*3);r.castShadow=true;r.receiveShadow=true;sc.add(r);}
+  for(let q=0;q<(HP3LOW?20:44);q++){const sd=rr()<0.5?-1:1,x=sd*(TBR*1.3+rr()*PW*0.42),k=['pv_bush','pv_shrub','pv_zfern','pv_bush','pv_zfern2'][q%5];sp(k,at(F,x,-30,-(150+rr()*1300)),800+rr()*700,600+rr()*600);}   /* 절벽 밑 덤불(통째 그림) */
+  for(let q=0;q<(HP3LOW?6:14);q++){const sd=rr()<0.5?-1:1,sz=120+rr()*260,g=new T.IcosahedronGeometry(1,2),r=new T.Mesh(g,rM);r.position.set(...at(F,sd*(TBR*1.05+rr()*PW*0.4),sz*0.2,-(60+rr()*700)));r.scale.set(sz,sz*0.55,sz);r.rotation.set(rr(),rr()*3,rr());r.receiveShadow=true;sc.add(r);}}   /* 절벽 밑 바위 부스러기 */
  /* 빛 — 해는 차 앞쪽 위(그림자는 보조, 경계 부드럽게) */
  sc.add(new T.HemisphereLight(0xfff3dc,0x6b5236,1.15));const sun=new T.DirectionalLight(0xfff0d0,2.0);sun.castShadow=true;const SR=HP3LOW?512:1024;sun.shadow.mapSize.set(SR,SR);sun.shadow.radius=4;const oc=sun.shadow.camera;oc.left=-2400;oc.right=2400;oc.top=4200;oc.bottom=-1200;oc.near=100;oc.far=14000;sun.shadow.bias=-0.0006;sc.add(sun);sc.add(sun.target);
  Object.assign(HP3,{T,R,sc,cam,sun,Z0,FZ,at,bg:new T.Color(0xdfe8dc),ok:1});cam.rotation.order='YXZ';}catch(e){HP3.fail=1;console.log('hp3',e);}}
-function hp3Alpha(z){const a=(HP0-22)*SEG,b=(HP0-8)*SEG,c=(HP1+1)*SEG;return z<a||z>c?0:clamp((z-a)/(b-a),0,1);}
+function hp3Alpha(z){const a=(HP0-120)*SEG,b=(HP0-100)*SEG,c=(HP1+1)*SEG;return z<a||z>c?0:clamp((z-a)/(b-a),0,1);}
 function hp3Draw(camZ,camH,camX,now){if(!HP3.ok){hp3Init();if(!HP3.ok){HP3.a=0;HP3.full=0;return;}}const a=hp3Alpha(camZ);HP3.a=a;HP3.full=a>0.99;if(a<=0)return;const t0=performance.now(),{R,sc,cam,sun,Z0}=HP3;
  if(R.domElement.width!==Math.round(W*R.getPixelRatio())||R.domElement.height!==Math.round(H*R.getPixelRatio()))R.setSize(W,H,false);
- const f=CD*W/2,hor=RHOR,n=cam.near,fr=cam.far;{const F=HP3.FZ(camZ);let lat=camX*RWD,ht=camH-F.o[1],roll=0;const L=G.lp;
+ const f=CD*W/2,hor=RHOR,n=cam.near,fr=cam.far;{const F=HP3.FZ(camZ);let lat=camX*RWD,ht=camH-F.o[1],roll=0;const L=null;if(segAt(camZ).tb&&G.tq!=null&&camZ===G.z&&G.phase==='drive'){const th=G.tq,nl=-Math.sin(th),nh=Math.cos(th);lat=TBR*Math.sin(th)+nl*CAMH*0.9;ht=TBR*(1-Math.cos(th))+nh*CAMH*0.9;roll=th;}   /* 둥근 터널: 벽 따라 카메라가 돌고 3D만 기욺(운전석 그대로) */
   if(L&&L.th!=null){const th=L.th,s=th<=LTH?L.s:-L.s,ph=th<=LTH?th:2*LTH-th,[pl,pz]=lpProf(s,ph);let nl=0,nh=-1;if(ph<=Math.PI){nl=-s*HPH*Math.sin(ph);nh=HPW*RWD*Math.cos(ph);const nn=Math.hypot(nl,nh);nl/=nn;nh/=nn;}
    const w=Math.min(1,L.t*5,(1-L.t)*5),ol=nl*w,oh=nh*w+(1-w),on=Math.hypot(ol,oh)||1;lat=pl+ol/on*CAMH;ht=pz+oh/on*CAMH;roll=Math.atan2(-nl,nh)*(0.8+0.2*w);}   /* 원통 한 바퀴: 카메라가 벽 면 따라 돌고 화면 3D만 뒤집힘(운전석은 그대로) */
-  cam.position.set(...HP3.at(F,lat,ht));cam.rotation.set(0,-F.yaw,roll);const lc=(segAt(camZ).lc||0);sc.background=lc>0.85?HP3.bg:null;}cam.updateMatrixWorld();cam.projectionMatrix.makePerspective(-(W/2)/f*n,(W/2)/f*n,hor/f*n,-(H-hor)/f*n,n,fr);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  cam.position.set(...HP3.at(F,lat,ht));cam.rotation.set(0,-F.yaw,roll);sc.background=segAt(camZ).tb?HP3.bg:null;}cam.updateMatrixWorld();cam.projectionMatrix.makePerspective(-(W/2)/f*n,(W/2)/f*n,hor/f*n,-(H-hor)/f*n,n,fr);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
  sun.position.set(cam.position.x+500,camH+5200,cam.position.z-7000);sun.target.position.set(cam.position.x,camH-800,cam.position.z-2200);sun.target.updateMatrixWorld();for(const c of HP3.chunks){const d=c.z-camZ,nb=d>-4000&&d<26000,ns=d>-3000&&d<(HP3LOW?5000:8000);for(const m of c.big)m.visible=nb;for(const m of c.small)m.visible=ns;}   /* 먼 묶음 숨김(잔돌은 더 가까이서만) */
  if(HP3.wt)HP3.wt.offset.y=-(now/1000)*0.35;
  R.render(sc,cam);cx.save();cx.globalAlpha=a;cx.drawImage(R.domElement,0,0,W,H);cx.restore();HP3.frames++;HP3.ms+=performance.now()-t0;}
