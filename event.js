@@ -2265,7 +2265,8 @@ if(GM){ for(var _ct in CLI) CLG[_ct]={f:"",k:CLI[_ct].k,go:"",on:true,inl:1}; CL
    +"html.gcli.gcl #evBox .ehd>*{visibility:hidden}html.gcli.gcl-pl #evBox .ein>:not(#evBody),html.gcli.gcl-pl #evBox .ehd,html.gcli.gcl-pl #evBody>:not(.gclk){display:none!important}html.gcli.gcl-pl #evBox{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}#evMode .gclmq{position:relative;height:44px;margin:-6px -8px 4px}#evMode .gclmq .q{display:none!important}html.gcli #evMode #evCcuM,html.gcli #evMode #evMq,html.gcli #evMode #mpQ{display:none!important}"; (document.head||document.documentElement).appendChild(_cs); }catch(e){} }
 function clInl(t){ return GM&&!!CLI[t]; }
 function clGoB(t){ var c=CLI[t], b=null; [].some.call(document.querySelectorAll("#evBody button"),function(x){ if(x.matches(c.go)&&!x.disabled){ b=x; return true; } return false; }); return b; }
-function clInlGo(t){ var b=clGoB(t);
+function clInlGo(t){ if(t==="sd"&&SD&&SD.me&&SD.me.st){ CLS.t0=Date.now(); CLS.seen=0; CLS.g2=1; sdStart(1,1); clTick(); return; }   /* 12-23 사장님 「나로 해」 — 스도쿠 「시작」 = 하다 만 판이 있어도 늘 새 판(이어 하지 않음, 힌트 2번 남음부터) · 허브·off.js 의 기존 새 판(force) 그대로 */
+  var b=clGoB(t);
   if(!b) b=document.querySelector('#evBody [data-ev="agree"],#evBody .ebtn');   /* 동의·로그인이 먼저면 그 단추(기존 흐름 그대로) */
   CLS.t0=Date.now(); CLS.seen=0; CLS.g2=b&&b.matches(CLI[t].go)?1:0; if(b) b.click(); clTick(); }
 function clX(t){ var c=CLI[t]; if(c.map){ CLS.x=1; var q=document.querySelector("#evMode #evMq,#evMode #mpQ"); if(q) q.click(); else { try{ modeEnd(); open(); }catch(e){} } setTimeout(function(){ clOff(); if(document.getElementById("evBox")) goHome(); },350); return; }
