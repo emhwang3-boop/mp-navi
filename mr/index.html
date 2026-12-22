@@ -76,7 +76,21 @@ var FSC=null;function sbar(){var l=sbL(),q=0,a=0;if(P){for(var k in P.qd)q+=P.qd
 function hud(){sbar();document.getElementById("info").textContent=tr("scn",{n:SCN+1})+" · "+tr("t"+(SCN+1));document.getElementById("tm").textContent=tr("el",{t:mss(elT)});if(CL)document.getElementById("info").textContent=tr("scn",{n:SCN+1})+" · "+mss(elT)+" · "+sbL()[0]+" "+document.getElementById("sbv0").textContent;}   /* 12-17 화면 정리: 장면 n/10 · 시간 · 점수 */
 setInterval(function(){if(started&&!over){try{parent.postMessage({mrT:mss(elT)},"*");}catch(e){}hud();}},1000);
 function acc(k,v){P.ad[k]=Math.max(0,Math.min(25,v));}
-function failS(why){miss++;beepBad();if(why)msg(why+"\n"+tr("retry",{p:15}),1800);   /* 12-17 사장님: 운석 충돌은 글자 없이(why="") */sc.dead=1;setTimeout(function(){go(SCN,1);},1800);}
+/* 12-21 안드로이드 앱 보상형 — 광고 보고 이어하기(한 판 1번, 부모 event.js 가 {pzAd} 로 켬) */
+var PZ={on:0,prem:0,t:{},used:0,cb:null,box:null,g:0};
+try{parent.postMessage({pzAdAsk:1},"*");}catch(e){}
+addEventListener("message",function(e){var d=e.data||{};if(d.pzAd){PZ.on=+d.pzAd.on||0;PZ.prem=+d.pzAd.prem||0;PZ.t=d.pzAd.t||{};}if(d.pzAdRes==="cont"&&PZ.cb){var f=PZ.cb;PZ.cb=null;f(!!d.ok);}});
+function pzOffer(yes,no,ms){if(!PZ.on||PZ.used||!PZ.t.cont){no();return;}var w=document.getElementById("wrap"),b=document.createElement("div"),done=0,tm,g0=PZ.g;
+ var fin=function(ok){if(done)return;done=1;clearTimeout(tm);if(b.parentNode)b.parentNode.removeChild(b);PZ.box=null;if(PZ.g!==g0)return;if(ok){PZ.used=1;yes();}else no();};
+ b.style.cssText="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:50;display:flex;gap:8px;align-items:center;background:rgba(20,24,58,.88);padding:10px;border-radius:16px;max-width:calc(100% - 24px)";
+ b.innerHTML='<button type="button" style="border:0;border-radius:12px;background:#FFD43B;color:#14183a;font-size:16px;font-weight:900;padding:12px 14px;cursor:pointer"></button><button type="button" aria-label="✕" style="border:0;border-radius:12px;background:#fff;color:#14183a;font-size:16px;font-weight:900;padding:12px 14px;cursor:pointer">✕</button>';
+ var y=b.firstChild,n=b.lastChild;y.textContent=PZ.t.cont+" ("+Math.round(ms/1000)+")";var left=Math.round(ms/1000),iv=setInterval(function(){left--;if(done||left<=0){clearInterval(iv);return;}if(!y.disabled)y.textContent=PZ.t.cont+" ("+left+")";},1000);
+ n.onclick=function(){fin(false);};
+ y.onclick=function(){if(y.disabled)return;y.disabled=true;n.disabled=true;y.textContent=PZ.t.cont;clearTimeout(tm);PZ.cb=fin;tm=setTimeout(function(){PZ.cb=null;fin(false);},120000);try{parent.postMessage({pzAdReq:"cont"},"*");}catch(e){fin(false);}};
+ tm=setTimeout(function(){fin(false);},ms);w.appendChild(b);PZ.box=b;}
+/* 12-21 실패한 장면에서 광고 보고 이어하기 — 그 장면 −15점 없이 다음 장면으로(그 장면 정확도 점수는 0) · 안 보면 기존처럼 그 장면 다시 · 고민하는 동안 시간은 멈춤 */
+function mrOffer(retry){var e0=elT;pzOffer(function(){elT=e0;miss=Math.max(0,miss-1);msg("");if(SCN<9)next();else retry();},function(){elT=e0;retry();},7000);var iv=setInterval(function(){if(!PZ.box){clearInterval(iv);return;}elT=e0;},100);}
+function failS(why){miss++;beepBad();if(why)msg(why+"\n"+tr("retry",{p:15}),1800);   /* 12-17 사장님: 운석 충돌은 글자 없이(why="") */sc.dead=1;setTimeout(function(){if(PZ.on&&!PZ.used&&!over)mrOffer(function(){go(SCN,1);});else go(SCN,1);},1800);}
 function go(n,again){SCN=n;cv.style.touchAction=(n===5||(n===4&&lv>=2))?"none":"pan-y";   /* 12-11 조준(상하좌우 끌기) 장면만 스크롤 막음 */
 BR=Math.round(W*0.12);BX=W/2;BY=H-BR*1.22-10;clock(null);sc=SC[n]();sc.t=0;fade=again?0.5:1;hud();document.getElementById("hint").textContent=tr("h"+(n+1));setTimeout(postH,0);sc.init&&sc.init();}
 function next(){if(SCN<9)go(SCN+1);}
@@ -405,7 +419,7 @@ function(){var o={ph:"go",x:0,y:0,vx:0,vy:0,rot:0,vr:0,ox:[0,0,0,25][lv],sy:0,tx
 function(){var o={ph:"q",h:60,v:6,f:[100,80,62,50][lv],vmax:[3,2.5,2,1.5][lv]};
  o.init=function(){if(!P.q8done)quiz("q8",function(){P.q8done=1;o.ph="fly";o.btn=tr("b9");});else{o.ph="fly";o.btn=tr("b9");}};
  o.tick=function(dt){if(o.ph!=="fly")return;var th=btnHold&&o.f>0;o.v+=(1.62-(th?4:0))*dt;o.h-=o.v*dt;if(th)o.f-=dt*6;if(lv===3)o.v+=Math.sin(o.t*2.3)*0.25*dt;
-  if(o.h<=0){o.h=0;btnHold=0;o.btn=null;if(o.v<=o.vmax&&o.v>-1){o.ph="ok";thud();P.fuel+=Math.round(Math.max(0,o.f)*0.5);acc("a9",25*(1-Math.max(0,o.v)/o.vmax)+3);msg(tr("landed"),1400);setTimeout(next,1800);}else{o.ph="crash";thud();beepBad();o.ct=o.t;miss++;msg(tr("crash")+"\n"+tr("retry",{p:15}),1800);setTimeout(function(){go(SCN,1);},2000);}}};
+  if(o.h<=0){o.h=0;btnHold=0;o.btn=null;if(o.v<=o.vmax&&o.v>-1){o.ph="ok";thud();P.fuel+=Math.round(Math.max(0,o.f)*0.5);acc("a9",25*(1-Math.max(0,o.v)/o.vmax)+3);msg(tr("landed"),1400);setTimeout(next,1800);}else{o.ph="crash";thud();beepBad();o.ct=o.t;miss++;msg(tr("crash")+"\n"+tr("retry",{p:15}),1800);setTimeout(function(){if(PZ.on&&!PZ.used&&!over)mrOffer(function(){go(SCN,1);});else go(SCN,1);},2000);}}};
  o.draw=function(){if(o.ph==="crash"&&o.t-o.ct>0.4){cover(IM.x_fail);return;}if(o.ph==="ok"&&o.t>0){}
   cover(IM.s09_ground,1.03);var gy=H*0.66,y=gy-(o.h/60)*H*0.5,lw=W*0.3;
   if(btnHold&&o.f>0&&o.ph==="fly"){var g=cx.createRadialGradient(W/2,y+lw*0.32,2,W/2,y+lw*0.32,lw*0.35);g.addColorStop(0,"rgba(255,240,200,"+(0.8+0.2*Math.random())+")");g.addColorStop(1,"rgba(255,160,60,0)");cx.fillStyle=g;cx.beginPath();cx.arc(W/2,y+lw*0.32,lw*0.35,0,7);cx.fill();}
@@ -424,7 +438,7 @@ function(){var o={st:0,k:9,ims:["s10_dooropen","s10_ladder","s10_footprint","s10
 ];
 function finish(){over=1;var q=0,a=0;for(var k in P.qd)q+=P.qd[k];for(var k2 in P.ad)a+=P.ad[k2];q=Math.round(q);a=Math.round(a);var tb=Math.max(0,Math.min(150,Math.round((600-elT)/2))),pen=miss*15,f=Math.round(P.fuel);
  var score=Math.min(1000,f+q+a+tb-pen);   /* 12-17 사장님 「마이너스 그대로」 */FSC=score;sbar();setTimeout(function(){document.getElementById("msg").classList.add("fin");msg(tr("end",{p:score}));},900);   /* 12-11 임무 성공 글자는 화면 아래쪽 */
- try{parent.postMessage({mrEnd:1,sc:score,lv:lv,t:Math.round(elT)},"*");}catch(e){}}
+ try{parent.postMessage(PZ.used?{mrEnd:1,sc:score,lv:lv,t:Math.round(elT),cont:1}:{mrEnd:1,sc:score,lv:lv,t:Math.round(elT)},"*");}catch(e){}}
 /* ── 입력 ── */
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 cv.addEventListener("pointerdown",function(e){ac();if(paused||!sc||sc.dead)return;var p=pos(e);if(sc.btn&&Math.hypot(p.x-BX,p.y-BY)<BR*1.15){btnT=tAll;btnHold=1;sc.press&&sc.press();e.preventDefault();return;}ptr=p;PID=e.pointerId;if(sc.tap)sc.tap(p);});var PID=null;
@@ -434,7 +448,7 @@ addEventListener("pointercancel",function(){btnHold=0;ptr=null;if(sc&&sc.up)sc.u
 addEventListener("keydown",function(e){if(e.code==="Space"&&!paused&&sc&&sc.btn&&!e.repeat){e.preventDefault();ac();btnT=tAll;btnHold=1;sc.press&&sc.press();}});
 addEventListener("keyup",function(e){if(e.code==="Space"&&btnHold){btnHold=0;sc&&sc.rel&&sc.rel();}});
 addEventListener("message",function(e){var d=e.data||{};if(d.mrgo){restart();return;}});
-function restart(){document.getElementById("play").style.display="none";document.getElementById("qz").style.display="none";clearInterval(QTI);paused=0;msg("");btnHold=0;reset();}
+function restart(){PZ.used=0;PZ.g=(PZ.g||0)+1;PZ.cb=null;if(PZ.box){PZ.box.remove();PZ.box=null;}document.getElementById("play").style.display="none";document.getElementById("qz").style.display="none";clearInterval(QTI);paused=0;msg("");btnHold=0;reset();}
 /* ── 돌리기 ── */
 var last=0;function loop(ts){var dt=Math.min(0.05,(ts-last)/1000||0);last=ts;tAll+=dt;if(started&&!over)elT+=dt;
  if(sc&&!paused&&!sc.dead){sc.t+=dt;sc.tick&&sc.tick(dt);}
