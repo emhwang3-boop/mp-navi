@@ -2528,7 +2528,7 @@ function pzPremOpen(){ if(!GM) return; var NP=capP("NativePurchases"), on=pzPrem
   if(on){ var u=pzUntil(PZP.until); h+='<div style="text-align:center;font-weight:900;color:#2f9e44;margin:10px 0">'+esc(L(PZT.on))+(u?' · ~'+esc(new Date(u).toLocaleDateString())+'':'')+'</div>'; }
   else if(ANDAPP&&NP) h+='<button type="button" data-pzp="p6m" style="'+bs+'"><span>'+esc(L(PZT.m6))+'</span><span class="pzpr">'+esc(lg()==="ko"?"10,000원":"₩10,000")+'</span></button><button type="button" data-pzp="p12m" style="'+bs+';background:#2f9e44"><span>'+esc(L(PZT.m12))+'</span><span class="pzpr">'+esc(lg()==="ko"?"17,600원":"₩17,600")+'</span></button>';
   if(ANDAPP) h+='<div style="font-size:12.5px;color:#777;margin-top:10px;line-height:1.5">'+esc(L(PZT.auto))+'</div>';
-  if(ANDAPP&&NP) h+='<button type="button" id="pzMng" class="elink" style="display:block;margin:8px auto 0">'+esc(L(PZT.mng))+' ›</button>';
+  if(ANDAPP&&NP) h+='<button type="button" id="pzMng" class="elink" style="display:block;margin:10px auto 0;padding:7px 14px;background:#fff;border:1.5px solid #ece3d8;border-radius:14px;text-decoration:none;color:inherit;font:inherit">'+esc(L(PZT.mng))+' ›</button>';
   h+='<button type="button" id="pzPx" style="width:100%;border-radius:12px;padding:11px;margin-top:10px;background:#fff;border:1.5px solid #E2DDD5;font-weight:800;cursor:pointer;font-family:inherit">'+esc(L(T.x))+'</button>';
   var s=sheet(h); s.classList.add("pzprem"); s.querySelector("#pzPx").onclick=function(){ s.remove(); };
   var mg=s.querySelector("#pzMng"); if(mg) mg.onclick=function(){ try{ NP.manageSubscriptions().catch(function(){}); }catch(e){} };
