@@ -1492,9 +1492,9 @@ function nbOver(){ var g=nbG(); if(!g||NBOV===g.id) return; NBOV=g.id; var e=doc
   setTimeout(function(){ if(box()) load(); },NB_GR+1800); }   /* 허브가 판을 끝내는 것(끝 + 1.5초)을 기다렸다가 다시 받는다 */
 function nbEndFx(g){ var k="nb"+g.id+":"+(g.st||0); if(ls("pz_nbfx")===k) return; ls("pz_nbfx",k); if(nbFree()&&g.up) g=Object.assign({},g,{up:0});   /* 12-06 게임앱 = 승급(「중급 열림!」) 알림 없음 · 만렙만 */ if(!(g.up||g.mx)){ fxSnd("end"); return; }   /* 12-03 승급·만렙이 아닌 판 = 결과 나올 때 판 끝(10번) 한 번 */   /* 승급·만렙 = 금화 + 큰 글씨 (한 번만) */
   setTimeout(function(){ if(g.mx){ fxSnd("max"); fxCoins(0,0,"rain"); var me=NB.me; wtBig(me&&me.mxn?L(NBT.maxn).replace("{n}",me.mxn):L(KBT.max)); } else { NBTIER=g.up; ls("pz_nb_tier",String(g.up)); fxSnd("tier"); setTimeout(function(){ fxSnd("coin"); },200); fxCoins(innerWidth/2,innerHeight*0.45,"up"); wtBig(L(KBT.up).replace("{t}",wtTierN(g.up))); setTimeout(function(){ if(TAB==="nb") nbPaint(); },2400); } },400); }
-function nbStart(t){ var me=NB&&NB.me; if(!me){ signIn(); return; } if(!me.agreed){ showRules(true); return; } if(NBBZ) return; NBBZ=1; NBRKU=0;
+function nbStart(t,rs){ var me=NB&&NB.me; if(!me){ signIn(); return; } if(!me.agreed){ showRules(true); return; } if(NBBZ) return; NBBZ=1; NBRKU=0;
   try{ fxAC(); if(nbSndOn()&&window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance("")); }catch(e){}   /* 누른 순간 소리·음성을 깨워 둠(폰 브라우저는 사용자가 누를 때만 허용) */
-  var q={sess:sess(),l:lg(),tier:t}, iv=nbIvMy(); if(iv) q.iv=iv;   /* 12-07 게임앱 ☰ 메뉴에서 고른 부르는 간격(안 골랐으면 안 보냄 = 단계 기본) · 실제 간격은 허브 답 me.g.iv */
+  var q={sess:sess(),l:lg(),tier:t}, iv=nbIvMy(); if(iv) q.iv=iv; if(rs) q.rs=1;   /* 12-22 rs = 하던 판 버리고 새 판(기록 안 남김) */   /* 12-07 게임앱 ☰ 메뉴에서 고른 부르는 간격(안 골랐으면 안 보냄 = 단계 기본) · 실제 간격은 허브 답 me.g.iv */
   post("/npg/nb/start",q).then(function(r){ NBBZ=0; nbSync(r);
     if(r&&r.ok){ NBOV=0; NBPD=[]; RSG.nb=1; nbPaint(); return; }   /* 12-03 막 시작한 판은 「이어서 하기」 없이 바로 */
     if(r&&r.err==="agree"){ showRules(true); return; }
@@ -1739,7 +1739,7 @@ if(GM) try{ addEventListener("resize",function(){ setTimeout(function(){ var e=d
 function sdLvH(){ var h='<div class="sdlv">'; for(var n=1;n<=4;n++) h+='<button type="button" data-sdlv="'+n+'"'+(n===SDLV?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+esc(tierShy(L(WTT.tier[n])))+'</button>'; return h+'</div>'; }   // 단계 이름 = 빙고·세계 보물상자와 같은 「초급·중급·고급·전문가」(11-30)
 function sdLvSet(n){ if(n===SDLV||SDBUSY) return; sdPause(); SDLV=n; ls("mpv_sd_lv",String(n)); SDX=null; SDSEL=-1;
   [].forEach.call(document.querySelectorAll("#evBody [data-sdlv]"),function(x){ var on=+x.dataset.sdlv===n; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on?"true":"false"); });
-  post("/npg/sdk/board",{sess:sess(),l:lg(),lv:n}).then(function(s){ if(!s||!s.ok||!s.open||SDLV!==n) return; SD=s; SD._sk=Date.now()-(s.now||Date.now()); SDK=""; if(TAB==="sd"&&box()) render(); }).catch(function(){}); }
+  post("/npg/sdk/board",{sess:sess(),l:lg(),lv:n}).then(function(s){ if(!s||!s.ok||!s.open||SDLV!==n) return; SD=s; SD._sk=Date.now()-(s.now||Date.now()); SDK=""; if(TAB==="sd"&&box()) render(); if(GM&&CLS&&CLS.t==="sd"&&CLS.st==="play"){ if(CLS.e){ clearTimeout(CLS.e); CLS.e=0; } CLS.seen=0; CLS.g2=0; CLS.t0=Date.now()-800; } }).catch(function(){}); }   /* 12-22 사장님 「고쳐」 — 「?」에서 스도쿠 단계를 바꾸면 끝난 화면 대신 그 단계 새 판 바로 시작(clTick 자동 시작 갈래) */
 function sdApply(ch,fw){ ch.forEach(function(c){ if(sdFixed(c[0])) return; SDG[c[0]]=fw?c[3]:c[1]; SDN[c[0]]=fw?c[4]:c[2]; }); }   // c = [칸, 전 숫자, 전 메모, 새 숫자, 새 메모]
 function sdDo(ch){ sdApply(ch,1); if(GM&&!PZ_APPROVED) SDH.u=[ch]; else{ SDH.u.push(ch); if(SDH.u.length>300) SDH.u.shift(); } SDH.r=[];   /* 12-03 게임앱 = 되돌리기는 방금 누른 것 하나만 */ sdSave(); }
 /* 12-04 게임앱 「되돌리기」 = 메모 한 번에 모두 지우기(하나씩은 ⌫) */
@@ -2237,7 +2237,7 @@ function clHelp(t){ var g=CLG[t], o=document.getElementById("gclHp"); if(o) o.re
   if(md&&md.a.length>1) h+='<div class="gclhr">'+md.a.map(function(x,i){ return '<button type="button" data-clm="'+i+'"'+(i===md.on?' class="on"':'')+'>'+esc(x)+'</button>'; }).join("")+'</div>';
   if(lvk) h+='<div class="gclhr">'+[0,1,2,3].map(function(i){ return '<button type="button" data-cll="'+i+'"'+(i===cur?' class="on"':'')+'>'+esc(tierShy(L(WTT.tier[i+1])))+'</button>'; }).join("")+'</div>';
   o=document.createElement("div"); o.id="gclHp"; o.innerHTML=h+'</div>'; b.appendChild(o); var f=document.getElementById(g.f);
-  o.onclick=function(ev){ var x=ev.target.closest&&ev.target.closest("button"); if(x&&x.dataset.cll!=null){ var hb=il?document.querySelectorAll("#evBody "+CLI[t].lvs)[+x.dataset.cll]:document.querySelector("#evBody [data-"+lvk+'="'+x.dataset.cll+'"]'); if(hb){ hb.disabled=false; hb.click(); } try{ f.contentWindow.postMessage({clLv:clLvN(t)},"*"); }catch(e){} }
+  o.onclick=function(ev){ var x=ev.target.closest&&ev.target.closest("button"); if(x&&x.dataset.cll!=null){ if(il&&t==="nb"){ var nt=+x.dataset.cll+1, ng=nbG(); if(nbLive()&&ng&&ng.tier!==nt){ NBTIER=nt; ls("pz_nb_tier",String(nt)); nbStart(nt,1); } else if(!nbLive()){ NBTIER=nt; ls("pz_nb_tier",String(nt)); nbPaint(); } }   /* 12-22 사장님 「빙고: 지금 판을 버리고 새 난이도로 새 판」 — 꺼진 단추를 억지로 켜 누르지 않고 바로 새 판(허브 rs:1) */ else { var hb=il?document.querySelectorAll("#evBody "+CLI[t].lvs)[+x.dataset.cll]:document.querySelector("#evBody [data-"+lvk+'="'+x.dataset.cll+'"]'); if(hb){ hb.disabled=false; hb.click(); } try{ f.contentWindow.postMessage({clLv:clLvN(t)},"*"); }catch(e){} } }
     else if(x&&x.dataset.clm!=null){ try{ f.contentWindow.postMessage({clMd:+x.dataset.clm},"*"); }catch(e){} if(md) md.on=+x.dataset.clm; }
     else if(ev.target.closest&&ev.target.closest(".gclhc")) return; o.remove(); try{ f.contentWindow.postMessage({clQ:0},"*"); }catch(e){} }; }   /* 12-17 「?」 = 규칙 3줄 + 방식·단계 고르기(고르면 바로 닫힘) · 바깥 아무 데나 누르면 닫힘 */
 /* 12-17 사장님 「고쳐」 — 바로 그리는 다섯 게임(숫자 빙고·스도쿠·한국/세계 보물상자·머니퍼즐)도 같은 화면 정리
