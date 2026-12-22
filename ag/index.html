@@ -53,9 +53,21 @@ function size(){W=Math.min(innerWidth,480);var hh=document.getElementById("hint"
  document.getElementById("bub").style.top=Math.round(Math.max(W*0.075*2.6,CY0+300*CS+W*0.075*1.3))+"px";setTimeout(postH,0);}
 function postH(){try{var hh=Math.ceil(document.getElementById("hint").getBoundingClientRect().bottom+6);if(hh>100)parent.postMessage({agH:hh,agB:Math.ceil(document.getElementById("c").getBoundingClientRect().bottom+4)},"*");}catch(e){}}
 size();addEventListener("resize",function(){size();try{if(isl&&L&&lv>=2)for(var i=ci;i<isl.length;i++)fitPd(isl[i],L.h,L.v,L.lead);}catch(e){}});   /* 12-13 화면 크기 바뀌면 남은 섬 동그라미 다시 맞춤 */
+/* 12-21 안드로이드 앱 보상형 — 광고 보고 이어하기(한 판 1번, 부모 event.js 가 {pzAd} 로 켬) */
+var PZ={on:0,prem:0,t:{},used:0,cb:null,box:null,g:0};
+try{parent.postMessage({pzAdAsk:1},"*");}catch(e){}
+addEventListener("message",function(e){var d=e.data||{};if(d.pzAd){PZ.on=+d.pzAd.on||0;PZ.prem=+d.pzAd.prem||0;PZ.t=d.pzAd.t||{};}if(d.pzAdRes==="cont"&&PZ.cb){var f=PZ.cb;PZ.cb=null;f(!!d.ok);}});
+function pzOffer(yes,no,ms){if(!PZ.on||PZ.used||!PZ.t.cont){no();return;}var w=document.getElementById("wrap"),b=document.createElement("div"),done=0,tm,g0=PZ.g;
+ var fin=function(ok){if(done)return;done=1;clearTimeout(tm);if(b.parentNode)b.parentNode.removeChild(b);PZ.box=null;if(PZ.g!==g0)return;if(ok){PZ.used=1;yes();}else no();};
+ b.style.cssText="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:50;display:flex;gap:8px;align-items:center;background:rgba(20,24,58,.88);padding:10px;border-radius:16px;max-width:calc(100% - 24px)";
+ b.innerHTML='<button type="button" style="border:0;border-radius:12px;background:#FFD43B;color:#14183a;font-size:16px;font-weight:900;padding:12px 14px;cursor:pointer"></button><button type="button" aria-label="✕" style="border:0;border-radius:12px;background:#fff;color:#14183a;font-size:16px;font-weight:900;padding:12px 14px;cursor:pointer">✕</button>';
+ var y=b.firstChild,n=b.lastChild;y.textContent=PZ.t.cont+" ("+Math.round(ms/1000)+")";var left=Math.round(ms/1000),iv=setInterval(function(){left--;if(done||left<=0){clearInterval(iv);return;}if(!y.disabled)y.textContent=PZ.t.cont+" ("+left+")";},1000);
+ n.onclick=function(){fin(false);};
+ y.onclick=function(){if(y.disabled)return;y.disabled=true;n.disabled=true;y.textContent=PZ.t.cont;clearTimeout(tm);PZ.cb=fin;tm=setTimeout(function(){PZ.cb=null;fin(false);},120000);try{parent.postMessage({pzAdReq:"cont"},"*");}catch(e){fin(false);}};
+ tm=setTimeout(function(){fin(false);},ms);w.appendChild(b);PZ.box=b;}
 // 상태
 var RES=null,L,score,streak,over,state,P,lat,isl,ci,crates,pops,mapPts,pushT,tAll=0,introOn=0;
-function start(){RES=null;var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LVS[lv];engOff();score=0;streak=0;over=0;tl0=0;pops=[];crates=[];ci=0;lat=0;pushT=-9;
+function start(){RES=null;PZ.used=0;PZ.g=(PZ.g||0)+1;PZ.cb=null;if(PZ.box){PZ.box.remove();PZ.box=null;}var r=rng(today()*10+lv*1000003+roundNo()*7919),c=L=LVS[lv];engOff();score=0;streak=0;over=0;tl0=0;pops=[];crates=[];ci=0;lat=0;pushT=-9;
  var lead=simLand(c.h,c.v,function(){return{x:0,y:0};});L.lead=lead.y;
  isl=[];var y0=L.lead+c.v*5;
  for(var i=0;i<c.n;i++){var sp=c.w0+(c.w1-c.w0)*r(),dir=r()*360,ws=(lv==0&&i>0)?isl[0].ws:sp,wd=(lv==0&&i>0)?isl[0].wd:dir;   /* 초급 = 바람 한 가지, 중급부터 섬마다 바뀜 */
@@ -86,7 +98,7 @@ function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}
 function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0});}   /* 12-12 제한 시간 없앰 */
 setInterval(function(){if(!over){upd();}},250);
 function finish(all){if(over)return;over=1;state="end";engOff();var b=0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
- try{parent.postMessage({agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
+ try{parent.postMessage(PZ.used?{agEnd:1,sc:score,lv:lv,cont:1}:{agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
 addEventListener("message",function(e){var d=e.data||{};if(d.aggo){start();return;}});
 // 소리
 var AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
@@ -131,8 +143,13 @@ function land(k){var s=k.s,c=k.c,dx=c.x-tgtX(s),dy=c.y-s.y,d=Math.hypot(dx,dy),p
  s.res=pts>0?"hit":"miss";s.pts=pts;s.lx=c.x;s.ly=c.y;
  if(pts>0){streak++;score+=pts;var t=tr("hit",{p:pts});if(streak>=2){score+=streak*5;t+=" · "+tr("strk",{n:streak,p:streak*5});}RES={t:tAll,s:t,c:"#FFE14D",ok:1};ding();}
  else{streak=0;RES={t:tAll,s:s.onShip?tr("ship"):tr("miss"),c:"#ffffff",ok:0};try{tone(300,150,0.3,0.2,"triangle");}catch(e){}
-  whisper(Math.abs(dy)>=Math.abs(dx)?tr(dy>0?"wl":"we"):tr(dx>0?"wL":"wR"));}
+  whisper(Math.abs(dy)>=Math.abs(dx)?tr(dy>0?"wl":"we"):tr(dx>0?"wL":"wR"));agMiss(s);}
  upd();}
+/* 12-21 놓친 섬에서 광고 보고 이어하기 — 그 섬 앞으로 비행기를 되돌려 그 섬부터 다시(점수·앞 섬 기록 그대로, 바람·훼방꾼 그대로) · 뒤 섬이 이미 판정됐으면 안 띄움 */
+function agMiss(s){if(!PZ.on||PZ.used||over||state!="fly")return;var ix=isl.indexOf(s);if(ix<0)return;for(var i=ix+1;i<isl.length;i++)if(isl[i].res)return;
+ state="ask";engOff();AR=0;dragX=null;
+ pzOffer(function(){for(var j=ix;j<isl.length;j++){isl[j].res=null;isl[j].pts=0;isl[j].dropped=0;isl[j].onShip=0;}crates=crates.filter(function(k){return isl.indexOf(k.s)<ix;});ci=ix;P=Math.min(P,s.y-L.lead-L.v*3);RES=null;state="fly";engOn();upd();},
+  function(){if(state=="ask"){state="fly";engOn();}},7000);}
 function pop(t,c,x,y,s){pops.push({t:t,c:c,x:x,y:y,s:s,a:0});}
 var bT;function whisper(t){var b=document.getElementById("bub");b.textContent=t;b.className="on";clearTimeout(bT);bT=setTimeout(function(){b.className="";},500);}
 // 진행
@@ -143,8 +160,8 @@ function stepAll(){tAll+=DT;P+=L.v*DT;
   if(s.gull&&!k.bump&&Math.abs(c.z-45)<12&&Math.abs(tP(s))<7)for(var j=0;j<s.gull.n;j++){var g=gullPos(s,j);if(Math.hypot(c.x-g.x,c.y-g.y)<12){k.bump=1;whisper(tr("gull"));try{tone(1500,900,0.12,0.18,"sawtooth");tone(1300,800,0.12,0.15,"sawtooth",0.15);}catch(e){}break;}}   /* 갈매기에 부딪히면 옆으로 튕김 */
   if(c.z<=0){c.z=0;k.done=1;land(k);}}});
  if(ci<isl.length&&!over){var gs=isl[ci].gust;if(gs&&!gs.dn&&tP(isl[ci])>-2.6){var s2=isl[ci];gs.dn=1;gs.t0=tAll;s2.ws*=1.7;s2.wd+=gs.a;fitPd(s2,L.h,L.v,L.lead);whisper(tr("gust"));try{noise(1.1,300,2200,0.35,"bandpass");}catch(e){}}}   /* 전문가 돌풍: 섬 앞에서 바람이 세지고 방향이 바뀜 */
- if(ci+1<isl.length&&!over&&state=="fly"){var sA=isl[ci],sB=isl[ci+1],lp=P+L.lead+sA.pd.y;if(lp-sA.y>(sB.y-sA.y)/2){sA.res="miss";sA.pts=0;ci++;streak=0;whisper(tr("gone"));upd();}}   /* 12-14 떨어질 자리가 다음 섬에 더 가까우면 앞 섬은 지나감 — 검은 원이 가리키는 섬으로 판정 */
- if(ci<isl.length&&!over){var s=isl[ci];if(s.y<P+L.lead-RT*3){s.res="miss";s.pts=0;ci++;streak=0;whisper(tr("gone"));upd();}}   /* 투하 없이 지나간 섬 */
+ if(ci+1<isl.length&&!over&&state=="fly"){var sA=isl[ci],sB=isl[ci+1],lp=P+L.lead+sA.pd.y;if(lp-sA.y>(sB.y-sA.y)/2){sA.res="miss";sA.pts=0;ci++;streak=0;whisper(tr("gone"));upd();agMiss(sA);}}   /* 12-14 떨어질 자리가 다음 섬에 더 가까우면 앞 섬은 지나감 — 검은 원이 가리키는 섬으로 판정 */
+ if(ci<isl.length&&!over){var s=isl[ci];if(s.y<P+L.lead-RT*3){s.res="miss";s.pts=0;ci++;streak=0;whisper(tr("gone"));upd();agMiss(s);}}   /* 투하 없이 지나간 섬 */
  if(!over&&ci>=isl.length&&crates.every(function(k){return k.done;})&&isl.every(function(s){return s.res;}))finish(1);
  pops.forEach(function(p){p.a+=DT;});pops=pops.filter(function(p){return p.a<1.8;});}
 // 그리기 — 땅(바다) 좌표 → 화면: 십자선 = (lat, P+lead)
