@@ -1526,7 +1526,7 @@ var PZT_SEL="button,.nbx,.kbc,.sc,.op,[data-ev],[data-nb],[data-kb],[data-tab],[
     var done=function(){ document.removeEventListener("pointerup",done,true); document.removeEventListener("pointercancel",done,true); setTimeout(function(){ t.classList.remove("pzp"); },80); }; document.addEventListener("pointerup",done,true); document.addEventListener("pointercancel",done,true); },true);
   document.addEventListener("click",function(e){ if(!MODE) return; var t=e.target; if(!t||!t.closest||t.closest(PZT_IN+",button,a,input,select,label")) return; pzBuzz("tap"); pzTick("maptap"); },true);   /* 지도 게임(보물상자·세계 보물상자·머니퍼즐) 중 지도를 누름 — 끌어 옮기기는 click 이 아니라 진동 없음 */
 })();
-var FXA=null; function fxAC(){ try{ if(!FXA) FXA=new (window.AudioContext||window.webkitAudioContext)(); if(FXA.state==="suspended") FXA.resume(); }catch(e){ FXA=null; } return FXA; }
+var FXA=null; function fxAC(){ try{ if(FXA&&FXA.state==="closed"){ FXA=null; PZSB={}; PZVB={}; PZVO=[]; pzSfxWarm.d=0; pzUnlock.ok=0; } if(!FXA) FXA=new (window.AudioContext||window.webkitAudioContext)(); if(FXA.state!=="running") FXA.resume().catch(function(){}); }catch(e){ FXA=null; } return FXA; }   /* 12-24 아이폰 = 다른 게임 창 소리·앱 내렸다 오면 「interrupted」 → 깨우고, 닫혔으면 새로 만들고 효과음 다시 풂 */
 function fxTone(f,t0,d,tp,v){ if(!pzSndOn()) return; var a=fxAC(); if(!a) return; var o=a.createOscillator(), g=a.createGain(), s=a.currentTime+t0; o.type=tp||"sine"; o.frequency.setValueAtTime(f,s); g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(v||0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+d); o.connect(g); g.connect(a.destination); o.start(s); o.stop(s+d+0.05); }
 // 12-02 사장님 「만들어」 — 게임 소리 파일(게임앱만, 사장님이 고른 효과음 15가지 + 빙고 숫자 부르는 목소리 8개 언어)
 //   · 설정 window.PZSND(mk_puzzle 이 넣음 — 효과음 판 sv · 언어별 목소리 판 vv · 효과음 이름 k) · 파일 = PZB+"sfx/이름.mp3" · PZB+"voice/언어/B12.mp3"
@@ -1545,7 +1545,7 @@ function pzPlay(bf,t0){ var a=fxAC(); if(!a||!bf) return null; try{ var s=a.crea
 function pzSfx(k,t0){ if(!pzSndOn()) return true; var u=pzSfxU(k); if(!u) return false; var bf=PZSB[u]; if(bf) return !!pzPlay(bf,t0); pzDec(u).catch(function(){}); return false; }   /* false = 아직 못 풀었음·파일 없음 → 부른 쪽이 옛 합성음 */
 function pzVoStop(){ PZVS.forEach(function(s){ try{ s.stop(); }catch(e){} }); PZVS=[]; try{ window.speechSynthesis&&speechSynthesis.cancel(); }catch(e){} }
 function pzSfxWarm(){ if(!PZS||pzSfxWarm.d||!fxAC()) return; pzSfxWarm.d=1; (PZS.k||[]).forEach(function(k){ pzDec(pzSfxU(k)).catch(function(){ pzSfxWarm.d=0; }); }); }
-function pzUnlock(){ if(!window.PZB||!pzSndOn()) return; var a=fxAC(); if(!a) return; pzSfxWarm(); if(pzUnlock.ok&&a.state==="running") return;   /* 아이폰 사파리 = 누르는 순간 빈 소리 한 번으로 소리를 깨움 */
+function pzUnlock(){ if(!window.PZB||!pzSndOn()) return; var a=fxAC(); if(!a) return; pzSfxWarm(); if(pzUnlock.ok&&a.state==="running") return; if(a.state==="interrupted"&&pzUnlock.ok&&pzUnlock.n>=3){ try{ a.close(); }catch(e){} FXA=null; a=fxAC(); if(!a) return; pzSfxWarm(); } if(a.state!=="running") pzUnlock.n=(pzUnlock.n||0)+1; else pzUnlock.n=0;   /* 아이폰 사파리 = 누르는 순간 빈 소리 한 번으로 소리를 깨움 */
   try{ var s=a.createBufferSource(); s.buffer=a.createBuffer(1,1,22050); s.connect(a.destination); s.start(0); pzUnlock.ok=1; }catch(e){} }
 (function(){ if(!window.PZB) return; ["pointerdown","touchend","click","keydown"].forEach(function(ev){ document.addEventListener(ev,pzUnlock,true); });
   if(PZS) setTimeout(function(){ (PZS.k||[]).forEach(function(k){ pzGet(pzSfxU(k)).catch(function(){}); }); pzVoSync(); },3000); })();   /* 효과음 파일은 미리 받아 둠(풀기는 첫 누름 뒤) */
