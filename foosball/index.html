@@ -58,7 +58,6 @@ html.cl #hud{top:calc(7px + env(safe-area-inset-top,0px));left:8px;transform:non
 <canvas id="mini" width="200" height="336"></canvas>
 <div id="hud"><span class="sc"><span class="b" id="nb">파랑</span> <span id="s0">0</span> : <span id="s1">0</span> <span class="r" id="nr">빨강</span></span><span class="sc" id="tm">5:00</span><span class="sc" id="hf" style="display:none">전반</span></div>
 <div id="kick"></div>
-<div class="ov" id="half"><h1 id="htT">작전타임</h1><div id="rows"></div><div id="total"></div><button class="btn" id="go2">후반 시작</button></div>
 <div class="ov" id="endv"><h1 id="endT"></h1><div id="endS" style="font-size:30px"></div><button class="btn" id="again">다시 하기</button></div>
 <div class="ov" id="start" style="display:flex"><div id="stC"><h1 id="stT">푸스볼</h1><ul id="stR"></ul><button class="btn sb" id="bCpu">컴퓨터와 대결</button><button class="btn sb" id="bPvp">사람과 대결</button></div></div>
 <div class="ov" id="wait"><div id="waitT">상대를 찾는 중…</div><button class="btn" id="bBack">뒤로</button></div>
@@ -81,7 +80,7 @@ function fitW(el,max){if(!el)return;el.style.fontSize='';let f=parseFloat(getCom
 function fitAll(){const w=innerWidth;fitW(document.querySelector('#start h1'),w*0.94);fitW(hud,w-96);document.querySelectorAll('#tips b,#tips span').forEach(b=>{b.style.whiteSpace='nowrap';fitW(b,b.parentNode.clientWidth-6);b.style.whiteSpace='';});document.querySelectorAll('.sb').forEach(b=>fitW(b,b.offsetWidth));}
 addEventListener('load',fitAll);addEventListener('resize',fitAll);document.fonts&&document.fonts.ready.then(fitAll);setTimeout(fitAll,300);
 addEventListener('DOMContentLoaded',()=>window.fbTips&&fbTips(T));if(window.fbTips)fbTips(T);
-nb.textContent=T.blue;nr.textContent=T.red;htT.textContent=T.ht;go2.textContent=T.go2;again.textContent=T.again;stT.textContent=T.title;stR.dir=T===FBT.ar?'rtl':'ltr';stR.innerHTML=(T.rl||[]).map(x=>'<li>'+x+'</li>').join('');stC.style.visibility='visible'; /* 12-21 설명 없는 빈 카드가 먼저 뜨던 것 */bCpu.textContent=T.cpu;bPvp.textContent=T.pvp;waitT.textContent=T.find;bBack.textContent=T.back;
+nb.textContent=T.blue;nr.textContent=T.red;again.textContent=T.again;stT.textContent=T.title;stR.dir=T===FBT.ar?'rtl':'ltr';stR.innerHTML=(T.rl||[]).map(x=>'<li>'+x+'</li>').join('');stC.style.visibility='visible'; /* 12-21 설명 없는 빈 카드가 먼저 뜨던 것 */bCpu.textContent=T.cpu;bPvp.textContent=T.pvp;waitT.textContent=T.find;bBack.textContent=T.back;
 
 // ===== 치수 / Dimensions =====
 // 벽은 낮게: 끝벽 윗면 0.98, 옆벽 윗면 1.1(막대 받침만) / low walls
@@ -515,7 +514,7 @@ function drawMini(){ // 세로: 위 = 우리(파랑) 골, 아래 = 상대(빨강
   mg.fillStyle='#fff';mg.strokeStyle='#000';mg.lineWidth=1.5;mg.beginPath();mg.arc(X(ball.p.z),Y(ball.p.x),6.5,0,7);mg.fill();mg.stroke();
 }
 
-function updateHud(){s0.textContent=S.score[0];s1.textContent=S.score[1];const t=Math.max(0,Math.ceil(S.time));tm.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');hf.textContent=S.half===1?T.h1:T.h2;}
+function updateHud(){s0.textContent=S.score[0];s1.textContent=S.score[1];const t=Math.max(0,Math.ceil(S.time));tm.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 
 // ===== 조작 / Input =====
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
@@ -557,17 +556,7 @@ function endPtr(e){
 }
 gl.addEventListener('pointerup',endPtr);gl.addEventListener('pointercancel',endPtr);
 
-// ===== 작전타임 / Halftime =====
-const NAMES=[T.gk,T.df,T.mf,T.fw];let draft=[];
-function openHalf(){S.run=false;sfx('whistle');draft=(MYT?redForm:blueForm).slice();renderRows();go2.style.display='';half.style.display='flex';if(MODE==='pvp'&&ROLE==='host'){NET.ready=[0,0];netSend({t:'half'});}}
-function renderRows(){rows.innerHTML='';draft.forEach((c,j)=>{const d=document.createElement('div');d.className='row';
-  d.innerHTML=`<span class="nm">${NAMES[j]}</span><button data-j="${j}" data-d="-1">－</button><span class="ct">${c}</span><button data-j="${j}" data-d="1">＋</button>`;rows.appendChild(d);});
-  const s=draft.reduce((a,b)=>a+b,0);total.textContent=`${T.tot} ${s} / 11  ·  ${draft.join('-')}`;total.style.color=s===11?'#9f9':'#f88';go2.style.opacity=s===11?1:0.4;}
-rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;draft[j]=Math.max(1,Math.min(5,draft[j]+ +b.dataset.d));renderRows();});
-go2.onclick=()=>{if(draft.reduce((a,b)=>a+b,0)!==11)return;
-  if(MODE==='pvp'){go2.style.display='none';total.textContent=T.waitOpp;total.style.color='#fff';rows.innerHTML='';
-    if(ROLE==='host'){blueForm=draft.slice();NET.ready[0]=1;tryGo2();}else netSend({t:'form',f:draft.slice()});return;}
-  blueForm=draft.slice();buildTeams();half.style.display='none';S.half=2;S.time=120;S.run=true;kickoff(1);sfx('whistle');updateHud();};
+// 12-23 푸스볼은 한 경기 통으로 5분 — 전반·후반·작전타임 없음(옛 작전타임 코드 지움)
 /* 12-21 보상형 1분 연장(안드로이드 앱·유료판만, 부모 event.js 가 pzAd.on 을 줌) — 컴퓨터 대결에서 시간이 끝날 때 지거나 비기고 있으면 한 경기 1번 · 기다리는 동안 멈춤 · 답이 없거나 ✕·10초 지나면 기존 끝 · 쓴 경기는 fbEnd 에 cont:1 */
 let PZAD={on:0,t:{}},pzW=null;
 function pzBox(){const o=document.getElementById('pzExt');if(o)o.remove();clearTimeout(pzW);}
@@ -639,8 +628,6 @@ function myKick(r,type,param=0){ // 손님 차기는 방장에게 보냄 / guest
   else doKick(r,type,param);}
 function showMsg(txt,back){msgT.textContent=txt;msg.style.display='flex';if(back)setTimeout(()=>location.reload(),2500);}
 const r3=v=>Math.round(v*1000)/1000;
-function tryGo2(){if(!(NET.ready[0]&&NET.ready[1]))return;buildTeams(true);half.style.display='none';S.half=2;S.time=120;S.run=true;kickoff(1);sfx('whistle');updateHud();
-  netSend({t:'go2',b:blueForm,r:redForm});}
 function beginMatch(role){
   ROLE=role;MODE='pvp';NET.on=true;wait.style.display='none';
   if(role==='guest'){MYT=1;MY_RODS=RED_RODS;CAM_POS.set(-CAM_POS.x,CAM_POS.y,0);CAM_LOOK.set(-CAM_LOOK.x,CAM_LOOK.y,0);fitCam();mini.style.transform='rotate(180deg)';
@@ -658,14 +645,11 @@ function onNet(m){
   if(ROLE==='host'){
     if(m.t==='in')RED_RODS.forEach((ri,j)=>{rods[ri].netZ=m.z[j];});
     else if(m.t==='k'){const r=rods[m.ri];if(r&&r.team===1){NET.rx.k++;doKick(r,m.ty,m.p);}}
-    else if(m.t==='form'){redForm=m.f.slice();NET.ready[1]=1;tryGo2();}
   } else {
     if(m.t==='s'){NET.rx.s++;const b=m.b;ball.p.set(b[0],b[1],b[2]);ball.v.set(b[3],b[4],b[5]);ball.spin.set(b[6],b[7],b[8]);
       rods.forEach((r,i)=>{r.netA=m.a[i];if(r.team===0)r.netZ=m.z[i];});
       S.time=m.tm;S.half=m.h;S.pause=m.ps;S.score=m.sc;FB.S=S;updateHud();}
     else if(m.t==='fx'){showKick(T[m.k]);if(m.k==='goal'){sfx('goal');setTimeout(()=>sfx('cheer',0.8),250);}}
-    else if(m.t==='half'){openHalf();}
-    else if(m.t==='go2'){blueForm=m.b.slice();redForm=m.r.slice();buildTeams(true);for(const ri of BLUE_RODS)rods[ri].netZ=0;half.style.display='none';S.run=true;}
     else if(m.t==='end'){S.score=m.sc;updateHud();endGame();}
   }
 }
@@ -682,14 +666,13 @@ if(window.CL&&!Q.get('demo')){let a='';try{a=sessionStorage.getItem('fb_auto')||
 
 // ===== 화면 확인용 / test hooks (?demo=kick|curve|lob|half|red) =====
 // FB.advance(초): 고정 간격으로 시뮬레이션만 앞당김(느린 헤드리스 확인용) / deterministic advance for headless tests
-Object.assign(window.FB,{S,ball,rods,doKick,openHalf,showKick,advance:sec=>{FB.hold=true;for(let t=0;t<sec;t+=1/60)sim(1/60);}});
+Object.assign(window.FB,{S,ball,rods,doKick,showKick,advance:sec=>{FB.hold=true;for(let t=0;t<sec;t+=1/60)sim(1/60);}});
 const demo=Q.get('demo');
 if(demo){start.style.display='none';S.run=true;}
 if(demo){FB.hold=true;FB.advance(1);rods[3].z=0.55;ball.p.z=0.55;}
 if(demo==='kick'){doKick(rods[3],'ground');FB.advance(0.32);}
 if(demo==='curve'){doKick(rods[3],'curve',1);FB.advance(0.55);}
 if(demo==='lob'){doKick(rods[3],'lob');FB.advance(0.45);}
-if(demo==='half'){S.time=0.05;FB.advance(0.1);}
 if(demo==='curvetest'){rods[3].z=0;ball.p.z=0;FB.trace=[];doKick(rods[3],'curve',1);for(const r of rods)if(r!==rods[3])r.noHit=99;for(let i=0;i<8;i++){FB.advance(0.1);FB.trace.push([+ball.p.x.toFixed(2),+ball.p.z.toFixed(2),+ball.spin.y.toFixed(1)]);}}
 if(demo==='headtest'){FB.tries=0;for(let k=0;k<30;k++){const r=rods[3];const pl=r.players[k%r.count];ball.p.set(r.x+0.38,BR,r.z+pl.position.z);ball.v.set(0,0,0);ball.spin.set(0,0,0);S.pause=0;r.kick=null;doKick(r,'lob');FB.tries++;FB.advance(1.4);}}
 if(demo==='red'){ball.p.set(RODX[4]-0.3,BR,0.5);ball.v.set(0,0,0);FB.advance(2);}
