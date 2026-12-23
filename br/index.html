@@ -95,7 +95,7 @@ function modesPaint(){var m=document.getElementById("modes");m.innerHTML=[0,1,2,
 function start(){TOK++;stopTimer();mpClose();if(MODE==3){mpStart();return;}G={mode:MODE,lv:lv,board:0,res:[],hist:[],t0:Date.now()};tickOn();document.getElementById("msg").style.display="none";
   if(MODE==0)newDeal();else if(MODE==1)dupBoard();else pzStart();}
 function lvlComp(){return G.mode==0?[0,1,2,3][G.lv]:G.mode==1?(G.lv==3?3:2):3;}
-function setDeal(H,dealer,board){G.H=E.cp(H);G.H0=E.cp(H);G.dealer=dealer;G.boardNo=board;G.calls=[];G.ct=null;G.trick=[];G.ns=0;G.ew=0;G.done=0;G.dummyUp=false;G.lead1=true;G.phase="bid";G.hist=[];G.last=null;}
+function setDeal(H,dealer,board){if(typeof BSND==="function")BSND("card_shuffle",0.7);G.H=E.cp(H);G.H0=E.cp(H);G.dealer=dealer;G.boardNo=board;G.calls=[];G.ct=null;G.trick=[];G.ns=0;G.ew=0;G.done=0;G.dummyUp=false;G.lead1=true;G.phase="bid";G.hist=[];G.last=null;}
 function newDeal(){G.board++;G.t0=Date.now();G.tEnd=0;var R=E.rng((Date.now()^Math.floor(Math.random()*1e9))>>>0);setDeal(E.deal(R),(G.board-1)%4,G.board);paint();step();}
 // ② 오늘의 같은 패 — 날짜·단계·보드 번호로 정해진 패 (조건에 맞는 첫 패)
 function dupPick(bi){var day=kst();for(var k=0;k<4000;k++){var R=E.rng(E.hstr("br2|"+day+"|"+G.lv+"|"+bi+"|"+k)),H=E.deal(R),d=(bi)%4,calls=E.autoAuction(H,d),ct=E.contractOf(d,calls);if(!ct)continue;
@@ -118,7 +118,8 @@ function startPlay(){var ct=E.contractOf(G.dealer,G.calls);G.ct=ct;G.trump=ct.st
 function stObj(){return {H:G.H,trump:G.trump,decl:G.decl,trick:G.trick,lead1:G.lead1,pardSuit:G.turn%2!=G.decl%2?G.pard:-1};}
 function compPlay(){var c=E.compCard(stObj(),G.turn,lvlComp(),RND);playCard(G.turn,c);}
 function humanPlay(p,c){if(G.mode==3){if(G.phase==="play"&&humanCtl(p)&&G.trick.length<4&&G.H[p]&&E.legal(G.H[p],G.trick).indexOf(c)>=0)mpSend({t:"card",c:c});return;}if(G.phase!=="play"||G.turn!=p||!humanCtl(p)||G.trick.length==4)return;if(E.legal(G.H[p],G.trick).indexOf(c)<0)return;snap();playCard(p,c);}
-function playCard(p,c){G.H[p][c/13|0]&=~(1<<(c%13));G.trick.push({p:p,c:c});if(G.lead1){G.lead1=false;G.dummyUp=true;}
+var BSND=(function(){var X=null,B={},N=["card_play","card_shuffle"];function init(){if(X)return;try{X=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}N.forEach(function(n){fetch("snd/"+n+".mp3?v=1224").then(function(r){return r.arrayBuffer();}).then(function(a){return new Promise(function(o,f){X.decodeAudioData(a,o,f);});}).then(function(d){B[n]=d;}).catch(function(){});});}function wake(){init();if(X&&X.state!=="running")try{X.resume();}catch(e){}}["pointerup","touchend","click","keydown"].forEach(function(t){window.addEventListener(t,wake,true);});return function(n,v){try{if(!X||!B[n]||X.state!=="running")return;var s=X.createBufferSource(),g=X.createGain();g.gain.value=v||0.8;s.buffer=B[n];s.connect(g);g.connect(X.destination);s.start();}catch(e){}};})();   /* 12-24 사장님 「브릿지 효과음 — 카드 놓는 소리·섞는 소리」 */
+function playCard(p,c){if(typeof BSND==="function")BSND("card_play",0.8);G.H[p][c/13|0]&=~(1<<(c%13));G.trick.push({p:p,c:c});if(G.lead1){G.lead1=false;G.dummyUp=true;}
   if(G.trick.length==4){var w=E.trickWin(G.trick,G.trump);if(w%2==0)G.ns++;else G.ew++;G.done++;G.turn=w;paint();
     later(function(){G.trick=[];if(G.mode==2&&pzCheck())return;step();},G.mode==2?650:900);return;}
   G.turn=(p+1)%4;if(G.mode==2&&humanCtl(p)&&pzCheck())return;step();}
