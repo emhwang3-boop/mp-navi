@@ -1347,14 +1347,14 @@ function lblDraw(){ [].forEach.call(document.querySelectorAll("#mz .mlb, #mz .ml
       e.className="mlb perf"; e.style.background="none"; e.style.border="0"; e.style.boxShadow="none"; e.style.padding="0"; e.style.borderRadius="0"; e.style.transform="translate(-50%,-100%)"; e.textContent="";
       var pim=document.createElement("img"); pim.src="img/perf_marker.png"; pim.alt=""; pim.style.cssText="display:block;width:"+iw+"px;height:auto;margin:0 auto;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))";
       var pcap=document.createElement("span"); pcap.textContent=LANG==="ko"?t[2]:TE(t[3]); pcap.style.cssText="display:block;margin:"+(fs*0.08)+"px auto 0;width:max-content;max-width:"+(iw*2.6)+"px;background:#fff;color:#c2410c;border:"+Math.max(0.5,fs*0.1)+"px solid #e8590c;border-radius:999px;font-size:"+cf2+"px;font-weight:900;line-height:1.15;padding:"+(cf2*0.12)+"px "+(cf2*0.5)+"px;text-align:center;white-space:nowrap;box-shadow:0 0 2px rgba(0,0,0,.25);pointer-events:none";
-      e.appendChild(pim); e.appendChild(pcap); z.appendChild(e); return; }
+      e.appendChild(pim); e.appendChild(pcap); z.appendChild(e); if(window.GTX) GTX(pcap,pcap.textContent,cf2); return; }
     if(t[7]==="kpop"){ return;   /* K-pop 사옥 마커 제거 (사장님 10-25) — 접근은 체험·입장권 패널 메뉴로만 */ var iw2=w*0.033, cf3=fs*0.78;
       e.className="mlb kpop"; e.style.background="none"; e.style.border="0"; e.style.boxShadow="none"; e.style.padding="0"; e.style.borderRadius="0"; e.style.transform="translate(-50%,-100%)"; e.textContent="";
       var kim=document.createElement("img"); kim.src="img/kpop_marker.png"; kim.alt=""; kim.style.cssText="display:block;width:"+iw2+"px;height:auto;margin:0 auto;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))";
       var kcap=document.createElement("span"); kcap.textContent=LANG==="ko"?t[2]:TE(t[3]); kcap.style.cssText="display:block;margin:"+(fs*0.08)+"px auto 0;width:max-content;max-width:"+(iw2*2.6)+"px;background:#fff;color:#7c3aed;border:"+Math.max(0.5,fs*0.1)+"px solid #8b5cf6;border-radius:999px;font-size:"+cf3+"px;font-weight:900;line-height:1.15;padding:"+(cf3*0.12)+"px "+(cf3*0.5)+"px;text-align:center;white-space:nowrap;box-shadow:0 0 2px rgba(0,0,0,.25);pointer-events:none";
       e.appendChild(kim); e.appendChild(kcap); z.appendChild(e); return; }
     if(t[7]==="post"){ var pf=Math.max(3,w*0.012); e.className="mlb post"; e.style.fontSize=pf+"px"; e.style.padding=(pf*0.08)+"px "+(pf*0.45)+"px"; e.style.borderWidth=Math.max(0.5,pf*0.12)+"px"; e.style.transform="translate(-50%,calc(-100% - "+(pf*0.7)+"px))"; if(c.olle&&c.olle[t[2]]){ e.dataset.ol=t[2]; e.style.pointerEvents="auto"; e.style.cursor="pointer"; } }   /* t[7]="post" = 제주 올레 코스 번호 나무 팻말 — 다리 끝이 길 위 그 점 (사장님 10-21) */
-    z.appendChild(e); }); }   /* t[6]=장소 키 — 글자를 누르면 그 장소 카드 (매표소 → 시티투어 시간표, 사장님 10-16) */
+    z.appendChild(e); if(window.GTX&&!e.children.length) GTX(e,e.textContent,parseFloat(e.style.fontSize));   /* 12-24 안드로이드 최소 글자 크기 — 아이폰처럼 */ }); }   /* t[6]=장소 키 — 글자를 누르면 그 장소 카드 (매표소 → 시티투어 시간표, 사장님 10-16) */
 // 제주 올레 팻말 카드 (사장님 10-21 「번호판을 누르면 올레길 몇 번인지, 근처에 명소가 있으면 알려줘」) — 자료 maps/jeju.json "olle" {코스:{km, from?, to?, near:[[키,km]]}} (tour_icons\jeju\map\olle_info.py)
 //   길이는 OSM 길 자료로 잰 어림(OSM 에 시작·끝·거리 태그가 없어서) · 시작·끝은 자료에 있을 때만 · 근처 명소 = 코스 선에서 2 km 안, 누르면 그 명소 카드
 function olShow(c){ var C=CITY[VIEW], o=C&&C.olle&&C.olle[c]; if(!o) return; inBlur(); clearTimeout(_tapT);
@@ -1393,7 +1393,7 @@ function ctDraw(L){ var w=document.getElementById("map").clientWidth, key="ct|"+
   CT.forEach(function(t){ var f=meGeoFrac(NAVI_ROOT,t[1],t[2]), an=t[7]?HIT.keys.indexOf(t[7])+1:0, ab=null;
     if(an){ for(var i=0;i<65536;i++) if(HG[i]===an){ var gx=i%256, gy=(i-gx)/256; if(!ab) ab=[gx,gy,gx,gy]; else { ab[0]=Math.min(ab[0],gx); ab[2]=Math.max(ab[2],gx); ab[3]=Math.max(ab[3],gy); } } if(ab) f=[(ab[0]+ab[2]+1)/512,(ab[3]+1)/256]; }   // 그림 아래 가장자리 가운데
     if(!f) return; var e=document.createElement("div"); e.className="lt ct"; e.dataset.a=t[3]; e.dataset.c=t[0]; e.textContent=(LANG==="ko"||LANG==="en")?t[6]:TE(t[6]);   /* 이름표는 한국어 화면에서도 영어 (사장님 10-16) — 카드는 화면 언어 */
-    e.style.fontSize=fs+"px"; e.style.height=(fs*2)+"px"; e.style.padding="0 "+(fs*0.7)+"px"; e.style.borderRadius=(fs*0.6)+"px"; e.style.visibility="hidden";   /* 도시 이름표는 흰 테두리 없음 (사장님 10-16) */ L.appendChild(e);
+    e.style.fontSize=fs+"px"; e.style.height=(fs*2)+"px"; e.style.padding="0 "+(fs*0.7)+"px"; e.style.borderRadius=(fs*0.6)+"px"; e.style.visibility="hidden";   /* 도시 이름표는 흰 테두리 없음 (사장님 10-16) */ L.appendChild(e); if(window.GTX) GTX(e,e.textContent,fs);   /* 12-24 안드로이드 최소 글자 크기 — 아이폰처럼 */
     var tw=e.offsetWidth/w, th=e.offsetHeight/w, gp=ab?0:0.004, best=null, bd2=9, st=ab?0.001:0.002;
     for(var dy=ab?0:-th/2;dy<=0.15;dy+=st) for(var dx=-0.15;dx<=0.15;dx+=st){ var x0=f[0]+dx-tw/2, y0=f[1]+gp+dy;   // 윗변이 도시 높이(옆) 또는 그 아래
       var nx=Math.max(x0,Math.min(f[0],x0+tw))-f[0], ny=Math.max(y0,Math.min(f[1],y0+th))-f[1], cx=x0+tw/2-f[0], d=nx*nx+ny*ny+0.05*cx*cx;   /* 같은 거리면 가운데 맞춤 */ if(d>=bd2) continue;
@@ -1411,7 +1411,7 @@ function lodDraw(){ var L=document.getElementById("lod"); if(!L) return; var c=C
   var ks=Object.keys(c.areas).map(function(a){ var b=c.areas[a]; return {a:a,b:b}; })
     .sort(function(p,q){ return (q.b[2]-q.b[0])*(q.b[3]-q.b[1])-(p.b[2]-p.b[0])*(p.b[3]-p.b[1]) || (p.a<q.a?-1:1); });   // 큰 네모 먼저(우선)
   ks.forEach(function(o){ var a=o.a, b=o.b, e=lodEl("t:"+a,"lt",a); e.textContent=lodTag(a);
-    e.style.fontSize=fs+"px"; e.style.height=(fs*2)+"px"; e.style.padding="0 "+(fs*0.7)+"px"; e.style.borderWidth=bd+"px"; e.style.borderRadius=(fs*0.6)+"px "+(fs*0.6)+"px 0 0";
+    e.style.fontSize=fs+"px"; e.style.height=(fs*2)+"px"; e.style.padding="0 "+(fs*0.7)+"px"; e.style.borderWidth=bd+"px"; e.style.borderRadius=(fs*0.6)+"px "+(fs*0.6)+"px 0 0"; if(window.GTX) GTX(e,e.textContent,fs);
     var tw=e.offsetWidth, th=e.offsetHeight, x=b[0]*W, y=b[1]*H-th; if(y<0) y=b[1]*H;   // 네모 윗변 위에 얹힌 탭 (지도 맨 위면 안쪽)
     var onSp=function(x0,y0){ for(var sk in (c.spots||{})){ var q=c.spots[sk]; if(x0<q[2]*W&&x0+tw>q[0]*W&&y0<q[3]*H&&y0+th>q[1]*H) return true; } return false; };   // 탭이 네모 밖 그림(예: SM)을 덮으면 그 그림이 안 눌린다 (사장님 10-15) — 오른쪽 위 → 네모 안쪽 순으로 옮김
     if(onSp(x,y)){ if(y<b[1]*H&&!onSp(b[2]*W-tw,y)) x=b[2]*W-tw; else { x=b[0]*W; y=b[1]*H; } }
@@ -2197,7 +2197,7 @@ document.addEventListener("click",function(e){ try{ if(!DET||!_nm||!e.target.clo
 <script>
 /* 버전 (사장님 11-07 「버전으로 관리하자」 「가」 1.0.5 모양) — 올릴 때마다 배포 도구(navi_fast)가 끝자리를 하나 올린다(version.json · 아래 APPV 를 같이)
    ⋮ 메뉴 맨 아래 「버전 1.0.5」 → 누르면 서버 최신(version.json)과 비교 · 쓰는 중 새 판이 올라오면 위에 「새 버전이 있어요 [새로 받기]」(10분마다·화면으로 돌아올 때 확인) */
-var APPV="1.0.296";
+var APPV="1.0.297";
 (function(){ var L6=function(o){ return o[window.LANG]||o.en; }, W={v:{ko:"버전",en:"Version",ja:"バージョン",zhs:"版本",zht:"版本",es:"Versión"},
   ok:{ko:"최신 버전이에요",en:"You're on the latest version",ja:"最新バージョンです",zhs:"已是最新版本",zht:"已是最新版本",es:"Tienes la última versión"},
   nw:{ko:"새 버전이 있어요",en:"A new version is available",ja:"新しいバージョンがあります",zhs:"有新版本",zht:"有新版本",es:"Hay una nueva versión"},
