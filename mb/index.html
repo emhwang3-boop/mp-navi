@@ -412,19 +412,19 @@ function judgeSync(){ if(!G.on)return; const J=G.judge;
     if(f<0.35){ b.p.copy(b.c0); b.glow.visible=true; b.glow.position.copy(b.p); b.glow.material.opacity=1; }   // 빛남
     else { const g=sm((f-0.35)/0.65), dst=slotWorld(J.who); b.p.copy(b.c0).lerp(dst,g); b.p.y+=Math.sin(g*Math.PI)*0.25; b.glow.visible=false; } } }
 // ---------- 선수 칸 (왼쪽, 숫자 없이 가져간 구슬만) ----------
-const panel=document.createElement('div'); panel.style.cssText='position:absolute;right:6px;top:50px;width:170px;font:13px sans-serif;color:#fff;pointer-events:none';
+const panel=document.createElement('div'); panel.style.cssText='position:absolute;right:6px;top:50px;width:auto;font:13px sans-serif;color:#fff;pointer-events:none';
 document.getElementById('wrap').appendChild(panel);
 const rows=PNM.map((n,i)=>{ const r=document.createElement('div'); r.style.cssText='display:flex;align-items:flex-start;gap:5px;padding:3px 5px;margin:2px 0;border-radius:7px;background:rgba(0,0,0,0.28);text-shadow:0 1px 2px #000';
-  const nm=document.createElement('div'); nm.textContent=n; nm.style.cssText='flex:0 0 auto;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;'+(i===4?'color:#ffd54a':''); const box=document.createElement('div'); box.style.cssText='display:flex;flex-wrap:wrap;gap:2px;max-width:98px;min-height:15px';
+  const nm=document.createElement('div'); nm.textContent=n; nm.style.cssText='flex:0 0 auto;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;'+(i===4?'color:#ffd54a':''); const box=document.createElement('div'); box.style.cssText='min-width:18px;text-align:right;font-weight:bold;color:#ffd54a';box.textContent='0';
   r.append(nm,box); panel.appendChild(r); return {r,box,n:0}; });
 function ballCss(b){ if(!b.cols) return 'radial-gradient(circle at 35% 30%,#fff,#efe6d2 55%,#cbbf9f)';
   const c=b.cols.map(x=>'#'+x.toString(16).padStart(6,'0')); const st=c.length>1?`conic-gradient(${c.map((x,i)=>x+' '+(i*100/c.length)+'% '+((i+1)*100/c.length)+'%').join(',')})`:c[0];
   return `radial-gradient(circle at 35% 30%,rgba(255,255,255,0.9) 0 12%,rgba(255,255,255,0) 30%),${st}`; }
-function panelAdd(who,b){ const R=rows[who]; R.n++; const d=document.createElement('div'); d.className='mb'; d.style.cssText='border-radius:50%;box-shadow:inset -1px -1px 2px rgba(0,0,0,0.4);opacity:0.95;background:'+ballCss(b); R.box.appendChild(d); }
+function panelAdd(who,b){ const R=rows[who]; R.n++; R.box.textContent=String(R.n); }   /* 12-23 사장님: 구슬 그림 대신 숫자만 — 보드판이 벽 맞는 걸 가림 */
 function panelSync(){ if(!G.on){panel.style.display='none';return;} panel.style.display='';
-  rows.forEach((R,i)=>{ R.r.style.background=(i===G.turn)?'rgba(255,255,255,0.32)':'rgba(0,0,0,0.28)'; const sz=R.n>24?7:R.n>12?9:12; R.box.querySelectorAll('.mb').forEach(d=>{d.style.width=d.style.height=sz+'px';}); }); }
+  rows.forEach((R,i)=>{ R.r.style.background=(i===G.turn)?'rgba(255,255,255,0.32)':'rgba(0,0,0,0.28)'; R.box.textContent=String(R.n); }); }
 function slotWorld(who){ const rc=rows[who].r.getBoundingClientRect(), wr=renderer.domElement.getBoundingClientRect();
-  const x=((rc.left+60+Math.min(80,rows[who].n*10))-wr.left)/W*2-1, y=-((rc.top+rc.height/2)-wr.top)/H*2+1;
+  const x=((rc.right-12)-wr.left)/W*2-1, y=-((rc.top+rc.height/2)-wr.top)/H*2+1;
   const v=new THREE.Vector3(x,y,0.5).unproject(camera).sub(camera.position).normalize(); return camera.position.clone().addScaledVector(v,1.2); }
 // ---------- 화면 갱신 ----------
 function sync(){
@@ -498,7 +498,7 @@ function roundSync(){ arrowSync(); rampSync(); hintSync(); dotSync(); const ci=d
  +"#gclOv .mrk{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #eee;color:#333}#gclOv .mrk:last-child{border:0}#gclOv .mrk.me{background:#fff3b0;border-radius:8px;font-weight:900}#gclOv .mrk .rk{flex:0 0 26px;font-weight:900;color:#4B5AFD}#gclOv .mrk .nm{flex:0 0 52px;text-align:start}#gclOv .mrk .bx{flex:1;display:flex;flex-wrap:wrap;gap:2px}#gclOv .mrk .bx div{width:10px;height:10px;border-radius:50%}#gclOv .mrk .n{flex:0 0 34px;text-align:end;font-weight:900}";
  document.head.appendChild(st); })();
 function endGame(){ G.ended=true; G.on=false; const nm=PNM;
-  const L=rows.map((R,i)=>({i,n:R.n,h:R.box.innerHTML})).sort((a,b)=>b.n-a.n||(a.i===4?-1:b.i===4?1:a.i-b.i));
+  const L=rows.map((R,i)=>({i,n:R.n,h:''})).sort((a,b)=>b.n-a.n||(a.i===4?-1:b.i===4?1:a.i-b.i));
   let rk=0,prev=-1; L.forEach((x,k)=>{ if(x.n!==prev){rk=k+1;prev=x.n;} x.rk=rk; });
   const me=L.find(x=>x.i===4);
   const o=document.createElement('div'); o.id='gclOv';
