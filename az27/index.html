@@ -56,7 +56,7 @@ function mkSign(key,lines,col,op){op=op||{};const b=IMG[op.base||'pv_sign'];cons
 mkSign('sg_dir',['협곡 ➜','CANYON'],'#1f7a2e',{base:'pv_signpost',fs:0.149,st:'#fff',cx:0.429,cy:0.313,bw:0.64});   /* 12-22 사장님 「이정표에 협곡이라고 쓴 거면 제대로 · 초록색 글씨로 · 한글 영어」 — 언어와 상관없이 두 줄 크게 */mkSign('sg_det',['돌아가시오','DETOUR'],'#c81e1e',{base:'pv_detour',fs:0.0896,st:'#fff',cx:0.5,cy:0.56,bw:0.75});   /* 12-22 사장님 「위 판에 유턴 마크, 아래 판에 국영문」 — 나노바나나 pv_detour(판 두 장) · 글씨는 아래 판 가운데, 여백 10% */
 const cv=$('cv');let cx=cv.getContext('2d');let W,H,DPR;
 function fit(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);fit();setInterval(function(){if(innerWidth!==W||innerHeight!==H)fit();},250);/* 12-23 아이폰 첫 시작 때 resize 가 안 와서 화면이 옆으로 늘어나던 것 — 크기 바뀌면 다시 맞춤 */
 let rs=7;const rnd=()=>{rs=(rs*16807)%2147483647;return (rs-1)/2147483646;};
 
 /* ══ 코스: 세그먼트 이어 붙인 가짜 3D 길(커브·오르막·내리막·S자·언덕 점프) ══ */
