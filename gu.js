@@ -1,4 +1,4 @@
-function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1; }   /* 12-24 사장님: 좁은 안드로이드 화면(폭 320)에서 구 명찰이 커서 겹침 — 아이폰(폭 390) 비율로 줄임 */
+function GLK(){ return (window.GAMEAPP&&/Android/i.test(navigator.userAgent))?0.8:1; }   /* 12-24 사장님: 안드로이드 게임앱 서울 구 이름표·「+N」이 아이폰보다 커서 겹침 — 아이폰 크기에 맞춰 줄임 */
 /* 서울 구(區) 묶음 (사장님 2026-10-20) · 부산 16개 구·군도 같은 방식 (10-28, data/gu_busan.json · img/gu/bs/ · tour_icons/busan/gu/gu_build_busan.py) — 서울 약도(seoulall)에서 구마다 대표 그림 1개 + 「+N」(대표를 뺀 나머지 명소 수) · 명소 없는 구는 이름표
    누르면 그 구 화면: 그 구 약도(서울 전체 좌표에서 잘라 그린 바탕, img/gu/maps/<id>.jpg) 위에 기존 하위 약도(광화문·인사동·경복궁·명동…)를
    제자리·제 크기로 얹는다. 명소는 약도에 그려진 실제 자리 그대로 — 손가락으로 끌고 두 손가락으로 확대(기존 약도 방식 그대로)
@@ -63,7 +63,7 @@ function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1
     title(); if(GU.key===key){ if(GU.g){ try{ chunks(); }catch(e){} var sw=String(3/ZM.s); [].forEach.call(L.querySelectorAll("path.gs"),function(p){ p.setAttribute("stroke-width",sw); }); try{ cabLines(); labScale(); }catch(e){} } return; }
     GU.key=key; L.innerHTML=""; var P=GU.d.P;
     if(!GU.g){   // 묶음: 구마다 대표 1개 + 배지 · 명소 없는 구는 이름표 · 서울 밖(북한산·남한산성)은 그림 그대로
-      var fs=Math.max(4,w*0.019), labs=[];
+      var fs=Math.max(4,w*0.019*GLK()), labs=[];
       GU.d.gus.forEach(function(o){
         if(!o.rep||window.GAMEAPP||window.EVMODE) labs.push(o); if(!o.rep) return;   /* 11-24 사장님 「보물찾기 지도에 서울시 구별이 전부 표시가 안 된다(중구·종로·송파·강남)」「모든 구가 다 보이게 고쳐」 — 게임앱은 대표 그림 있는 구도 이름표 · 「투어앱도 고쳐」 투어앱은 게임 중(EVMODE: 보물상자·명소 맞히기)에만 */
         var b=P[o.rep].b, x=b[0]*W, y=b[1]*H, bw=(b[2]-b[0])*W, bh=(b[3]-b[1])*H, e=img(o.rep); e.dataset.g=o.g; e.removeAttribute("data-k"); e.title=LP(o.n); put(e,x,y,bw,bh); L.appendChild(e);
@@ -93,7 +93,7 @@ function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1
     [].forEach.call(L.querySelectorAll("svg.gcab"),function(cs){ var l=GU.d.ln[+cs.dataset.ln], p=l.p; [].forEach.call(cs.querySelectorAll("path"),function(e){ var sg=e.dataset.j==="0"?-1:1, d=""; e.setAttribute("stroke-width",String(1.6/ZM.s));   /* 경계선처럼 화면 1.6px */
       for(var i=0;i<p.length;i++){ var a=p[Math.max(0,i-1)], b=p[Math.min(p.length-1,i+1)], dx=(b[0]-a[0])*as, dy=b[1]-a[1], n=Math.hypot(dx,dy)||1, nx=-dy/n, ny=dx/n;
         d+=(i?"L":"M")+(p[i][0]+sg*off*nx/as)+" "+(p[i][1]+sg*off*ny); } e.setAttribute("d",d); }); }); }
-  function labScale(){ var L=document.getElementById("gul"); if(!L) return; var sc=1/ZM.s; [].forEach.call(L.querySelectorAll(".glb"),function(t){ t.style.transform=t.dataset.tx?"scale("+(sc*GLK()*(+t.dataset.sc||1))+") translate("+t.dataset.tx+",2px)":"scale("+(sc*GLK())+") translate(-50%,3px)"; }); }
+  function labScale(){ var L=document.getElementById("gul"); if(!L) return; var sc=1/ZM.s; [].forEach.call(L.querySelectorAll(".glb"),function(t){ t.style.transform=t.dataset.tx?"scale("+(sc*(+t.dataset.sc||1))+") translate("+t.dataset.tx+",2px)":"scale("+sc+") translate(-50%,3px)"; }); }
   // 입점 문의 빌딩 광고판 글자 (index.html bbDraw 와 같은 모양) — 아이콘 상자 안 비율 P[k].bd 자리에 (10-20 되살림)
   function bbOn(L,k,x,y,bw,bh){ var q=GU.d.P[k], b=q&&q.bd; if(!b) return; var e=document.createElement("div"), en=LANG==="en"; e.className="gbb"; e.innerHTML=k==="adinq"?(en?"Partner<br>with us":LANG==="ko"?"제휴 문의":esc(TE("Partner with us (sign)"))):"";
     var S=60, w=(b[2]-b[0])*bw*S, h=b[4]*bh*S, ang=Math.atan2((b[3]-b[1])*bh*S,w)*180/Math.PI;   /* 지도 단위로는 글자가 1px 도 안 돼 안 그려진다 → 60배로 쓰고 1/60 로 줄인다 */
@@ -117,7 +117,7 @@ function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1
       for(var dy=-W*0.04;dy<=W*0.04;dy+=st) for(var dx=-W*0.04;dx<=W*0.04;dx+=st){ var d=dx*dx+dy*dy; if(d>=bd) continue; var x0=cx+dx-bw/2, y0=cy+dy-bh, ok=true;
         for(var i=0;i<occ.length;i++){ var o=occ[i]; if(x0-g<o[2]&&x0+bw+g>o[0]&&y0-g<o[3]&&y0+bh+g>o[1]){ ok=false; break; } } if(ok){ bd=d; best=[x0,y0]; } }
       if(!best) best=[cx-bw/2,cy-bh]; var e=img(pk); if(pk!==k) e.style.display=""; e.dataset.k=k==="musiclounge"?"__music":k==="youtubeth"?"__tv_yt":k==="netflixth"?"__tv_nf":(GU.d.act&&GU.d.act[k])||k; put(e,best[0],best[1],bw,bh); L.appendChild(e); occ.push([best[0],best[1],best[0]+bw,best[1]+bh]);
-      var lb={"musiclounge":["음악 감상실","Music Lounge","音楽鑑賞室","音乐欣赏室","音樂欣賞室","Sala de música"],"karaoke@gwanak":["노래방","Karaoke","カラオケ","KTV","KTV","Karaoke"],"pcbang@gwanak":["PC방","PC Bang","PC房","网吧","網咖","PC Bang"],"youtubeth":["유튜브","YouTube","YouTube","YouTube","YouTube","YouTube"],"netflixth":["넷플릭스","Netflix","Netflix","Netflix","Netflix","Netflix"]}[k];   /* 사장님 10-28 「간단하게, 설명 달지 마」 — 괄호 설명 없이 */ if(lb&&pk!==k) e.title=LP(lb); if(lb){ var t=document.createElement("div"); t.className="glb"; t.textContent=LP(lb); var kr=!m[3]; t.dataset.tx=kr?"-100%":"0"; t.dataset.sc="0.85"; t.style.left=(kr?best[0]+bw:best[0])+"px"; t.style.top=(best[1]+bh)+"px"; t.style.transform="scale("+(0.85*GLK()/ZM.s)+") translate("+t.dataset.tx+",2px)"; L.appendChild(t); }   /* 두 명찰이 서로 반대쪽으로 펼쳐져 안 겹치게 (10-28 폰 영어 화면 겹침) */ }); }   /* 명찰 (사장님 10-28) — 구 화면과 같은 「노래방」「PC방」 6개 언어 */
+      var lb={"musiclounge":["음악 감상실","Music Lounge","音楽鑑賞室","音乐欣赏室","音樂欣賞室","Sala de música"],"karaoke@gwanak":["노래방","Karaoke","カラオケ","KTV","KTV","Karaoke"],"pcbang@gwanak":["PC방","PC Bang","PC房","网吧","網咖","PC Bang"],"youtubeth":["유튜브","YouTube","YouTube","YouTube","YouTube","YouTube"],"netflixth":["넷플릭스","Netflix","Netflix","Netflix","Netflix","Netflix"]}[k];   /* 사장님 10-28 「간단하게, 설명 달지 마」 — 괄호 설명 없이 */ if(lb&&pk!==k) e.title=LP(lb); if(lb){ var t=document.createElement("div"); t.className="glb"; t.textContent=LP(lb); var kr=!m[3]; t.dataset.tx=kr?"-100%":"0"; t.dataset.sc="0.85"; t.style.left=(kr?best[0]+bw:best[0])+"px"; t.style.top=(best[1]+bh)+"px"; t.style.transform="scale("+(0.85/ZM.s)+") translate("+t.dataset.tx+",2px)"; L.appendChild(t); }   /* 두 명찰이 서로 반대쪽으로 펼쳐져 안 겹치게 (10-28 폰 영어 화면 겹침) */ }); }   /* 명찰 (사장님 10-28) — 구 화면과 같은 「노래방」「PC방」 6개 언어 */
   // 묶음 화면 구 이름표 자리 (사장님 10-20) — 전국 지도 이름표 크기. 대표 그림·「+N」·다른 이름표·「나」와 띄워서, 구 한가운데에서 가장 가까운 빈 자리.
   //   빈 자리가 없으면 글자를 조금씩 줄여 다시(긴 영어·일본어·중국어 이름)
   function meBox(){   // 「나」 그림 자리(지도 단위) — 화면 크기 고정 그림이라 묶음 처음 배율(ZB) 기준으로 잡는다(확대해도 이름표가 안 흔들리게)
@@ -128,7 +128,7 @@ function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1
   function gnPlace(L,labs,w,W,H){ var occ=[], me=meBox(); GU.meK=me?me.map(Math.round).join(","):"";
     [].forEach.call(L.children,function(e){ var x=parseFloat(e.style.left), y=parseFloat(e.style.top); if(isNaN(x)) return; occ.push([x,y,x+e.offsetWidth,y+e.offsetHeight]); });
     if(me) occ.push(me);
-    var f0=Math.max(3,w*0.0118);
+    var f0=Math.max(3,w*0.0118*GLK());
     labs.forEach(function(o){ var e=document.createElement("div"); e.className="gn"; e.dataset.g=o.g; e.textContent=LP(o.n); e.style.visibility="hidden"; L.appendChild(e);
       var cx=o.c[0]*W, cy=o.c[1]*H, done=null;
       for(var t=0;t<8&&!done;t++){ var fs=f0*Math.pow(0.87,t>>1), g=fs*0.5, inside=!(t&1);   /* 같은 크기로 구 안 → 구 밖 조금(넓게) → 그래도 없으면 글자 줄임 */ e.style.fontSize=fs+"px"; e.style.height=(fs*2)+"px"; e.style.padding="0 "+(fs*0.7)+"px"; e.style.borderRadius=(fs*0.6)+"px";
@@ -139,7 +139,7 @@ function GLK(){ return window.GAMEAPP?Math.min(1,(window.innerWidth||390)/390):1
         if(best) done=best; }
       if(!done){ var tw2=e.offsetWidth, th2=e.offsetHeight; done=[cx-tw2/2,cy-th2/2,tw2,th2]; }
       e.style.left=done[0]+"px"; e.style.top=done[1]+"px"; e.style.visibility=""; occ.push([done[0],done[1],done[0]+done[2],done[1]+done[3]]);
-      var n=o.rep?0:(o.keys||[]).length; if(n>0){ var fb=Math.max(4,w*0.019), t=document.createElement("div"); t.className="gb"; t.dataset.g=o.g; t.textContent="+"+n; t.title=LP(o.n);   /* 대표 그림 없는 구도 그림 수 배지 (사장님 10-26) */
+      var n=o.rep?0:(o.keys||[]).length; if(n>0){ var fb=Math.max(4,w*0.019*GLK()), t=document.createElement("div"); t.className="gb"; t.dataset.g=o.g; t.textContent="+"+n; t.title=LP(o.n);   /* 대표 그림 없는 구도 그림 수 배지 (사장님 10-26) */
         t.style.fontSize=fb+"px"; t.style.height=(fb*1.55)+"px"; t.style.padding="0 "+(fb*0.45)+"px"; t.style.borderWidth=Math.max(0.5,fb*0.12)+"px"; L.appendChild(t);
         var bw2=t.offsetWidth||fb*2.4; t.style.left=(done[0]+done[2]-bw2*0.2)+"px"; t.style.top=(done[1]-fb*1.35)+"px"; t.style.zIndex="3"; occ.push([done[0]+done[2]-bw2*0.2,done[1]-fb*1.35,done[0]+done[2]+bw2*0.8,done[1]+fb*0.2]); } }); }
   // 「나」 누르기로 내 자리 가기 (10-20) — 서울이면 내가 있는 구 화면으로 들어가 나를 가운데
