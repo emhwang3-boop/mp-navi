@@ -224,12 +224,13 @@ const balls=[bone,...glass];
 let shooter=bone;
 
 // ---------- 효과음 ----------
-const SFX_LIST=['pull','release','stop','fly','wall','bounce','roll','click','collect'];
+const SFX_LIST=['roll','launch','wall','ground','hit','over','win','miss','first','rotate']; let MUTE=false; try{ MUTE=localStorage.getItem('mb_mute')==='1'; }catch(e){}
+const SFX_GAP={rotate:0.15,roll:0.1,hit:0.06};
 const SND={}; let AC=null;
 function initSfx(){ if(AC)return; try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
   SFX_LIST.forEach(n=>fetch('snd/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>AC.decodeAudioData(b)).then(d=>SND[n]=d).catch(()=>{})); }
 const sfxLast={};
-function playSfx(n,vol=1){ try{ if(!AC||!SND[n]||vol<=0.02)return; const now=AC.currentTime; if(sfxLast[n]&&now-sfxLast[n]<0.04)return; sfxLast[n]=now;
+function playSfx(n,vol=1){ try{ if(MUTE||!AC||!SND[n]||vol<=0.02)return; const now=AC.currentTime; if(sfxLast[n]&&now-sfxLast[n]<(SFX_GAP[n]||0.04))return; sfxLast[n]=now;
   if(AC.state==='suspended')AC.resume(); const s=AC.createBufferSource(),g=AC.createGain(); s.buffer=SND[n]; g.gain.value=Math.min(1,vol); s.connect(g); g.connect(AC.destination); s.start(); }catch(e){} }
 function onCollect(n){ playSfx('collect',Math.min(1,0.5+0.1*n)); }  // 구슬 가져오기 (규칙 붙일 때 부름)
 
@@ -283,10 +284,10 @@ function armStep(dt){
   const I=armI(), al=tau/I;
   // 구슬이 숟가락을 떠나는 조건: 숟가락 면에 미는 힘 N = m(α·L + g·cosφ) 이 0 아래로
   if(ballOnSpoon()){ const N=shooter.m*(al*P.armLen+P.g*Math.cos(S.phi));
-    if(N<0){ const sb=spoonBall(); shooter.p.copy(sb.p); shooter.v.copy(sb.v); shooter.state='fly'; S.ev.launch=S.t; S.launchV=sb.v.length(); playSfx('fly',S.launchV/5); return armStep(dt);} }
+    if(N<0){ const sb=spoonBall(); shooter.p.copy(sb.p); shooter.v.copy(sb.v); shooter.state='fly'; S.ev.launch=S.t; S.launchV=sb.v.length(); playSfx('launch',S.launchV/5); return armStep(dt);} }
   S.om+=al*dt; S.phi+=S.om*dt;
   if(S.phi>P.phiStop&&S.om>0){ S.phi=P.phiStop; if(S.ev.stop===undefined)S.ev.stop=S.t; playSfx('stop',Math.min(1,S.om/40));
-    if(ballOnSpoon()){ const sb=spoonBall(); shooter.p.copy(sb.p); shooter.v.copy(sb.v); shooter.state='fly'; S.ev.launch=S.t; S.launchV=sb.v.length(); playSfx('fly',S.launchV/5); }
+    if(ballOnSpoon()){ const sb=spoonBall(); shooter.p.copy(sb.p); shooter.v.copy(sb.v); shooter.state='fly'; S.ev.launch=S.t; S.launchV=sb.v.length(); playSfx('launch',S.launchV/5); }
     S.om=-P.stopE*S.om; if(Math.abs(S.om)<0.05)S.om=0; }
   if(S.phi<P.phiMin){S.phi=P.phiMin; S.om=Math.max(0,S.om);}
   if(ballOnSpoon()){ const sb=spoonBall(); shooter.p.copy(sb.p); shooter.w.copy(dirWorld(V(-S.om/SQK(),0,0))); }
@@ -301,7 +302,7 @@ function ballStep(b,dt){
   // 흙바닥
   if(b.p.y<b.r){ b.p.y=b.r;
     if(b.v.y<-0.06){ // 튐 (충격량)
-      const Jn=b.m*(1+P.groundE)*(-b.v.y); playSfx('bounce',-b.v.y/3); b.v.y=-P.groundE*b.v.y; if(S.ev.ground===undefined&&b===shooter)S.ev.ground=S.t;
+      const Jn=b.m*(1+P.groundE)*(-b.v.y); playSfx('ground',-b.v.y/3); b.v.y=-P.groundE*b.v.y; if(S.ev.ground===undefined&&b===shooter)S.ev.ground=S.t;
       const u=b.v.clone().setY(0).add(tmp.copy(b.w).cross(V(0,-b.r,0))); // 닿는 점 미끄럼 속도
       const us=u.length(); if(us>1e-6){ const Jt=Math.min(P.groundMu*Jn, us*b.m/3.5); const dir=u.multiplyScalar(-1/us);
         b.v.addScaledVector(dir,Jt/b.m); b.w.add(V(0,-b.r,0).cross(dir).multiplyScalar(Jt/b.I)); }
@@ -310,7 +311,7 @@ function ballStep(b,dt){
       if(us>0.004){ const F=P.groundMu*b.m*P.g, dir=u.multiplyScalar(-1/us);
         const dv=F/b.m*dt; b.v.addScaledVector(dir,dv); b.w.add(V(0,-b.r,0).cross(dir).multiplyScalar(F*b.r/b.I*dt/b.r)); b.rolling=false; }
       else { // 미끄럼 없는 구르기: ω = (n × v)/r, 구름 저항
-        b.rolling=true; const sp=b.v.length(), dec=P.rollC*P.g*dt; if(sp>0.05&&(!b.rollT||S.t-b.rollT>0.25)){b.rollT=S.t; playSfx('roll',sp/2);}
+        b.rolling=true; const sp=b.v.length(), dec=P.rollC*P.g*dt; if(sp>0.05&&(!b.rollT||S.t-b.rollT>0.25)){b.rollT=S.t; }
         if(sp<=dec){b.v.set(0,0,0);} else b.v.multiplyScalar((sp-dec)/sp);
         b.w.copy(UP.clone().cross(b.v).multiplyScalar(1/b.r)).add(V(0,b.w.y*0.98,0)); }
       if(b.v.length()<0.002&&b.w.length()<0.2){b.v.set(0,0,0);b.w.set(0,0,0);b.state='sleep'; if(b===shooter&&S.ev.rest===undefined)S.ev.rest=S.t;}
@@ -337,7 +338,7 @@ function ballPair(a,b){
   const corr=(md-dist)/(1/a.m+1/b.m); a.p.addScaledVector(n,-corr/a.m); b.p.addScaledVector(n,corr/b.m);
   const rv=b.v.clone().sub(a.v), vn=rv.dot(n); if(vn>=0)return;
   if(a.state==='sleep')a.state='rest'; if(b.state==='sleep')b.state='rest';
-  const J=-(1+P.ballE)*vn/(1/a.m+1/b.m); playSfx('click',-vn/2); a.v.addScaledVector(n,-J/a.m); b.v.addScaledVector(n,J/b.m);
+  const J=-(1+P.ballE)*vn/(1/a.m+1/b.m); playSfx('hit',-vn/2); a.v.addScaledVector(n,-J/a.m); b.v.addScaledVector(n,J/b.m);
   if(S.ev.hitGlass===undefined&&(a===shooter||b===shooter))S.ev.hitGlass=S.t;
   // 닿는 점 마찰 → 스핀 주고받음
   const ca=a.v.clone().add(a.w.clone().cross(n.clone().multiplyScalar(a.r))), cb=b.v.clone().add(b.w.clone().cross(n.clone().multiplyScalar(-b.r)));
@@ -441,8 +442,8 @@ function sync(){
   judgeSync(); panelSync(); roundSync();
   document.getElementById('hud').textContent='당김 '+Math.round((S.pullF||0)*100)+'%'+(S.launchV?'  발사 '+S.launchV.toFixed(2)+'m/s':'');
 }
-function setPull(f,yaw){ if(G.on&&G.turn===4)hintGone=true; if(S.phase!=='pull'){initSfx(); S.pullS=0;} f=Math.max(0,Math.min(1,f)); if(f-(S.pullS||0)>0.12){S.pullS=f; playSfx('pull',0.3+0.6*f);} S.phase='pull'; f=Math.max(0,Math.min(1,f)); S.phi=P.phiIdle+(P.phiMin-P.phiIdle)*f; S.om=0; S.yaw=Math.max(-P.yawMax,Math.min(P.yawMax,yaw||0)); }
-function release(){ playSfx('release',0.8); S.phase='fire'; S.t=0; S.ev={}; }
+function setPull(f,yaw){ if(G.on&&G.turn===4)hintGone=true; if(S.phase!=='pull'){initSfx(); S.pullS=0;} f=Math.max(0,Math.min(1,f)); if(f-(S.pullS||0)>0.12){S.pullS=f; playSfx('roll',0.3+0.6*f);} S.phase='pull'; f=Math.max(0,Math.min(1,f)); S.phi=P.phiIdle+(P.phiMin-P.phiIdle)*f; S.om=0; S.yaw=Math.max(-P.yawMax,Math.min(P.yawMax,yaw||0)); }
+function release(){ S.phase='fire'; S.t=0; S.ev={}; }
 
 // ---------- 차례 놀이: 아이 4명 → 나 (같은 투석기·같은 물리) ----------
 const KIDS=[{n:'선수A',c:0xe0452e},{n:'선수B',c:0x3a64d8},{n:'선수C',c:[0xf2d21b,0x58b23a]},{n:'선수D',c:[0xe0452e,0xf2a81b,0xf2e21b,0x4cb84a,0x3a64d8]}];
@@ -465,10 +466,10 @@ function resolveTurn(){ const sh=shooter;
   G.taken=taken; G.order=taken.length?[...taken,sh]:[]; G.jt=0; G.judge={sh:sh.p.clone(),who:sh.owner};
   G.T=JT.up+JT.draw+(G.order.length?G.order.length*JT.each+0.35:JT.none)+JT.back;
   if(taken.length){ G.score[sh.owner]+=taken.length; onCollect(taken.length); }
-  G.log=(sh.owner<4?KIDS[sh.owner].n:'나')+(taken.length?' 가져감!':' 못 가져감');
+  G.log=(sh.owner<4?KIDS[sh.owner].n:'나')+(taken.length?' 가져감!':' 못 가져감'); if(sh.owner===4) playSfx(taken.length?'win':'miss',1);
   S.phase='done'; G.events.push({turn:G.turn,taken:taken.length,clock:G.clock,ev:JSON.stringify(S.ev)}); }
 function gameStep(dt){ if(!G.on)return; G.clock+=dt;
-  if(S.phase==='fire'&&shooter.state!=='off'&&shooter.state!=='spoon'&&shooter.p.z<P.wallZ-0.3){ S.ev.over=S.t; shooter.state='off'; }
+  if(S.phase==='fire'&&shooter.state!=='off'&&shooter.state!=='spoon'&&shooter.p.z<P.wallZ-0.3){ S.ev.over=S.t; shooter.state='off'; playSfx('over',1); }
   if((S.phase==='idle'||S.phase==='pull')&&G.aim){ G.wait-=dt;   // 선수(또는 시험용 나): 0.6초 동안 당기고 놓음
     if(G.wait<0.6&&G.wait>0) setPull(G.aim.pull*(1-G.wait/0.6),G.aim.yaw); else if(G.wait<=0){ setPull(G.aim.pull,G.aim.yaw); release(); } }
   else if(S.phase==='fire'&&(shooter.state==='sleep'||shooter.state==='off')&&S.t>0.4&&settled()) resolveTurn();
@@ -489,7 +490,7 @@ document.getElementById('wrap').appendChild(clbar);
 function clP(o){ try{ if(parent!==window) parent.postMessage(o,'*'); }catch(e){} }
 clbar.querySelector('#clq').onclick=e=>{ e.stopPropagation(); clP({clQ:1}); }; clbar.querySelector('#clx').onclick=e=>{ e.stopPropagation(); clP({clExit:1}); };
 ['pointerdown','pointerup','pointermove'].forEach(k=>clbar.addEventListener(k,e=>e.stopPropagation()));
-function roundSync(){ arrowSync(); rampSync(); hintSync(); const ci=document.getElementById('clinfo'); if(ci) ci.textContent=TT('info',{r:Math.min(3,G.round+1),n:rows[4].n}); }
+function roundSync(){ arrowSync(); rampSync(); hintSync(); dotSync(); const ci=document.getElementById('clinfo'); if(ci) ci.textContent=TT('info',{r:Math.min(3,G.round+1),n:rows[4].n}); }
 (function(){ const st=document.createElement('style'); st.textContent="#gclOv{position:fixed;inset:0;z-index:1001;display:flex;flex-direction:column;background:rgba(10,14,40,.58);overflow:auto;box-sizing:border-box;padding:calc(58px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif}"
  +"#gclOv .gclcd{background:#FFF8E7;border-radius:22px;width:88%;max-width:420px;box-sizing:border-box;margin:auto;padding:20px 18px 16px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}#gclOv h1{margin:0 0 6px;color:#4B5AFD;font-size:26px;line-height:1.25}"
  +"#gclOv .gclsc{font-size:30px;font-weight:900;color:#2f9e44;margin:2px 0 8px;word-break:keep-all}#gclOv .ecard{margin:8px 0;background:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}"
@@ -504,13 +505,13 @@ function endGame(){ G.ended=true; G.on=false; const nm=PNM;
   o.innerHTML='<div class="gclcd gclend"><h1>'+TT('title')+'</h1><div class="gclsc">'+TT('et',{r:me.rk,n:me.n})+'</div><div class="ecard">'
    +L.map(x=>'<div class="mrk'+(x.i===4?' me':'')+'"><span class="rk">'+x.rk+'</span><span class="nm">'+nm[x.i]+'</span><span class="bx">'+x.h+'</span><span class="n">'+x.n+'</span></div>').join('')
    +'</div><div class="gclrow"><button type="button" class="gclre">다시 하기</button><button type="button" class="gclsh">공유하기</button><button type="button" class="gclhm" aria-label="홈" title="홈"><img src="img/pz/home.webp?v=1212" width="24" height="24" alt="" draggable="false"></button></div></div>';
-  G.events.push({end:1,score:rows.map(R=>R.n)});
+  G.events.push({end:1,score:rows.map(R=>R.n)}); if(me.rk===1) playSfx('first',1);
   if(CL){ clP({clNeed:1,clEt:TT('et',{r:me.rk,n:me.n})}); clP({mbEnd:1,sc:me.n,rk:me.rk}); return; }
   document.body.appendChild(o);
   o.querySelector('.gclre').onclick=()=>location.reload();
   o.querySelector('.gclsh').onclick=()=>shareSheet(LANG==='en'?'Marble Games · Wall Toss':'구슬 놀이 · 벽치기', LANG==='en'?('#'+me.rk+' · '+me.n+' marbles'):(me.rk+'등 · 구슬 '+me.n+'개'),'img/tile_marbles.webp');
   o.querySelector('.gclhm').onclick=()=>{ try{parent.postMessage({clExit:1},'*');}catch(e){} }; }
-function startGame(){ G.on=true; G.clock=0; G.events=[]; G.round=0; G.ended=false; for(const b of balls)b.state='off'; startTurn(0); }
+function startGame(){ initSfx(); G.on=true; G.clock=0; G.events=[]; G.round=0; G.ended=false; for(const b of balls)b.state='off'; startTurn(0); }
 // 확인용 포물선 (#lines=1 일 때만, 게임 화면엔 없음)
 if(/lines=1/.test(location.hash)){ const TRJ=[[[0, 0.671, 1.002], [0, 0.672, 1.001], [0, 0.673, 1.001], [0, 0.674, 1], [0, 0.676, 1], [0, 0.677, 0.999], [0, 0.678, 0.998], [0, 0.679, 0.998], [0, 0.68, 0.997], [0, 0.681, 0.997], [0, 0.691, 0.993], [0, 0.737, 0.971], [0, 0.783, 0.949], [0, 0.827, 0.927], [0, 0.87, 0.906], [0, 0.913, 0.884], [0, 0.954, 0.862], [0, 0.995, 0.84], [0, 1.034, 0.819], [0, 1.073, 0.797], [0, 1.11, 0.775], [0, 1.147, 0.754], [0, 1.182, 0.732], [0, 1.217, 0.71], [0, 1.25, 0.688], [0, 1.283, 0.667], [0, 1.316, 0.644], [0, 1.346, 0.623], [0, 1.376, 0.601], [0, 1.404, 0.579], [0, 1.432, 0.557], [0, 1.459, 0.536], [0, 1.485, 0.514], [0, 1.509, 0.492], [0, 1.533, 0.471], [0, 1.556, 0.449], [0, 1.578, 0.427], [0, 1.599, 0.405], [0, 1.618, 0.384], [0, 1.637, 0.362], [0, 1.655, 0.34], [0, 1.672, 0.318], [0, 1.688, 0.297], [0, 1.703, 0.275], [0, 1.717, 0.253], [0, 1.73, 0.232], [0, 1.742, 0.21], [0, 1.753, 0.188], [0, 1.763, 0.166], [0, 1.772, 0.145], [0, 1.78, 0.123], [0, 1.787, 0.101], [0, 1.793, 0.079], [0, 1.798, 0.058], [0, 1.802, 0.036], [0, 1.806, 0.014], [0, 1.808, -0.007], [0, 1.809, -0.029], [0, 1.809, -0.051], [0, 1.808, -0.073], [0, 1.807, -0.094], [0, 1.804, -0.116], [0, 1.8, -0.138], [0, 1.796, -0.159], [0, 1.79, -0.181], [0, 1.783, -0.203], [0, 1.776, -0.225], [0, 1.767, -0.246], [0, 1.757, -0.268], [0, 1.747, -0.29], [0, 1.735, -0.312], [0, 1.723, -0.333], [0, 1.709, -0.355], [0, 1.695, -0.377], [0, 1.679, -0.398], [0, 1.663, -0.42], [0, 1.645, -0.442], [0, 1.627, -0.464], [0, 1.608, -0.485], [0, 1.587, -0.507], [0, 1.566, -0.529], [0, 1.543, -0.551], [0, 1.52, -0.572], [0, 1.496, -0.594], [0, 1.471, -0.616], [0, 1.444, -0.637], [0, 1.417, -0.659], [0, 1.389, -0.681], [0, 1.36, -0.703], [0, 1.329, -0.724], [0, 1.298, -0.746], [0, 1.266, -0.768], [0, 1.233, -0.79], [0, 1.199, -0.811], [0, 1.164, -0.833], [0, 1.128, -0.855], [0, 1.091, -0.876], [0, 1.053, -0.898], [0, 1.014, -0.92], [0, 0.974, -0.942], [0, 0.933, -0.963], [0, 0.891, -0.985], [0, 0.848, -1.007], [0, 0.804, -1.029], [0, 0.759, -1.05], [0, 0.713, -1.072], [0, 0.666, -1.094], [0, 0.618, -1.115], [0, 0.57, -1.134], [0, 0.532, -1.122], [0, 0.493, -1.11], [0, 0.453, -1.098], [0, 0.412, -1.086], [0, 0.37, -1.074], [0, 0.327, -1.062], [0, 0.283, -1.05], [0, 0.239, -1.039], [0, 0.193, -1.027], [0, 0.146, -1.015], [0, 0.098, -1.003], [0, 0.07, -0.99], [0, 0.085, -0.974], [0, 0.098, -0.958], [0, 0.111, -0.943], [0, 0.123, -0.927], [0, 0.134, -0.912], [0, 0.144, -0.896], [0, 0.153, -0.88], [0, 0.161, -0.865], [0, 0.168, -0.849], [0, 0.174, -0.833], [0, 0.179, -0.818], [0, 0.183, -0.802], [0, 0.187, -0.786], [0, 0.189, -0.771], [0, 0.19, -0.755], [0, 0.19, -0.739], [0, 0.189, -0.724], [0, 0.188, -0.708], [0, 0.185, -0.692], [0, 0.181, -0.677], [0, 0.176, -0.661], [0, 0.171, -0.645], [0, 0.164, -0.63], [0, 0.156, -0.614], [0, 0.148, -0.598], [0, 0.138, -0.583], [0, 0.127, -0.567], [0, 0.116, -0.551], [0, 0.103, -0.536], [0, 0.09, -0.52], [0, 0.075, -0.504], [0, 0.067, -0.489], [0, 0.071, -0.473], [0, 0.074, -0.457], [0, 0.076, -0.442], [0, 0.077, -0.426], [0, 0.078, -0.41], [0, 0.077, -0.395], [0, 0.075, -0.379], [0, 0.073, -0.363], [0, 0.069, -0.348], [0, 0.065, -0.332], [0, 0.066, -0.316], [0, 0.066, -0.301], [0, 0.065, -0.285], [0, 0.065, -0.269], [0, 0.065, -0.254], [0, 0.065, -0.238], [0, 0.065, -0.223], [0, 0.065, -0.208], [0, 0.065, -0.194], [0, 0.065, -0.18], [0, 0.065, -0.166], [0, 0.065, -0.152], [0, 0.065, -0.138], [0, 0.065, -0.125], [0, 0.065, -0.112], [0, 0.065, -0.099], [0, 0.065, -0.087], [0, 0.065, -0.074], [0, 0.065, -0.062], [0, 0.065, -0.051], [0, 0.065, -0.039], [0, 0.065, -0.028], [0, 0.065, -0.017], [0, 0.065, -0.006], [0, 0.065, 0.004], [0, 0.065, 0.014], [0, 0.065, 0.011], [0, 0.065, 0.006], [0, 0.065, 0.002], [0, 0.065, -0.001], [0, 0.065, -0.004], [0, 0.065, -0.007], [0, 0.065, -0.009], [0, 0.065, -0.011], [0, 0.065, -0.012], [0, 0.065, -0.013], [0, 0.065, -0.014], [0, 0.065, -0.014]], [[0, 0.671, 1.002], [0, 0.672, 1.001], [0, 0.674, 1.001], [0, 0.675, 1], [0, 0.676, 0.999], [0, 0.677, 0.999], [0, 0.679, 0.998], [0, 0.68, 0.998], [0, 0.681, 0.997], [0, 0.682, 0.996], [0, 0.684, 0.996], [0, 0.728, 0.975], [0, 0.778, 0.952], [0, 0.827, 0.928], [0, 0.874, 0.904], [0, 0.921, 0.881], [0, 0.967, 0.857], [0, 1.012, 0.834], [0, 1.056, 0.81], [0, 1.099, 0.786], [0, 1.141, 0.763], [0, 1.181, 0.739], [0, 1.221, 0.716], [0, 1.26, 0.692], [0, 1.298, 0.668], [0, 1.335, 0.645], [0, 1.372, 0.621], [0, 1.407, 0.597], [0, 1.441, 0.573], [0, 1.474, 0.55], [0, 1.506, 0.526], [0, 1.537, 0.502], [0, 1.568, 0.479], [0, 1.597, 0.455], [0, 1.625, 0.432], [0, 1.652, 0.408], [0, 1.678, 0.384], [0, 1.703, 0.361], [0, 1.728, 0.337], [0, 1.751, 0.314], [0, 1.773, 0.29], [0, 1.794, 0.266], [0, 1.815, 0.243], [0, 1.834, 0.219], [0, 1.852, 0.196], [0, 1.87, 0.172], [0, 1.886, 0.148], [0, 1.901, 0.125], [0, 1.916, 0.101], [0, 1.929, 0.078], [0, 1.942, 0.054], [0, 1.953, 0.03], [0, 1.964, 0.007], [0, 1.973, -0.017], [0, 1.982, -0.04], [0, 1.989, -0.064], [0, 1.996, -0.088], [0, 2.001, -0.111], [0, 2.006, -0.135], [0, 2.01, -0.158], [0, 2.012, -0.182], [0, 2.014, -0.206], [0, 2.015, -0.229], [0, 2.014, -0.253], [0, 2.013, -0.276], [0, 2.011, -0.3], [0, 2.008, -0.324], [0, 2.003, -0.347], [0, 1.998, -0.371], [0, 1.992, -0.394], [0, 1.985, -0.418], [0, 1.977, -0.442], [0, 1.967, -0.465], [0, 1.957, -0.489], [0, 1.946, -0.512], [0, 1.934, -0.536], [0, 1.921, -0.56], [0, 1.907, -0.583], [0, 1.892, -0.607], [0, 1.876, -0.63], [0, 1.859, -0.654], [0, 1.841, -0.678], [0, 1.822, -0.701], [0, 1.802, -0.725], [0, 1.781, -0.748], [0, 1.759, -0.772], [0, 1.737, -0.796], [0, 1.713, -0.819], [0, 1.688, -0.843], [0, 1.662, -0.866], [0, 1.635, -0.89], [0, 1.608, -0.914], [0, 1.579, -0.937], [0, 1.549, -0.961], [0, 1.518, -0.984], [0, 1.487, -1.008], [0, 1.454, -1.032], [0, 1.42, -1.055], [0, 1.386, -1.079], [0, 1.35, -1.102], [0, 1.313, -1.126], [0, 1.283, -1.127], [0, 1.257, -1.114], [0, 1.229, -1.101], [0, 1.201, -1.088], [0, 1.171, -1.075], [0, 1.141, -1.062], [0, 1.11, -1.049], [0, 1.077, -1.036], [0, 1.044, -1.023], [0, 1.01, -1.01], [0, 0.974, -0.997], [0, 0.938, -0.984], [0, 0.901, -0.971], [0, 0.863, -0.958], [0, 0.823, -0.945], [0, 0.783, -0.932], [0, 0.742, -0.92], [0, 0.7, -0.907], [0, 0.657, -0.894], [0, 0.613, -0.881], [0, 0.568, -0.868], [0, 0.521, -0.855], [0, 0.474, -0.842], [0, 0.426, -0.829], [0, 0.379, -0.816], [0, 0.329, -0.803], [0, 0.278, -0.79], [0, 0.226, -0.777], [0, 0.173, -0.764], [0, 0.119, -0.751], [0, 0.065, -0.738], [0, 0.082, -0.722], [0, 0.098, -0.705], [0, 0.114, -0.689], [0, 0.128, -0.672], [0, 0.141, -0.655], [0, 0.154, -0.639], [0, 0.165, -0.622], [0, 0.175, -0.606], [0, 0.185, -0.589], [0, 0.193, -0.573], [0, 0.2, -0.556], [0, 0.207, -0.54], [0, 0.212, -0.523], [0, 0.217, -0.507], [0, 0.22, -0.49], [0, 0.223, -0.474], [0, 0.224, -0.457], [0, 0.225, -0.441], [0, 0.224, -0.424], [0, 0.223, -0.408], [0, 0.22, -0.391], [0, 0.217, -0.375], [0, 0.213, -0.358], [0, 0.207, -0.342], [0, 0.201, -0.325], [0, 0.194, -0.309], [0, 0.185, -0.292], [0, 0.176, -0.276], [0, 0.166, -0.259], [0, 0.155, -0.242], [0, 0.142, -0.226], [0, 0.129, -0.209], [0, 0.115, -0.193], [0, 0.1, -0.176], [0, 0.084, -0.16], [0, 0.067, -0.143], [0, 0.07, -0.127], [0, 0.074, -0.11], [0, 0.077, -0.094], [0, 0.08, -0.077], [0, 0.081, -0.061], [0, 0.081, -0.044], [0, 0.081, -0.028], [0, 0.079, -0.011], [0, 0.076, 0.005], [0, 0.073, 0.012], [0, 0.068, 0.003], [0, 0.066, -0.004], [0, 0.067, -0.008], [0, 0.066, -0.013], [0, 0.065, -0.018], [0, 0.065, -0.022], [0, 0.065, -0.026], [0, 0.065, -0.03], [0, 0.065, -0.033], [0, 0.065, -0.035], [0, 0.065, -0.037], [0, 0.065, -0.039], [0, 0.065, -0.04], [0, 0.065, -0.041], [0, 0.065, -0.041], [0, 0.065, -0.042], [0, 0.065, -0.042]], [[0, 0.671, 1.002], [0, 0.672, 1.001], [0, 0.674, 1], [0, 0.675, 1], [0, 0.677, 0.999], [0, 0.678, 0.998], [0, 0.679, 0.998], [0, 0.681, 0.997], [0, 0.682, 0.997], [0, 0.683, 0.996], [0, 0.685, 0.995], [0, 0.718, 0.98], [0, 0.772, 0.955], [0, 0.825, 0.929], [0, 0.877, 0.904], [0, 0.928, 0.878], [0, 0.978, 0.853], [0, 1.027, 0.827], [0, 1.075, 0.802], [0, 1.123, 0.776], [0, 1.169, 0.751], [0, 1.214, 0.726], [0, 1.258, 0.7], [0, 1.301, 0.675], [0, 1.344, 0.649], [0, 1.385, 0.624], [0, 1.426, 0.598], [0, 1.466, 0.572], [0, 1.504, 0.547], [0, 1.541, 0.521], [0, 1.578, 0.496], [0, 1.613, 0.47], [0, 1.647, 0.445], [0, 1.681, 0.42], [0, 1.713, 0.394], [0, 1.745, 0.369], [0, 1.775, 0.343], [0, 1.805, 0.318], [0, 1.833, 0.292], [0, 1.861, 0.267], [0, 1.887, 0.241], [0, 1.913, 0.216], [0, 1.937, 0.191], [0, 1.961, 0.165], [0, 1.984, 0.14], [0, 2.005, 0.114], [0, 2.026, 0.089], [0, 2.046, 0.063], [0, 2.064, 0.038], [0, 2.082, 0.012], [0, 2.099, -0.013], [0, 2.114, -0.039], [0, 2.129, -0.064], [0, 2.143, -0.089], [0, 2.156, -0.115], [0, 2.168, -0.14], [0, 2.178, -0.166], [0, 2.188, -0.191], [0, 2.197, -0.217], [0, 2.205, -0.242], [0, 2.212, -0.268], [0, 2.218, -0.293], [0, 2.223, -0.318], [0, 2.227, -0.344], [0, 2.23, -0.369], [0, 2.232, -0.395], [0, 2.233, -0.42], [0, 2.233, -0.446], [0, 2.232, -0.471], [0, 2.23, -0.497], [0, 2.227, -0.522], [0, 2.223, -0.547], [0, 2.219, -0.573], [0, 2.213, -0.598], [0, 2.206, -0.624], [0, 2.198, -0.649], [0, 2.189, -0.675], [0, 2.18, -0.7], [0, 2.169, -0.726], [0, 2.157, -0.751], [0, 2.145, -0.776], [0, 2.131, -0.802], [0, 2.116, -0.827], [0, 2.101, -0.853], [0, 2.084, -0.878], [0, 2.066, -0.904], [0, 2.048, -0.929], [0, 2.028, -0.955], [0, 2.008, -0.98], [0, 1.986, -1.006], [0, 1.964, -1.031], [0, 1.94, -1.056], [0, 1.916, -1.082], [0, 1.89, -1.107], [0, 1.864, -1.133], [0, 1.845, -1.122], [0, 1.826, -1.108], [0, 1.805, -1.094], [0, 1.784, -1.08], [0, 1.762, -1.066], [0, 1.739, -1.052], [0, 1.715, -1.038], [0, 1.69, -1.024], [0, 1.664, -1.01], [0, 1.637, -0.996], [0, 1.609, -0.982], [0, 1.58, -0.968], [0, 1.55, -0.954], [0, 1.519, -0.94], [0, 1.487, -0.926], [0, 1.454, -0.912], [0, 1.42, -0.898], [0, 1.385, -0.884], [0, 1.35, -0.87], [0, 1.313, -0.856], [0, 1.275, -0.842], [0, 1.236, -0.828], [0, 1.196, -0.814], [0, 1.156, -0.8], [0, 1.114, -0.786], [0, 1.071, -0.773], [0, 1.027, -0.759], [0, 0.983, -0.745], [0, 0.937, -0.731], [0, 0.89, -0.717], [0, 0.844, -0.703], [0, 0.795, -0.689], [0, 0.746, -0.675], [0, 0.695, -0.661], [0, 0.644, -0.647], [0, 0.591, -0.633], [0, 0.538, -0.619], [0, 0.483, -0.605], [0, 0.428, -0.591], [0, 0.372, -0.577], [0, 0.314, -0.563], [0, 0.256, -0.549], [0, 0.196, -0.535], [0, 0.136, -0.521], [0, 0.075, -0.507], [0, 0.081, -0.492], [0, 0.1, -0.477], [0, 0.117, -0.462], [0, 0.134, -0.447], [0, 0.149, -0.432], [0, 0.164, -0.417], [0, 0.177, -0.402], [0, 0.19, -0.386], [0, 0.202, -0.371], [0, 0.212, -0.356], [0, 0.222, -0.341], [0, 0.231, -0.326], [0, 0.239, -0.311], [0, 0.245, -0.296], [0, 0.251, -0.281], [0, 0.256, -0.266], [0, 0.26, -0.251], [0, 0.262, -0.236], [0, 0.264, -0.221], [0, 0.265, -0.206], [0, 0.265, -0.19], [0, 0.264, -0.175], [0, 0.262, -0.16], [0, 0.259, -0.145], [0, 0.255, -0.13], [0, 0.25, -0.115], [0, 0.244, -0.1], [0, 0.237, -0.085], [0, 0.229, -0.07], [0, 0.22, -0.055], [0, 0.21, -0.04], [0, 0.199, -0.025], [0, 0.187, -0.01], [0, 0.174, 0.006], [0, 0.16, 0.021], [0, 0.146, 0.036], [0, 0.138, 0.046], [0, 0.148, 0.044], [0, 0.158, 0.043], [0, 0.167, 0.041], [0, 0.175, 0.04], [0, 0.182, 0.038], [0, 0.188, 0.037], [0, 0.193, 0.035], [0, 0.197, 0.034], [0, 0.2, 0.032], [0, 0.202, 0.03], [0, 0.203, 0.029], [0, 0.203, 0.027], [0, 0.202, 0.026], [0, 0.2, 0.024], [0, 0.197, 0.023], [0, 0.193, 0.021], [0, 0.188, 0.02], [0, 0.183, 0.018], [0, 0.176, 0.016], [0, 0.168, 0.015], [0, 0.159, 0.013], [0, 0.149, 0.012], [0, 0.139, 0.01], [0, 0.127, 0.009], [0, 0.114, 0.007], [0, 0.101, 0.006], [0, 0.086, 0.004], [0, 0.07, 0.002], [0, 0.068, 0.004], [0, 0.072, 0.007], [0, 0.076, 0.011], [0, 0.078, 0.014], [0, 0.079, 0.014], [0, 0.079, 0.012], [0, 0.078, 0.011], [0, 0.076, 0.009], [0, 0.074, 0.008], [0, 0.07, 0.006], [0, 0.065, 0.004], [0, 0.066, 0.004], [0, 0.066, 0.004], [0, 0.066, 0.004], [0, 0.065, 0.004], [0, 0.065, 0.003]]]; const cs=[0x3c78e6,0xdc3c28,0x28a03c];
   TRJ.forEach((tr,i)=>{ const g=new THREE.BufferGeometry().setFromPoints(tr.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
@@ -522,20 +523,20 @@ const hintEl=document.createElement('div'); hintEl.style.cssText='position:absol
 hintEl.style.cssText='position:absolute;width:58px;height:84px;background:url(../img/pz/arrow_u.webp) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));display:none';
 document.getElementById('wrap').appendChild(hintEl); let hintGone=false;
 function hintSync(){ const show=G.on&&G.turn===4&&S.phase==='idle'&&!G.aim&&!hintGone&&G.round===0; hintEl.style.display=show?'':'none'; if(!show)return;
-  const p=scr(spoonBall().p), w=document.getElementById('wrap').getBoundingClientRect(), b=2*Math.sin(performance.now()/220); hintEl.style.left=(p.x-w.left-29)+'px'; hintEl.style.top=(p.y-w.top-57+b)+'px'; }
+  const p=scr(rampPt(DOT_U)), w=document.getElementById('wrap').getBoundingClientRect(), b=2*Math.sin(performance.now()/220); hintEl.style.left=(p.x-w.left+8)+'px'; hintEl.style.top=(p.y-w.top-12+b)+'px'; }
 function aimDir(){ return V(0,0,-1).applyAxisAngle(UP,S.yaw); }
 function spoonBall(){ const r=shooter.r; let u;
   if(S.phase==='fire'&&S.climb) u=RAMP_REST+(1-RAMP_REST)*Math.min(1,S.t/S.climb)**1.6; else u=RAMP_REST-0.1*(S.phase==='pull'?(S.pullF||0):0);
   const p=rampPt(u); p.y+=r; return {p, v:V(0,0,0)}; }
 function armStep(dt){ if(S.climb&&shooter.state==='spoon'&&S.t>=S.climb) launchNow(); }
-function setPull(f,yaw){ if(G.on&&G.turn===4)hintGone=true; if(S.phase!=='pull'){initSfx(); S.pullS=0;} f=Math.max(0,Math.min(1,f)); if(f-(S.pullS||0)>0.12){S.pullS=f; playSfx('pull',0.3+0.6*f);}
+function setPull(f,yaw){ if(G.on&&G.turn===4)hintGone=true; if(S.phase!=='pull'){initSfx(); S.pullS=0;} f=Math.max(0,Math.min(1,f)); if(f-(S.pullS||0)>0.12){S.pullS=f; playSfx('roll',0.3+0.6*f);}
   S.phase='pull'; S.pullF=f; if(G.on&&G.turn<4&&G.aim) yaw*=Math.min(1,1.6*f/Math.max(0.05,G.aim.pull)); if(yaw!==null) S.yaw=Math.max(-P.yawMax,Math.min(P.yawMax,yaw||0)); }
-function release(){ playSfx('release',0.8); const f=S.pullF||0; S.phase='fire'; S.t=0; S.ev={};
+function release(){ const f=S.pullF||0; S.phase='fire'; S.t=0; S.ev={};
   const sp0=Math.max(0.6,P.vMin+(P.vMax-P.vMin)*f); S.sp=sp0; S.climb=Math.max(0.15,2.4/sp0); }
 function launchNow(){ const f=S.pullF||0, sb=spoonBall(); S.ev.launch=S.t; S.climb=0;
   const sp=Math.max(0.6,P.vMin+(P.vMax-P.vMin)*f), d=aimDir();
   shooter.p.copy(sb.p); shooter.p.y+=0.001; shooter.v.copy(d).multiplyScalar(sp*Math.cos(P.launchAng)); shooter.v.y=sp*Math.sin(P.launchAng);
-  shooter.w.crossVectors(UP,shooter.v).multiplyScalar(0.3/shooter.r); shooter.state='fly'; S.launchV=sp; playSfx('fly',sp/5); }
+  shooter.w.crossVectors(UP,shooter.v).multiplyScalar(0.3/shooter.r); shooter.state='fly'; S.launchV=sp; playSfx('launch',sp/5); }
 function trLog(t){ if(t==='벽에 바로 맞혀야 해요')return TT('wall'); if(t==='벽을 넘어갔어요')return TT('over'); const m=t.match(/^(선수([A-D])|나)( 가져감!| 못 가져감)$/); if(!m)return t; const got=m[3]===' 가져감!'; if(m[1]==='나')return TT(got?'meTake':'meMiss'); return TT(got?'take':'miss',{n:PNM['ABCD'.indexOf(m[2])]}); }
 if(LANG==='en') document.fonts&&0;
 // ---------- 띄우는 도구 (Tripo 모형) ----------
@@ -562,13 +563,26 @@ const arrowEl=document.createElement('div'); arrowEl.style.cssText='position:abs
 arrowEl.innerHTML='<img src="../img/pz/arrow_y.webp" alt="" style="width:40px;height:28px;transform:scaleX(-1)"><img src="../img/pz/arrow_y.webp" alt="" style="width:40px;height:28px">'; document.getElementById('wrap').appendChild(arrowEl);
 function arrowSync(){ const show=G.on&&G.turn===4&&S.phase==='idle'&&!G.aim&&!yawUsed&&G.round===0; arrowEl.style.display=show?'':'none';
   if(show){ const p=scr(rampTip()), w=document.getElementById('wrap').getBoundingClientRect(); arrowEl.style.left=(p.x-w.left)+'px'; arrowEl.style.top=(p.y-w.top-14-4*Math.sin(performance.now()/200))+'px'; } }
+const FP=new Map();   // pointerId → {mode:'yaw'|'pull', x, y, f, mv}
+function pullOn(){ for(const d of FP.values()) if(d.mode==='pull') return true; return false; }
 window.addEventListener('pointerdown',e=>{ if(e.target!==renderer.domElement)return; e.stopImmediatePropagation(); e.preventDefault();
-  if(S.phase!=='idle'||(G.on&&(G.turn<4||G.aim)))return; initSfx();
-  const tp=scr(rampTip()); fdrag={x:e.clientX,y:e.clientY,mode:Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<48?'yaw':'pull'}; },true);
-window.addEventListener('pointermove',e=>{ if(!fdrag)return; e.stopImmediatePropagation();
-  if(fdrag.mode==='yaw'){ const g=groundAt(e.clientX,e.clientY); S.yaw=Math.max(-P.yawMax,Math.min(P.yawMax,Math.atan2(-g.x,-(g.z-RAMP_LOWZ)))); yawUsed=true; }
-  else setPull((e.clientY-fdrag.y)/170,null); },true);
-window.addEventListener('pointerup',e=>{ if(!fdrag)return; e.stopImmediatePropagation(); const m=fdrag.mode; fdrag=null; if(m==='pull'&&S.phase==='pull'){ if((S.pullF||0)<0.03){S.phase='idle';S.pullF=0;} else release(); } },true);
+  if(S.phase!=='idle'&&S.phase!=='pull'||(G.on&&(G.turn<4||G.aim)))return; initSfx(); if(S.phase==='idle') for(const [k,d] of FP) if(d.mode==='pull') FP.delete(k);   // 놓친 손가락 정리
+  const tp=scr(rampTip()), nearTip=Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<36; let hasYaw=false, hasPull=false; for(const d of FP.values()){ if(d.mode==='yaw')hasYaw=true; else hasPull=true; }
+  if(nearTip&&!hasYaw&&!hasPull&&S.phase==='idle') FP.set(e.pointerId,{mode:'yaw',x:e.clientX,y:e.clientY,mv:false});
+  else if(!hasPull&&S.phase==='idle') FP.set(e.pointerId,{mode:'pull',x:e.clientX,y:e.clientY,f:startF(e.clientY)}); },true);
+window.addEventListener('pointermove',e=>{ const d=FP.get(e.pointerId); if(!d)return; e.stopImmediatePropagation();
+  if(d.mode==='yaw'){ if(pullOn()||S.phase!=='idle')return;   // 다른 손가락이 긁는 중 = 고정
+    if(!d.mv&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return; d.mv=true; const g=groundAt(e.clientX,e.clientY); const _y0=S.yaw; S.yaw=Math.max(-P.yawMax,Math.min(P.yawMax,Math.atan2(-g.x,-(g.z-RAMP_LOWZ)))); yawUsed=true; if(Math.abs(S.yaw-_y0)>0.004) playSfx('rotate',0.7); }
+  else if(e.clientY-d.y>10) setPull(d.f*Math.min(1,(e.clientY-d.y-10)/40)||0.031,null); },true);
+function fpUp(e){ const d=FP.get(e.pointerId); if(!d)return; e.stopImmediatePropagation(); FP.delete(e.pointerId); if(d.mode==='pull'&&S.phase==='pull'){ S.pullF=d.f; release(); } }
+window.addEventListener('pointerup',fpUp,true); window.addEventListener('pointercancel',e=>{ const d=FP.get(e.pointerId); if(!d)return; FP.delete(e.pointerId); if(d.mode==='pull'&&S.phase==='pull'){S.phase='idle';S.pullF=0;} },true);
+const DOT_U=0.5, F_LO=0.47, F_DOT=0.82, F_OVER=0.93;   // 검은 점 자리(비탈 비율) · 세기(당김 비율)
+function startF(cy){ const yr=scr(rampPt(RAMP_REST)).y, yd=scr(rampPt(DOT_U)).y, y0=yr+0.8*(yr-yd), t=(y0-cy)/Math.max(8,y0-yd);   // 가장 약한 자리 = 구슬 자리보다 조금 아래(점~구슬 거리의 0.8배)
+  if(t>1.18) return F_OVER; return F_LO+(F_DOT-F_LO)*Math.max(0,Math.min(1,t)); }
+const dotEl=document.createElement('div'); dotEl.style.cssText='position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#111;box-shadow:0 0 0 1.5px rgba(255,255,255,.55);pointer-events:none;display:none';
+document.getElementById('wrap').appendChild(dotEl);
+function dotSync(){ const show=(!G.on||G.turn===4)&&(S.phase==='idle'||S.phase==='pull')&&!G.judge&&!G.ended; dotEl.style.display=show?'':'none'; if(!show)return;
+  const p=scr(rampPt(DOT_U)), w=document.getElementById('wrap').getBoundingClientRect(); dotEl.style.left=(p.x-w.left)+'px'; dotEl.style.top=(p.y-w.top)+'px'; }
 // ---------- 땅: 넓은 명암(곱하기 한 장) + 잡초·잔돌 무작위(아틀라스 1장, InstancedMesh) ----------
 { const nt=TL.load(GLB.noise); nt.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.ZeroFactor,polygonOffset:true,polygonOffsetFactor:-1});
@@ -673,4 +687,9 @@ manager.onLoad=()=>{ if(window.__ran)return; window.__ran=1; if(location.hash){r
     sync(); renderer.render(scene,camera); requestAnimationFrame(loop); })(last); };
 addEventListener('message',e=>{ const d=e.data||{}; if(d.clLv!=null){ const v=document.getElementById('cllv'); if(v)v.textContent=d.clLv; }
   if(d.clGo&&!G.on&&!G.ended) startGame(); if(d.mbgo||(d.clGo&&G.ended)){ try{ sessionStorage.setItem('mbauto','1'); }catch(er){} location.reload(); } });
+{ const mb=document.createElement('button'); mb.id='mbMute'; mb.type='button'; mb.setAttribute('aria-label','sound'); mb.textContent=MUTE?'🔇':'🔊';
+  mb.style.cssText='position:absolute;left:8px;top:'+(CL?54:50)+'px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;z-index:6;padding:0';
+  ['pointerdown','pointerup','pointermove'].forEach(k=>mb.addEventListener(k,e=>e.stopPropagation()));
+  mb.onclick=e=>{ e.stopPropagation(); MUTE=!MUTE; try{ localStorage.setItem('mb_mute',MUTE?'1':'0'); }catch(er){} mb.textContent=MUTE?'🔇':'🔊'; initSfx(); };
+  document.getElementById('wrap').appendChild(mb); }
 </script></body></html>
