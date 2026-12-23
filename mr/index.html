@@ -3,7 +3,7 @@
 <title>Rocket to the Moon</title>
 <style>
 #play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;background:url(img/play.webp?v=1211) center/contain no-repeat;cursor:pointer;z-index:9;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
-html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;overflow:hidden;background:#FFF8E7;font-family:system-ui,sans-serif}
 #top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#4B5AFD;font-weight:700;max-width:480px;margin:0 auto;font-size:15px}
 #clk{font:italic 900 22px "Courier New",monospace;color:#FF2A2A;text-shadow:0 0 6px rgba(255,30,30,.7);min-width:1px}
 #wrap{position:relative;max-width:480px;margin:0 auto}
@@ -61,7 +61,7 @@ function thud(){tone(90,0.4,"sine",0.35,40);noise(0.5,0.3,200);}
 function ding(){tone(1046,0.15,"sine",0.15);setTimeout(function(){tone(1568,0.2,"sine",0.15);},90);}
 function fanfare(){[523,659,784,1046,784,1046].forEach(function(f,i){setTimeout(function(){tone(f,i==5?0.6:0.18,"triangle",0.16);},i*150);});}
 /* 카운트다운 음성: 모든 언어 공통 영어 (en-US, 남성 목소리 우선) · 안 되면 삐 */
-var VO=null;function pickV(){try{var v=speechSynthesis.getVoices().filter(function(x){return/^en[-_]US/i.test(x.lang);});VO=v.filter(function(x){return/male|david|guy|daniel|alex|fred|mark|christopher|eric|roger/i.test(x.name)&&!/female/i.test(x.name);})[0]||v[0]||null;}catch(e){}}
+var VO=null;function pickV(){try{var v=speechSynthesis.getVoices().filter(function(x){return/^en[-_]US/i.test(x.lang);});VO=v.filter(function(x){return/female|samantha|zira|aria|jenny|ava|allison|susan|victoria|karen|moira|tessa|google us english/i.test(x.name);})[0]||v.filter(function(x){return!/david|guy|daniel|alex|fred|mark|christopher|eric|roger|aaron|tom|evan|nathan|ralph|male/i.test(x.name);})[0]||v[0]||null;/* 12-23 아이폰도 안드로이드처럼 여자 목소리 */}catch(e){}}
 try{pickV();speechSynthesis.onvoiceschanged=pickV;}catch(e){}
 function say(w){try{if(!window.speechSynthesis||!VO){beepTick();return;}var u=new SpeechSynthesisUtterance(w);u.voice=VO;u.lang="en-US";u.rate=1.05;u.pitch=0.9;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){beepTick();}}
 function sayWarm(){try{if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance("ready");u.volume=0;u.rate=2;if(VO)u.voice=VO;u.lang="en-US";speechSynthesis.speak(u);}catch(e){}}   /* 12-11 폰에서 첫 낱말(Five)이 잘리지 않게 누를 때 음성 엔진을 미리 깨움 */
