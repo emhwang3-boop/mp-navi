@@ -412,9 +412,9 @@ function judgeSync(){ if(!G.on)return; const J=G.judge;
     if(f<0.35){ b.p.copy(b.c0); b.glow.visible=true; b.glow.position.copy(b.p); b.glow.material.opacity=1; }   // 빛남
     else { const g=sm((f-0.35)/0.65), dst=slotWorld(J.who); b.p.copy(b.c0).lerp(dst,g); b.p.y+=Math.sin(g*Math.PI)*0.25; b.glow.visible=false; } } }
 // ---------- 선수 칸 (왼쪽, 숫자 없이 가져간 구슬만) ----------
-const panel=document.createElement('div'); panel.style.cssText='position:absolute;right:6px;top:50px;width:auto;font:13px sans-serif;color:#fff;pointer-events:none';
+const panel=document.createElement('div'); panel.style.cssText='position:absolute;right:6px;top:50px;width:auto;min-width:96px;font:13px sans-serif;color:#fff;pointer-events:none';
 document.getElementById('wrap').appendChild(panel);
-const rows=PNM.map((n,i)=>{ const r=document.createElement('div'); r.style.cssText='display:flex;align-items:flex-start;gap:5px;padding:3px 5px;margin:2px 0;border-radius:7px;background:rgba(0,0,0,0.28);text-shadow:0 1px 2px #000';
+const rows=PNM.map((n,i)=>{ const r=document.createElement('div'); r.style.cssText='display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:3px 5px;margin:2px 0;border-radius:7px;background:rgba(0,0,0,0.28);text-shadow:0 1px 2px #000';
   const nm=document.createElement('div'); nm.textContent=n; nm.style.cssText='flex:0 0 auto;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;'+(i===4?'color:#ffd54a':''); const box=document.createElement('div'); box.style.cssText='min-width:18px;text-align:right;font-weight:bold;color:#ffd54a';box.textContent='0';
   r.append(nm,box); panel.appendChild(r); return {r,box,n:0}; });
 function ballCss(b){ if(!b.cols) return 'radial-gradient(circle at 35% 30%,#fff,#efe6d2 55%,#cbbf9f)';
