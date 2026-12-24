@@ -225,7 +225,7 @@ const balls=[bone,...glass];
 let shooter=bone;
 
 // ---------- 효과음 ----------
-const SFX_LIST=['roll','launch','wall','ground','hit','over','win','miss','first','rotate']; let MUTE=false; try{ MUTE=localStorage.getItem('mb_mute')==='1'; }catch(e){}
+const SFX_LIST=['roll','launch','wall','ground','hit','over','win','miss','first','rotate','drop']; let MUTE=false; try{ MUTE=localStorage.getItem('mb_mute')==='1'; }catch(e){}
 const SFX_GAP={rotate:0.15,roll:0.1,hit:0.06};
 const SND={}; let AC=null;
 function initSfx(){ if(AC)return; try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -867,7 +867,12 @@ if(MB_MODE===2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이
   function lineFit(){ const ps=lineM.geometry.attributes.position; for(let i=0;i<ps.count;i++) ps.setZ(i,hAt(ps.getX(i),-ps.getY(i)+lineM.position.z)); ps.needsUpdate=true; }
   function slopeStep(dt){ const k=(5/7)*P.g*dt;   // 구르는 구슬: 경사 방향 가속 = 5/7·g·기울기 (속이 찬 구)
     for(const b of balls) if(b.state==='fly'&&b.p.y<=b.r+1e-4){ const g=hGrad(b.p.x,b.p.z); b.v.x-=k*g[0]; b.v.z-=k*g[1];
+      pitDrop(b);
       const f=softAt(b.p.x,b.p.z); if(f>1.001){ const sp=Math.hypot(b.v.x,b.v.z), d=(f-1)*RA*dt; if(sp<=d){ b.v.x=0; b.v.z=0; } else { b.v.x*=(sp-d)/sp; b.v.z*=(sp-d)/sp; } } } }   // 구덩이 바닥 푸석한 흙 = 구름 저항 큼(실제 마찰)
+  function pitIdx(x,z){ for(let i=0;i<HH.length;i++) if(Math.hypot(x-HH[i].x,z-HH[i].z)<PIT.R*0.7) return i; return -1; }
+  function pitDrop(b){ const i=pitIdx(b.p.x,b.p.z); if(i<0){ b._pit=-1; return; } if(b._pit===i) return; b._pit=i;   // 12-24 빈 구멍에 굴러 떨어지는 「툭」 — 'drop' (3편 구멍 넣기에서도 씀)
+    const busy=balls.some(o=>o!==b&&o.state!=='off'&&o.state!=='collect'&&o.g&&o.g.visible&&Math.hypot(o.p.x-HH[i].x,o.p.z-HH[i].z)<PIT.R*0.7);
+    const sp=Math.hypot(b.v.x,b.v.z); if(!busy){ const v=0.35+0.65*Math.min(1,sp/2); playSfx('drop',v); (window.__sfxLog=window.__sfxLog||[]).push(['drop',+v.toFixed(2),i]); } }
   function simRoll(dx,dz,sp,tx,tz,kk){ let x=START.x,z=START.z,vx=dx*sp,vz=dz*sp,best=9; const dt=0.01, d=RA*dt, k=(5/7)*P.g*kk*dt;
     for(let i=0;i<900;i++){ const g=hGrad(x,z); vx-=k*g[0]; vz-=k*g[1]; const s2=Math.hypot(vx,vz); if(s2<=d)break; vx*=(s2-d)/s2; vz*=(s2-d)/s2; x+=vx*dt; z+=vz*dt; best=Math.min(best,Math.hypot(x-tx,z-tz)); } return best; }
   { const s0=sync; sync=function(){ s0(); if(!HB.length)return; for(const b of balls){ if(!b.g.visible||b.state==='collect')continue; const h=hAt(b.p.x,b.p.z); b.g.position.y+=h; b.ao.position.y+=h; } }; }
