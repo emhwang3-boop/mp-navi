@@ -755,20 +755,23 @@ if(MB_MODE===2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이
   startTurn=function(i){ if(G._tr!==G.round){ G._tr=G.round; setTerrain(G.round); } chips.forEach(c=>scene.remove(c.m)); chips.length=0; G.turn=i; S.yaw=0; G.chalkOn=false; G.taken=[]; G.order=[]; G.judge=null; G.hits=new Set();
     shooter=newShot(i); shooter.state='spoon'; shooter.p.set(START.x,shooter.r,START.z); S.phase='idle'; S.launchV=0; S.ev={}; S.climb=0;
     G.aim=i<4?kidAim(i):(Q.meauto?kidAim(4):null); G.wait=G.aim?1.0:0; };
+  { const t0=trLog; trLog=function(t){ const m=/^(선수([A-D])|나) 돌려받음$/.exec(t); if(m){ const W={ko:'구슬 돌려받음',en:'Marble back',ja:'ビー玉を取り戻した',zhs:'拿回弹珠',zht:'拿回彈珠'}; const w=W[LANG]||W.en; return m[1]==='나'?w:(LANG==='ko'?t:'Player '+m[2]+' · '+w); } return t0(t); }; }
   function resolve2(){ const sh=shooter;
     const tk=[...G.hits].filter(b=>b.owner!==sh.owner&&b.state!=='collect'&&!b._c).sort((a,b)=>a.p.distanceTo(sh.p)-b.p.distanceTo(sh.p));
-    G.taken=tk; G.order=tk.length?[...tk,sh]:[]; G.jt=0; G.judge={sh:sh.p.clone(),who:sh.owner,flat:1};
+    const own=[...G.hits].filter(b=>b.owner===sh.owner&&b!==sh&&b.state!=='collect'&&!b._c);   // 12-24 사장님: 바닥에 남은 내 구슬을 맞히면 돌려받음(획득 점수 아님) · 쏜 구슬도 같이 돌아옴
+    own.forEach(b=>b._ret=1); if(!tk.length) sh._ret=1;
+    G.taken=tk; G.order=(tk.length||own.length)?[...tk,...own,sh]:[]; G.jt=0; G.judge={sh:sh.p.clone(),who:sh.owner,flat:1};
     G.T=0.35+(G.order.length?G.order.length*JT.each+0.5:1.0);
     if(tk.length){ G.score[sh.owner]+=tk.length; onCollect(tk.length); }
-    G.log=(sh.owner<4?KIDS[sh.owner].n:'나')+(tk.length?' 가져감!':' 못 가져감'); if(sh.owner===4) playSfx(tk.length?'win':'miss',1);
+    G.log=(sh.owner<4?KIDS[sh.owner].n:'나')+(tk.length?' 가져감!':own.length?' 돌려받음':' 못 가져감'); if(sh.owner===4) playSfx(tk.length?'win':'miss',own.length&&!tk.length?0.4:1);
     S.phase='done'; G.events.push({turn:G.turn,round:G.round,taken:tk.length,clock:+G.clock.toFixed(2)}); }
   gameStep=function(dt){ if(!G.on)return; G.clock+=dt; slopeStep(dt);
     for(const b of balls) if((b.state==='fly'||b.state==='sleep'||b.state==='rest')&&(Math.abs(b.p.x)>BOUND.x||b.p.z>BOUND.zMax)) b.state='off';
-    if(S.phase==='idle'&&G.aim){ G.wait-=dt; if(G.wait<=0) roll2(G.aim.dir,G.aim.sp); }
+    if(S.phase==='idle'&&G.aim){ G.wait-=dt; if(G.wait<=0){ const q=othHand(); OF={t:performance.now(),yaw:q.yaw,p:q.p,pos:handRoot.position.clone()}; playSfx('launch',0.4+0.4*q.p); roll2(G.aim.dir,G.aim.sp); } }   // 12-24 사장님: 모든 선수 차례에 손이 튕기는 모습(화면만, 물리 그대로)
     else if(S.phase==='fire'&&S.t>0.3&&settled()) resolve2();
     else if(S.phase==='done'){ G.jt+=dt;
       G.order.forEach((b,k)=>{ const ts=0.35+k*JT.each; if(G.jt>=ts&&!b._c){ b._c=1; b.state='collect'; b.c0=b.p.clone(); b.ct0=ts; }
-        if(b.state==='collect'&&G.jt>=ts+JT.each){ b.state='off'; panelAdd(G.judge.who,b); } });
+        if(b.state==='collect'&&G.jt>=ts+JT.each){ b.state='off'; if(!b._ret) panelAdd(G.judge.who,b); } });   // 돌려받은 내 구슬은 수에 더하지 않음(잃은 적 없음)
       if(G.jt>=G.T){ mbAdv(); } } };
   judgeSync=function(){ if(!G.on)return; camera.position.copy(CAMH.p); camera.up.set(0,1,0); camera.lookAt(CAMH.l); camera.setViewOffset(W,H,0,0,W,H); rampSync();   // 2편은 하늘 장면 없이 같은 카메라
     const J=G.judge; if(!J||S.phase!=='done'){ bigEl.style.opacity=0; return; } const t=G.jt;
@@ -796,6 +799,7 @@ if(MB_MODE===2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이
     fingerSet(a); handRoot.rotation.y=aimYaw;
     const tw=hTip.clone().multiplyScalar(L).applyAxisAngle(UP,aimYaw);
     handRoot.position.set(b.p.x,0,b.p.z).addScaledVector(aimVec(),-b.r*0.9).sub(tw.setY(0)); handRoot.position.addScaledVector(V(Math.cos(aimYaw),0,-Math.sin(aimYaw)),b.r*(1.0+0.6*Math.max(0,pull))*(1-Math.min(1,Math.max(0,-aimYaw/P.yawMax)))); handRoot.position.x+=0.1*L*Math.min(1,Math.max(0,-aimYaw/P.yawMax)); /* 오른쪽 겨냥 땐 비킴을 줄여 검지 바로 앞에 구슬(반쯤 가려져도 됨) ·  12-24 손을 구슬 오른쪽으로 비켜 놓아 구슬이 보이게(당길수록 조금 더) */ const gy=HB.length?Math.max(hAt(handRoot.position.x,handRoot.position.z),hAt(b.p.x,b.p.z)):0; handRoot.position.y=Math.max(gy+b.r*0.8-hTip.y*L, gy+0.004-hMinY*L); }   // 12-24 검지가 땅에 묻히지 않게: 가장 낮은 점이 땅 위   // 펴진 검지 끝 높이 = 구슬 가운데쯤
+  let OF=null; function othHand(){ const d=G.aim.dir, sp=G.aim.sp; return {yaw:Math.atan2(-d.x,-d.z), p:Math.min(1,Math.max(0,(sp-HAND.spMin)/(HAND.spMax-HAND.spMin)))}; }
   { const s1=sync; sync=function(){ s1(); const mine=G.on&&G.turn===4&&!G.aim;
     const now=performance.now(); let show=false;
     if(mine&&S.phase==='idle'){ show=true;
@@ -804,6 +808,9 @@ if(MB_MODE===2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이
       else handPose(lvl/3,-1);
       if(lvl===3) handRoot.position.x+=Math.sin(now/14)*0.0006; }   // 3단계면 살짝 떨림(긴장)
     else if(mine&&flickT>=0&&(window.__fkt!=null||(now-flickT)<600)){ show=true; const sh=handRoot.position.clone(); handPose(fLvl/3,window.__fkt!=null?window.__fkt:(now-flickT)/1000);   /* __fkt 시험용 */ handRoot.position.copy(sh); }
+    else if(G.on&&S.phase==='idle'&&G.aim){ show=true; const q=othHand(), T=G.pvIn?0.8:1.0, e=Math.min(1,Math.max(0,1-G.wait/T)), ay=aimYaw;   // 남의 차례: 방향 돌리고(앞 40%) → 커지고(그다음) → 쏠 때 검지 딱
+      aimYaw=q.yaw*Math.min(1,e/0.4); handPose(q.p*Math.min(1,Math.max(0,(e-0.35)/0.45)),-1); aimYaw=ay; }
+    else if(OF&&(now-OF.t)<600&&S.phase==='fire'&&!mine){ show=true; const ay=aimYaw; aimYaw=OF.yaw; handPose(OF.p,(now-OF.t)/1000); handRoot.position.copy(OF.pos); aimYaw=ay; }
     handRoot.visible=show; S.pullF=mine&&S.phase==='idle'?lvl/3:0; }; }
   hintSync=function(){ swEl.style.display='none'; };
   { const hd=document.getElementById('hud'); if(hd){ hd.style.left='58px'; hd.style.top='62px'; hd.style.font='bold 15px sans-serif'; } }   // 12-24 「당김 %」 글자: 소리 단추 오른쪽으로
@@ -898,7 +905,7 @@ function mbApply(m){ if(Array.isArray(m.b)&&m.b.length===balls.length) m.b.forEa
   if(Array.isArray(m.sc)) m.sc.forEach((n,s)=>{ const i=LS(s); rows[i].n=+n||0; G.score[i]=+n||0; }); }
 function mbFin(){ const sc=mbSc(); if(PV.host) mbO({t:'end',sc}); mbO({t:'fin',sc}); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} endGame(); }
 function mbCpuShoot(){ if(!PV||!PV.host||PSENT===PK||PMINE===PK||!G.on) return; const s=PK%5; if(!PV.cpu[s]) return; PSENT=PK; const e=mbEnc(PAIM); mbO({t:'shot',k:PK,a:e.a,p:e.p}); }
-function mbTry(){ const m=PIN[PK]; if(!m||!G.on||S.phase!=='idle'||G.turn!==LS(m.s)) return; delete PIN[PK]; if(m.s===PV.me&&PMINE===PK) return; G.aim=mbDec(m.a,m.p); G.wait=0.35; G.pvIn=1; }
+function mbTry(){ const m=PIN[PK]; if(!m||!G.on||S.phase!=='idle'||G.turn!==LS(m.s)) return; delete PIN[PK]; if(m.s===PV.me&&PMINE===PK) return; G.aim=mbDec(m.a,m.p); G.wait=0.8; G.pvIn=1; }   /* 12-24 그 선수 손이 돌고 커지는 모습을 0.8초 보여 준 뒤 쏨 */
 function mbMine(e){ if(!PV||G.turn!==4||G.aim||PMINE===PK) return; PMINE=PK; mbO({t:'shot',k:PK,a:e.a,p:e.p}); }
 window.mbR2=(dir,sp)=>{ if(MB_MODE===2) mbMine({a:Math.atan2(dir.x,-dir.z),p:sp}); };
 if(PV){
