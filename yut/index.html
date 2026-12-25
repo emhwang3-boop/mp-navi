@@ -100,8 +100,8 @@ function initSfx(){ if(AC) return; try{ AC=new (window.AudioContext||window.webk
   SFX.forEach(n=>fetch('snd/'+n+'.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>AC.decodeAudioData(b)).then(d=>{ SND[n]=d; sndOk++; }).catch(()=>console.log('SND FAIL '+n))); }
 function sfx(n,vol=1,rate=1,gap=0.035){ try{ if(MUTE||!AC||!SND[n]||vol<=0.02) return; const now=AC.currentTime; if(sLast[n]&&now-sLast[n]<gap) return; sLast[n]=now;
   if(AC.state==='suspended') AC.resume(); const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=SND[n]; s.playbackRate.value=rate; g.gain.value=Math.min(1.6,vol); s.connect(g); g.connect(AC.destination); s.start(); }catch(e){} }
-const BGM=new Audio('snd/bgm.mp3'); BGM.loop=true; BGM.volume=0.32; BGM.preload='auto';
-function bgmOn(){ if(MUTE) return; BGM.play().catch(()=>{}); }
+const BGM=new Audio(); BGM.loop=true;
+function bgmOn(){ return; }   // 12-25 사장님 「음악 삭제 — 너무 시끄럽다」 · 효과음·목소리는 그대로
 function bgmOff(){ try{ BGM.pause(); }catch(e){} }
 
 // ================= 화면 =================
