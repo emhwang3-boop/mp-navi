@@ -258,13 +258,13 @@ function cpuPick(s,r){ const o=options(s,r); if(!o.length) return null; let best
   return best; }
 
 // ================= 말 그리기 =================
-const PS=0.42; // 말 크기
-const WAITP=[[0.62,0.62],[0.66,-0.16],[-0.16,0.66],[0.66,-0.94]];   // 출발점에 순서대로 모여 대기
+const PS=0.59; // 말 크기 (12-25 1.4배)
+const WAITP=[[0,0],[0,0],[0,0],[0,0]];   // 12-25 출발점 빨간 원 위 — 자기 차례인 말 하나만 보임
 function seatWait(s,k){ const w=WAITP[s]; return new THREE.Vector3(H+w[0],TOP,H+w[1]); }
 const ZC=[0xefece4,0xd9a441,0xe0892c,0xf0b3c4,0x3f9e6a,0x4a4d52,0xb3322e,0xeee2c4,0x8a5a3a,0xb51f35,0x6f8191,0xc3a6d4];   // 쥐 흰·소 꿀·호랑이 호박·토끼 분홍·용 비취·뱀 짙은 회색·말 붉은·양 상아·원숭이 갈색·닭 진홍·개 회청·돼지 연보라
 const SCOL=['#1c7ed6','#2f9e44','#7048e8','#ff8c1a']; // 참여자 색(파랑·초록·보라·주황): 약도 동그라미 = 단추 테두리
 function makePiece(z,s){ const g=new THREE.Group(); const m=ZM[z].clone(true); m.scale.setScalar(PS); m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.material=o.material.clone(); const mt=o.material; mt.color&&mt.color.setScalar(0.8); mt.roughness=1; mt.metalness=0; if(mt.map){ mt.map.wrapS=mt.map.wrapT=THREE.ClampToEdgeWrapping; mt.map.anisotropy=4; mt.map.needsUpdate=true; } } }); g.add(m);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.32,0.06,32),new THREE.MeshPhysicalMaterial({color:ZC[z],roughness:0.25,clearcoat:1,emissive:0x000000})); base.position.y=0.03; base.castShadow=true; g.add(base);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.45,0.06,32),new THREE.MeshPhysicalMaterial({color:ZC[z],roughness:0.25,clearcoat:1,emissive:0x000000})); base.position.y=0.03; base.castShadow=true; g.add(base);
   const mk=new THREE.Mesh(new THREE.CircleGeometry(0.5,28),new THREE.MeshBasicMaterial({color:SCOL[s]})); mk.rotation.x=-Math.PI/2; mk.position.y=1.6; mk.layers.set(1); const mo=new THREE.Mesh(new THREE.CircleGeometry(0.62,28),new THREE.MeshBasicMaterial({color:0xffffff})); mo.rotation.x=-Math.PI/2; mo.position.y=1.58; mo.layers.set(1); g.add(mo); g.add(mk);
   g.rotation.y=[Math.PI,Math.PI/2,0,-Math.PI/2][s]; g.userData={s,base,body:m}; scene.add(g); return g; }
 function slotPos(pc){ // 판 위 자리(업힌 말은 위로 쌓음)
@@ -272,7 +272,7 @@ function slotPos(pc){ // 판 위 자리(업힌 말은 위로 쌓음)
   if(pc.pos===99){ const w=seatWait(pc.s,pc.k); return w.multiplyScalar(1.0).add(new THREE.Vector3(0,0,0)).setY(-50); }
   const grp=groupAt(pc.s,pc.pos), i=grp.indexOf(pc); const others=S.pl.filter(q=>q.s!==pc.s&&q.pcs.some(p=>p.pos===pc.pos)).length;
   const p=NP[pc.pos].clone(); p.y=TOP+i*0.5; return p; }
-function layoutAll(){ for(const q of S.pl) for(const pc of q.pcs){ const g=pieces[q.s][pc.k]; const p=slotPos(pc); if(pc.pos===99){ g.visible=false; continue; } g.visible=true; g.position.copy(p); } }
+function layoutAll(){ for(const q of S.pl) for(const pc of q.pcs){ const g=pieces[q.s][pc.k]; const p=slotPos(pc); if(pc.pos===99||(pc.pos<0&&q.s!==S.cur&&!S.over)){ g.visible=false; continue; } g.visible=true; g.position.copy(p);   /* 12-25 출발선엔 자기 차례인 말만 */ } }
 function homeShelf(){ /* 들어온 말은 판 밖 오른쪽 위 작은 줄로 */ }
 
 // ================= 카메라 =================
@@ -377,7 +377,7 @@ function nextSeat(s){ for(let i=1;i<=NS;i++){ const t=(s+i)%NS; if(!S.pl[t].rk) 
 function rankUp(s){ const q=S.pl[s]; if(q.rk||q.done<1) return; S.ranks.push(s); q.rk=S.ranks.length; if(s===ME) S.myT=Math.round(S.pl[s].tm/100); }
 async function gameLoop(){
   S.cur=0; plPaint();
-  while(!S.over){ const s=S.cur, q=S.pl[s]; wallMark(q.z); plPaint();
+  while(!S.over){ const s=S.cur, q=S.pl[s]; wallMark(q.z); plPaint(); layoutAll();
     let extra=true, guard=0;
     while(extra&&!S.over&&guard++<30){ extra=false;
       const r=await turnThrow(s); await announce(r);
@@ -449,7 +449,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; camStep(d
 // ================= 시작 =================
 async function boot(){ resize();
   const ld=$('ld');
-  try{ YUT=await gl('m/yut.glb'); const ps=await Promise.all(ZK.map(z=>gl('m/'+z+'.glb?v=12251140'))); ps.forEach((m,i)=>{ ZM[i]=m; }); }catch(e){ ld.textContent='load error'; console.log('LOAD FAIL',e&&e.message); return; }
+  try{ YUT=await gl('m/yut.glb'); const ps=await Promise.all(ZK.map(z=>gl('m/'+z+'.glb?v=12251505'))); ps.forEach((m,i)=>{ ZM[i]=m; }); }catch(e){ ld.textContent='load error'; console.log('LOAD FAIL',e&&e.message); return; }
   makeSticks(); ZI=zodIcons(); buildWall(); hideSticks();
   ld.remove(); requestAnimationFrame(loop);
   window.__yn={ready:1};
