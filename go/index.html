@@ -52,7 +52,7 @@ html,body{margin:0;background:#FFF8E7;font-family:system-ui,sans-serif;color:#33
 <div id="panel"></div>
 <div id="fl"></div>
 </div>
-<script src="i18n.js?v=1213gs"></script>
+<script src="i18n.js?v=12251500"></script>
 <script src="engine.js?v=1213gs"></script>
 <script>
 /* 12-13 오목 — 게임앱 · 자유 오목 15×15 · 흑 먼저 · 한 수 30초(넘기면 시간패) · 판이 꽉 차면 무승부
@@ -184,10 +184,10 @@ function mpJoin(room){mpClose();MP.left=0;MP.got=0;MP.room=room;MP.err="";blank(
     flash(tr("off"),1800);setTimeout(function(){if(!MP.left&&MODE===1&&MP.room===room)mpJoin(room);},2000);};}
 function mpState(v){if(v.me<0){MP.err=tr("busy");mpLeave();return;}if(G&&G.mode===1&&G.room===v.room&&v.last>=0&&v.last!==G.last&&v.b[v.last]&&v.b[v.last]!==v.col[v.me])sfx("stone");
   var was=G&&G.over;if(!(v.mv>0)&&(!G||G.mv>0||G.ph!==v.ph))z1();G={mode:1,ph:v.ph,room:v.room,b:v.b,turn:v.turn,me:v.col[v.me],seat:v.me,over:null,started:v.mv>0,last:v.last,line:v.res&&v.res.line||null,ready:v.ready,mv:v.mv,res:v.res,
-    t0:v.ph==="play"?Date.now()-v.el:0,nm:[null,null]};
+    t0:v.ph==="play"?Date.now()-v.el:0,nm:[null,null],seats:v.seats};
   for(var s=0;s<2;s++){var c=v.col[s],x=v.seats[s];G.nm[c-1]=x?(s===v.me?tr("me"):String(x.nm||tr("opp")).split("@")[0]):"…";}
   if(v.last>=0&&v.b[v.last]&&v.b[v.last]!==G.me)setTimeout(function(){zShow(v.last);},0);
-  if(v.ph==="end"&&v.res){var r=v.res,iw=r.w===v.me;G.over=r.why==="full"?"draw":r.why==="time"?(iw?"tWin":"tLose"):r.why==="left"?(iw?"lWin":"lose"):(iw?"win":"lose");if(MP.endK!==MP.room+":"+r.why+":"+v.b.join("")){MP.endK=MP.room+":"+r.why+":"+v.b.join("");endSfx(G.over);try{parent.postMessage({goEnd:1,m:1,lv:lv,win:iw?1:r.why==="full"?-1:0,mv:0},"*");}catch(e){}}}else if(v.ph!=="end")MP.endK="";
+  if(v.ph==="end"&&v.res){var r=v.res,iw=r.w===v.me;G.over=r.why==="full"?"draw":r.why==="time"?(iw?"tWin":"tLose"):r.why==="left"?(iw?"lWin":"lose"):(iw?"win":"lose");if(MP.endK!==MP.room+":"+r.why+":"+v.b.join("")){MP.endK=MP.room+":"+r.why+":"+v.b.join("");endSfx(G.over);try{var _op=v.seats[1-v.me];parent.postMessage({goEnd:1,m:1,lv:lv,win:iw?1:r.why==="full"?-1:0,mv:0,why:r.why,opp:_op?String(_op.nm||"").split("@")[0]:""},"*");}catch(e){}}}else if(v.ph!=="end")MP.endK="";
   paint();}
 function mpTap(i){if(!G||G.ph!=="play"||G.turn!==G.me||G.b[i])return;sfx("stone");G.b[i]=G.me;G.last=i;draw();mpSend({t:"mv",i:i});}
 function mpLink(){var u=(MP.acc&&MP.acc.url)||location.href.split("?")[0];return u+(u.indexOf("?")<0?"?":"&")+"tab=go&goroom="+MP.room;}
@@ -199,17 +199,20 @@ function mpPanel(m,p){var h="",ph=G.ph;m.textContent="";
   else if(ph==="nick"){h='<div class="tip">'+esc(tr("nkq"))+'</div><div class="btns"><input id="qNk" maxlength="10" style="flex:1 1 auto;min-width:0;border:2px solid #4B5AFD;border-radius:12px;padding:9px;font-size:16px;font-weight:800"><button type="button" id="qNkOk" style="flex:0 0 28%">'+esc(tr("ok"))+'</button></div>';}
   else if(ph==="lobby"){h=(MP.rec?'<div class="tip">'+esc(tr("rec",{n:MP.rec.n,w:MP.rec.w}))+'</div>':'')+(MP.err?'<div class="tip" style="color:#E03131">'+esc(MP.err)+'</div>':'')+
     '<div class="btns"><button type="button" id="qMk">'+esc(tr("mk"))+'</button></div><div class="rh">'+esc(tr("rooms"))+'</div>'+
-    (MP.rooms.length?'<div class="rl">'+MP.rooms.map(function(r){return '<div><span>'+esc(tr("room",{n:r.room}))+' · '+esc(String(r.nm||"").split("@")[0])+'</span><button type="button" data-rj="'+esc(r.room)+'">'+esc(tr("join"))+'</button></div>';}).join("")+'</div>':'<div class="tip">'+esc(tr("none"))+'</div>');}
-  else if(ph==="wait"){h='<div class="big">'+esc(tr("room",{n:MP.room}))+'</div><div class="tip">'+esc(tr("wait"))+'</div>'+
+    (MP.rooms.length?'<div class="rl">'+MP.rooms.map(function(r){var st=r.st||"wait",ok=st==="wait";return '<div><span>'+esc(tr("room",{n:r.room}))+' · '+esc(tr("host"))+' '+esc(String(r.nm||"").split("@")[0])+' · <b style="color:'+(ok?'#2f9e44':st==="full"?'#E8590C':'#868E96')+'">'+esc(tr(st==="full"?"st1":st==="play"?"st2":"st0"))+'</b></span><button type="button" data-rj="'+esc(r.room)+'"'+(ok?'':' disabled style="opacity:.4"')+'>'+esc(tr("join"))+'</button></div>';}).join("")+'</div>':'<div class="tip">'+esc(tr("none"))+'</div>');}
+  else if(ph==="wait"){var two=G.seats&&G.seats[0]&&G.seats[1],hostMe=G.seat===0;   /* 12-25 1:1 — 상대가 들어오면 방장이 「게임 시작」 */
+    h='<div class="big">'+esc(tr("room",{n:MP.room}))+'</div>'+(two?'<div class="tip">'+esc(tr("host"))+': '+esc(String(G.seats[0].nm||"").split("@")[0])+' · '+esc(String(G.seats[1].nm||"").split("@")[0])+'</div>'+(hostMe?'<div class="btns"><button type="button" id="qSt">'+esc(tr("start"))+'</button></div>':'<div class="tip">'+esc(tr("waith"))+'</div>'):'<div class="tip">'+esc(tr("wait"))+'</div>')+
     '<div class="btns"><button type="button" class="w" id="qLk">'+esc(tr("link"))+'</button></div><div class="lk">'+esc(mpLink())+'</div>'+
     '<div class="btns"><button type="button" class="w" id="bLv">'+esc(tr("out"))+'</button></div>';}
   else if(ph==="play"){m.textContent=(G.turn===G.me?tr("tMe"):tr("tOpp"));h='<div class="tip">'+esc(tr("room",{n:MP.room}))+' · '+esc(tr("mine",{c:tr(G.me===1?"b":"w")}))+'</div><div class="btns"><button type="button" class="w" id="bLv">'+esc(tr("out"))+'</button></div>';}
   else if(ph==="end"){m.textContent=G.over==="win"?tr("win",{n:G.b.filter(function(x){return x===G.me;}).length}):tr(G.over);if(/lose|tLose/.test(G.over))m.className="bad";
     var rd=G.ready&&G.ready[G.seat];h='<div class="btns">'+(EMB?'':'<button type="button" id="bNx"'+(rd?' disabled':'')+'>'+esc(tr("again2"))+'</button>')+'<button type="button" class="w" id="bLv">'+esc(tr("out"))+'</button></div>'+(rd?'<div class="tip">'+esc(tr("wait"))+'</div>':'');}
   p.innerHTML=h;
+  var _sk=ph+(G.seats&&G.seats[1]?2:1);if(/^(nick|lobby|wait)/.test(ph)&&MP.scK!==_sk){MP.scK=_sk;setTimeout(function(){try{p.scrollIntoView({block:"end",behavior:"smooth"});}catch(e){}},80);}else if(!/^(nick|lobby|wait)/.test(ph)&&MP.scK){MP.scK="";if(ph==="play")try{$("app").scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}}   /* 12-25 1:1 — 방 목록·「게임 시작」이 판 아래에 가려지지 않게 그 단계가 바뀔 때 한 번 아래로 */
   if($("qNkOk"))$("qNkOk").onclick=function(){var v=Array.from(($("qNk").value||"").trim()).slice(0,10).join("");if(!v)return;mpPost("/npg/gor/nick",{nk:v}).then(function(j){if(j&&j.ok){MP.nk=j.nk;if(MP.room0){var r=MP.room0;MP.room0="";mpJoin(r);return;}blank("lobby");paint();mpList();}}).catch(function(){});};
   if($("qMk"))$("qMk").onclick=function(){mpPost("/npg/gor/new").then(function(j){if(j&&j.ok)mpJoin(j.room);else{MP.err=tr(j&&j.err==="login"?"login":"nf");paint();}}).catch(function(){});};
   [].forEach.call(p.querySelectorAll("[data-rj]"),function(b){b.onclick=function(){mpJoin(b.dataset.rj);};});
+  if($("qSt"))$("qSt").onclick=function(){$("qSt").disabled=true;mpSend({t:"start"});};
   if($("qLk"))$("qLk").onclick=function(){mpCopy(mpLink());};
   if($("bLv"))$("bLv").onclick=function(){mpLeave();};
   if($("bNx"))$("bNx").onclick=function(){mpSend({t:"next"});};}
