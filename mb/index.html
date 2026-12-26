@@ -1126,7 +1126,12 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
   const POTL=[[[0,0.34],[0.294,-0.17],[-0.294,-0.17],[0.147,0.085],[-0.147,0.085]],   // 1판: 세 꼭짓점 근처 + 내 쪽 두 변 가운데
     [[0,0],[0,0.25],[0.2165,-0.125],[-0.2165,-0.125],[0,-0.16]],   // 2판: 가운데 하나 + 둘레에 고르게
     [[-0.3,-0.18],[-0.15,-0.12],[0,-0.18],[0.15,-0.12],[0.3,-0.18]]];   // 3판: 벽 쪽 변을 따라 띄엄띄엄(지그재그)
-  function potMake(r){ const POTP=POTL[(r||0)%3]; POTP.forEach((q,i)=>{ const b=makeBall('glass',POTC[i]); b.cols=[].concat(POTC[i]); b.owner=-1; b._pot=1; b.p.set(TRI.cx+q[0],b.r,TRI.cz+q[1]); b.q.setFromEuler(new THREE.Euler(grnd()*6,grnd()*6,grnd()*6)); b.state='sleep'; addAO(b); addGlow(b); balls.push(b); pot.push(b); }); }
+  function potRand(){   // 12-27 사장님 「판마다 위치를 외우겠다 · 다양하게 랜덤하게」 — 매 판 새로 뽑음 · 금에서 0.11 m 안쪽 · 구슬 사이 0.22 m 이상(몰리지 않게)
+    const V=[[0,TRI.L/Math.sqrt(3)],[TRI.L/2,-TRI.L/(2*Math.sqrt(3))],[-TRI.L/2,-TRI.L/(2*Math.sqrt(3))]], ri=TRI.L/(2*Math.sqrt(3));
+    const edge=(x,z)=>{ let m=1e9; for(let i=0;i<3;i++){ const a=V[i],b=V[(i+1)%3],ex=b[0]-a[0],ez=b[1]-a[1],l=Math.hypot(ex,ez); m=Math.min(m,((x-a[0])*ez-(z-a[1])*ex)/l); } return m; };
+    for(let tryAll=0;tryAll<60;tryAll++){ const out=[]; for(let k=0;k<400&&out.length<5;k++){ const x=(grnd()*2-1)*0.5, z=-ri+grnd()*(TRI.L/Math.sqrt(3)+ri); if(edge(x,z)<0.11) continue; if(out.some(q=>Math.hypot(q[0]-x,q[1]-z)<0.22)) continue; out.push([x,z]); } if(out.length===5) return out; }
+    return POTL[0]; }
+  function potMake(r){ const POTP=potRand(); POTP.forEach((q,i)=>{ const b=makeBall('glass',POTC[i]); b.cols=[].concat(POTC[i]); b.owner=-1; b._pot=1; b.p.set(TRI.cx+q[0],b.r,TRI.cz+q[1]); b.q.setFromEuler(new THREE.Euler(grnd()*6,grnd()*6,grnd()*6)); b.state='sleep'; addAO(b); addGlow(b); balls.push(b); pot.push(b); }); }
   const potLeft=()=>balls.filter(b=>b._pot&&b.state!=='off'&&(b.state!=='collect'||(G.back||[]).some(x=>x.b===b))).length;   // 되돌아가는 중인 구슬도 세모 안
   const S4={sc:[0,0,0,0,0],shots:0,again:0,nx:0,built:0,rd:0,rs:0,rdGo:0};   // rd 지금 판(0~2) · rs 이 판 친 수(판당 60번 상한) · rdGo 다음 차례에 새 판
   const rdEl=document.createElement('div'); rdEl.id='mb4rd'; rdEl.style.cssText='position:absolute;left:0;right:0;top:38%;text-align:center;font:900 44px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .35s;z-index:8'; wrapEl.appendChild(rdEl);
