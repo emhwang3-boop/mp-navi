@@ -50,6 +50,7 @@ canvas#cv{display:block;width:100%;height:100%}
 .qc small{display:block;font-size:12px;font-weight:700;color:#5c4a2e;line-height:1.35}
 .qr{margin:12px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.5;color:#3b2c18}
 .qr li{margin:4px 0}
+.zp .cd{max-width:none;height:100%;max-height:none;display:flex;flex-direction:column;padding:10px}.zp .mt{margin:2px 0 8px;text-align:center;font-weight:900;font-size:17px;line-height:1.35;word-break:keep-all}.zg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px}.zg button{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #e8dcc0;border-radius:14px;background:#fff;padding:2px;font:800 13px system-ui,sans-serif;color:#2a1e10;overflow:hidden}.zg button img{flex:1;min-height:0;width:100%;object-fit:contain}.zg button.on{border-color:#4B5AFD;background:#e7e9ff;box-shadow:0 0 0 2px #4B5AFD}.zg button:disabled{opacity:.35;filter:grayscale(.7)}.zg small{font-size:11px;color:#7a6a50}.zp .x{flex:none;width:100%;margin-top:10px;font-size:18px;padding:12px}
 .ov .x{display:block;margin:12px auto 0;border:0;border-radius:12px;padding:10px 28px;font-weight:900;font-size:16px;color:#fff;background:#4B5AFD}
 .ov input{font-size:20px;padding:10px;border-radius:10px;border:2px solid #c9b88f;width:150px;text-align:center}
 .ov label{display:block;font-weight:800;margin:6px 0}
@@ -70,7 +71,7 @@ canvas#cv{display:block;width:100%;height:100%}
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import * as CANNON from './lib/cannon-es.js';
-import {LG,I} from './i18n.js';
+import {LG,I} from './i18n.js?v=12270400';
 
 // ================= 기본 =================
 const Q=new URLSearchParams(location.search), HQ=new URLSearchParams(location.hash.slice(1));
@@ -228,7 +229,7 @@ function pathFor(pc,r){ // 지나는 칸 목록(마지막이 도착, 99 = 들어
 const NS=4;
 let S=null;   // 판 상태
 function newState(zs,names,cpu){ return {pl:zs.map((z,s)=>({s,z,nm:names[s],cpu:cpu[s],done:0,rk:0,tm:0,cg:0,pcs:[0].map(k=>({s,k,pos:-1,hist:[],lane:'',sc:false}))})),cur:0,ranks:[],t0:0}; }
-function groupAt(s,pos){ if(TWO&&isMe(s)&&pos>=0&&pos!==99){ const o=[]; MINE.forEach(m=>S.pl[m].pcs.forEach(p=>{ if(p.pos===pos) o.push(p); })); return o; } return S.pl[s].pcs.filter(p=>p.pos===pos); }   // 12-25 내 두 말은 한 편 — 같은 칸이면 업힘
+function groupAt(s,pos){ if(pair(s)&&pos>=0&&pos!==99){ const o=[]; mates(s).forEach(m=>S.pl[m].pcs.forEach(p=>{ if(p.pos===pos) o.push(p); })); return o; } return S.pl[s].pcs.filter(p=>p.pos===pos); }   // 12-25 내 두 말은 한 편 — 같은 칸이면 업힘
 function options(s,r){ const P=S.pl[s].pcs, o=[]; const seen=new Set();
   for(const p of P){ if(p.pos===99) continue; if(r==='back'&&p.pos<0) continue; const key=p.pos<0?'w':p.pos; if(seen.has(key)) continue; seen.add(key); o.push(p); } return o; }
 function applyMove(s,pc,r){ // 상태만 바꿈 → 이동 기록 반환
@@ -240,7 +241,7 @@ function applyMove(s,pc,r){ // 상태만 바꿈 → 이동 기록 반환
     p.sc=false; }
   const dest=grp[0].pos;
   if(dest===99){ ev.home=true; grp.forEach(p=>{ p.hist=[]; }); [...new Set(grp.map(p=>p.s))].forEach(t=>{ S.pl[t].done=S.pl[t].pcs.filter(p=>p.pos===99).length; }); }
-  else { for(const q of S.pl) if(q.s!==s&&!(TWO&&isMe(s)&&isMe(q.s))) for(const p of q.pcs) if(p.pos===dest){ ev.caught.push([q.s,p.k]); p.pos=-1; p.hist=[]; p.lane=''; p.sc=false; }
+  else { for(const q of S.pl) if(TM[q.s]!==TM[s]) for(const p of q.pcs) if(p.pos===dest){ ev.caught.push([q.s,p.k]); p.pos=-1; p.hist=[]; p.lane=''; p.sc=false; }
     ev.stacked=groupAt(s,dest).length>grp.length; }
   ev.dest=dest; return ev; }
 function canChoose(pc){ return pc.pos===5||pc.pos===10||(pc.pos===22&&pc.lane==='A'); }
@@ -263,18 +264,19 @@ const WAITP=[[0,0],[0,0],[0,0],[0,0]];   // 12-25 출발점 빨간 원 위 — �
 function seatWait(s,k){ const w=WAITP[s]; return new THREE.Vector3(H+w[0],TOP,H+w[1]); }
 const ZC=[0xefece4,0xd9a441,0xe0892c,0xf0b3c4,0x3f9e6a,0x4a4d52,0xb3322e,0xeee2c4,0x8a5a3a,0xb51f35,0x6f8191,0xc3a6d4];   // 쥐 흰·소 꿀·호랑이 호박·토끼 분홍·용 비취·뱀 짙은 회색·말 붉은·양 상아·원숭이 갈색·닭 진홍·개 회청·돼지 연보라
 const SCOL=['#1c7ed6','#2f9e44','#7048e8','#ff8c1a']; // 참여자 색(파랑·초록·보라·주황): 약도 동그라미 = 단추 테두리
-function makePiece(z,s){ const g=new THREE.Group(); const m=ZM[z].clone(true); m.scale.setScalar(PS); m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.material=o.material.clone(); const mt=o.material; mt.color&&mt.color.setScalar(0.8); mt.roughness=1; mt.metalness=0; if(mt.map){ mt.map.wrapS=mt.map.wrapT=THREE.ClampToEdgeWrapping; mt.map.anisotropy=4; mt.map.needsUpdate=true; } } }); g.add(m);
+function makePiece(z,s,dup){ const g=new THREE.Group(); const m=ZM[z].clone(true); m.scale.setScalar(PS); m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.material=o.material.clone(); const mt=o.material; mt.color&&mt.color.setScalar(0.8); mt.roughness=1; mt.metalness=0; if(mt.map){ mt.map.wrapS=mt.map.wrapT=THREE.ClampToEdgeWrapping; mt.map.anisotropy=4; mt.map.needsUpdate=true; } } }); g.add(m);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.45,0.06,32),new THREE.MeshPhysicalMaterial({color:ZC[z],roughness:0.25,clearcoat:1,emissive:0x000000})); base.position.y=0.03; base.castShadow=true; base.visible=false; g.add(base);   /* 12-25 말 밑 색 원 없앰 — 말 고를 때 깜빡일 때만 보임 */
   const mk=new THREE.Mesh(new THREE.CircleGeometry(0.5,28),new THREE.MeshBasicMaterial({color:SCOL[s]})); mk.rotation.x=-Math.PI/2; mk.position.y=1.6; mk.layers.set(1); const mo=new THREE.Mesh(new THREE.CircleGeometry(0.62,28),new THREE.MeshBasicMaterial({color:0xffffff})); mo.rotation.x=-Math.PI/2; mo.position.y=1.58; mo.layers.set(1); g.add(mo); g.add(mk);
+  if(dup){ const rg=new THREE.Mesh(new THREE.RingGeometry(0.4,0.56,40),new THREE.MeshBasicMaterial({color:SCOL[s],side:THREE.DoubleSide})); rg.rotation.x=-Math.PI/2; rg.position.y=0.03; g.add(rg); }   /* 12-27 같은 띠가 둘 이상이면 자리 색 테두리로 구별 */
   g.rotation.y=[Math.PI,Math.PI/2,0,-Math.PI/2][s]; g.userData={s,base,body:m}; scene.add(g); return g; }
 function slotPos(pc){ // 판 위 자리(업힌 말은 위로 쌓음)
   if(pc.pos<0) return seatWait(pc.s,pc.k);
   if(pc.pos===99){ const w=seatWait(pc.s,pc.k); return w.multiplyScalar(1.0).add(new THREE.Vector3(0,0,0)).setY(-50); }
   const grp=groupAt(pc.s,pc.pos), i=grp.indexOf(pc); const others=S.pl.filter(q=>q.s!==pc.s&&q.pcs.some(p=>p.pos===pc.pos)).length;
-  const p=NP[pc.pos].clone(); if(TWO&&isMe(pc.s)&&grp.length>1){ const L=pieces[grp[0].s][grp[0].k]; return p.add(pairOff(L?L.rotation.y:0,i)).setY(TOP); } p.y=TOP+i*0.5; return p; }
+  const p=NP[pc.pos].clone(); if(pair(pc.s)&&grp.length>1){ const L=pieces[grp[0].s][grp[0].k]; return p.add(pairOff(L?L.rotation.y:0,i)).setY(TOP); } p.y=TOP+i*0.5; return p; }
 function pairOff(yaw,j){ const d=j===0?-PAIRD:PAIRD; return new THREE.Vector3(Math.cos(yaw)*d,0,-Math.sin(yaw)*d); }   // 12-25 내 두 말 업힘 = 2인3각처럼 나란히(진행 방향의 옆으로)
 const PAIRD=0.44;
-function layoutAll(){ for(const q of S.pl) for(const pc of q.pcs){ const g=pieces[q.s][pc.k]; const p=slotPos(pc); if(pc.pos===99||(pc.pos<0&&q.s!==S.cur&&!S.over)){ g.visible=false; continue; } g.visible=true; g.position.copy(p); if(TWO&&isMe(q.s)&&pc.pos>=0){ const gr=groupAt(q.s,pc.pos); if(gr.length>1&&gr[0]!==pc){ const L=pieces[gr[0].s][gr[0].k]; if(L) g.rotation.y=L.rotation.y; } }   /* 12-25 출발선엔 자기 차례인 말만 */ } }
+function layoutAll(){ for(const q of S.pl) for(const pc of q.pcs){ const g=pieces[q.s][pc.k]; const p=slotPos(pc); if(pc.pos===99||(pc.pos<0&&q.s!==S.cur&&!S.over)){ g.visible=false; continue; } g.visible=true; g.position.copy(p); if(pair(q.s)&&pc.pos>=0){ const gr=groupAt(q.s,pc.pos); if(gr.length>1&&gr[0]!==pc){ const L=pieces[gr[0].s][gr[0].k]; if(L) g.rotation.y=L.rotation.y; } }   /* 12-25 출발선엔 자기 차례인 말만 */ } }
 function homeShelf(){ /* 들어온 말은 판 밖 오른쪽 위 작은 줄로 */ }
 
 // ================= 카메라 =================
@@ -302,7 +304,7 @@ function plPaint(){ $('pl').innerHTML=S.pl.map(q=>'<div class="p'+(q.s===S.cur&&
 function tween(ms,f){ return new Promise(res=>{ const t0=performance.now(), d=ms/FAST; const k=()=>{ const t=Math.min(1,(performance.now()-t0)/d); f(t); if(t<1) requestAnimationFrame(k); else res(); }; requestAnimationFrame(k); }); }
 async function animMove(ev,pre){ // pre: 움직이기 전 각 말 자리(그림 좌표)
   const gs=ev.gp.map(p=>pieces[p.s][p.k]);
-  let cur=gs.map(g=>g.position.clone()); const PR=TWO&&isMe(ev.s)&&gs.length>1; const tp=(tgt,j,yaw)=>PR?tgt.clone().add(pairOff(yaw,j)).setY(TOP):tgt.clone().setY(TOP+j*0.5);
+  let cur=gs.map(g=>g.position.clone()); const PR=pair(ev.s)&&gs.length>1; const tp=(tgt,j,yaw)=>PR?tgt.clone().add(pairOff(yaw,j)).setY(TOP):tgt.clone().setY(TOP+j*0.5);
   const pts=ev.back?[ev.dest]:ev.path;
   for(let i=0;i<pts.length;i++){ const n=pts[i]; let tgt; if(n===99) tgt=NP[0].clone().add(new THREE.Vector3(0.9,0,0.9)); else tgt=NP[n].clone();
     const from=cur.map(v=>v.clone()); const dir=tgt.clone().sub(from[0]); const yaw=Math.atan2(dir.x,dir.z);
@@ -310,7 +312,7 @@ async function animMove(ev,pre){ // pre: 움직이기 전 각 말 자리(그림 
     if(ev.back){ sfx('step',0.6,0.55,0.01); await tween(1300,t=>{ const e=t*t*(3-2*t); gs.forEach((g,j)=>{ g.position.lerpVectors(from[j],tp(tgt,j,yaw+Math.PI),e); g.rotation.z=Math.sin(t*Math.PI*6)*0.08; }); }); gs.forEach(g=>g.rotation.z=0); gs.forEach(g=>{ g.rotation.y=yaw+Math.PI; }); }
     else { sfx('step',0.85,0.9+rnd()*0.25,0.01); await tween(330,t=>{ const e=t; gs.forEach((g,j)=>{ g.position.lerpVectors(from[j],tp(tgt,j,yaw),e); g.position.y+=Math.sin(t*Math.PI)*0.38; g.rotation.x=Math.sin(t*Math.PI)*0.18; }); }); gs.forEach(g=>g.rotation.x=0); }
     cur=gs.map(g=>g.position.clone()); }
-  if(TWO&&isMe(ev.s)&&ev.stacked&&!ev.home){ const gr=groupAt(ev.s,ev.dest), L=pieces[gr[0].s][gr[0].k]; const yw=gs[0].rotation.y; gr.forEach(p=>{ pieces[p.s][p.k].rotation.y=yw; }); const fr=gr.map(p=>pieces[p.s][p.k].position.clone()); await tween(260,t=>gr.forEach((p,j)=>{ pieces[p.s][p.k].position.lerpVectors(fr[j],NP[ev.dest].clone().add(pairOff(yw,j)).setY(TOP),t); })); }   // 합칠 때 옆으로 나란히
+  if(pair(ev.s)&&ev.stacked&&!ev.home){ const gr=groupAt(ev.s,ev.dest), L=pieces[gr[0].s][gr[0].k]; const yw=gs[0].rotation.y; gr.forEach(p=>{ pieces[p.s][p.k].rotation.y=yw; }); const fr=gr.map(p=>pieces[p.s][p.k].position.clone()); await tween(260,t=>gr.forEach((p,j)=>{ pieces[p.s][p.k].position.lerpVectors(fr[j],NP[ev.dest].clone().add(pairOff(yw,j)).setY(TOP),t); })); }   // 합칠 때 옆으로 나란히
   if(ev.home){ sfx('home',1); fx(T('home')); await tween(420,t=>gs.forEach(g=>{ g.position.y=TOP+t*1.6; g.scale.setScalar(1-t*0.9); })); gs.forEach(g=>{ g.visible=false; g.scale.setScalar(1); }); }
   if(ev.caught.length){ sfx('catch',1); fx(T('catch')); const cg=ev.caught.map(([s,k])=>pieces[s][k]);
     const from=cg.map(g=>g.position.clone()); const to=ev.caught.map(([s,k])=>seatWait(s,k));
@@ -378,7 +380,9 @@ async function turnMove(s,r){ const q=S.pl[s]; const o=options(s,r); if(!o.lengt
   return ev; }
 function nextSeat(s){ for(let i=1;i<=NS;i++){ const t=(s+i)%NS; if(!S.pl[t].rk) return t; } return -1; }
 function rankUp(s){ const q=S.pl[s]; if(q.rk||q.done<1) return; S.ranks.push(s); q.rk=S.ranks.length; if(isMe(s)&&!S.myT){ S.myT=Math.round(S.pl[s].tm/100); S.best=s; } }
-function isMe(s){ return MINE.indexOf(s)>=0; }   // 12-25 컴퓨터 대결: 내 띠+앞 띠 두 자리가 내 것(나→컴→나→컴)
+function isMe(s){ return MINE.indexOf(s)>=0; }
+let TM=[0,1,2,3];   // 12-27 편 — 같은 값 = 한 편(컴퓨터 대결 [0,1,0,3] · 사람끼리는 각자 [0,1,2,3])
+function mates(s){ return [0,1,2,3].filter(t=>TM[t]===TM[s]); } function pair(s){ return mates(s).length>1; }   // 12-25 컴퓨터 대결: 내 띠+앞 띠 두 자리가 내 것(나→컴→나→컴)
 function myBest(){ let b=MINE[0]; MINE.forEach(s=>{ const q=S.pl[s], o=S.pl[b]; if(q.rk&&(!o.rk||q.rk<o.rk)) b=s; }); return S.best!=null?S.best:b; }
 async function gameLoop(){
   S.cur=0; plPaint();
@@ -390,7 +394,7 @@ async function gameLoop(){
       const ev=await turnMove(s,r);
       if(ev&&ev.caught.length) extra=true;
       if(extra&&!q.rk){ msg(T('again'),900); }
-      rankUp(s); if(TWO&&isMe(s)) MINE.forEach(rankUp); plPaint();
+      rankUp(s); if(pair(s)) mates(s).forEach(rankUp); plPaint();
       if(q.rk) { extra=false; }
       if(MINE.every(m=>S.pl[m].rk)||S.ranks.length>=NS-1) S.over=true; }   /* 12-25 내 말이 모두 들어와야 끝 */
     if(S.over) break; S.cur=nextSeat(s); }
@@ -464,13 +468,20 @@ async function boot(){ resize();
   else { if(auto&&YEAR) startGame(); else startCard(); } }
 function startCard(){ const o=ov('<h2>'+T('title')+'</h2><label>'+T('yr')+'</label><div style="text-align:center"><input id="yy" type="number" inputmode="numeric" min="1900" max="2030" placeholder="1990" value="'+(YEAR||'')+'"></div><button class="b2" type="button" id="go">'+T('start')+'</button>');
   o.querySelector('#go').onclick=()=>{ const y=+o.querySelector('#yy').value; if(!(y>=1900&&y<=2100)) return; YEAR=y; try{ localStorage.setItem('mpv_yn_y',String(y)); }catch(e){} o.remove(); startGame(); }; }
-function startGame(cfg){ if(STARTED) return; STARTED=true; initSfx(); bgmOn();
+let MATE=-1, PICKING=false;
+/* 12-27 사장님 「내 짝 고르기」(컴퓨터 대결만, 사람끼리는 짝 없음) — 판마다 12지신 카드(내 띠는 흐리게·못 누름) · 지난번 짝이 미리 골라짐(처음엔 앞 해 띠) · 「선택」 한 번이면 시작 */
+function mateCard(mz,done){ let cur=-1; try{ cur=parseInt(localStorage.getItem('mpv_yn_mate'),10); }catch(e){} if(!(cur>=0&&cur<12)||cur===mz) cur=(mz+11)%12;
+  const o=ov('<p class="mt">'+T('mate')+'</p><div class="zg">'+ZK.map((k,i)=>'<button type="button" data-z="'+i+'"'+(i===mz?' disabled':'')+(i===cur?' class="on"':'')+'><img src="'+(ZI[i]||'')+'" alt=""><span>'+ZN(i)+(i===mz?' <small>('+T('myz')+')</small>':'')+'</span></button>').join('')+'</div><button class="x" type="button">'+T('sel')+'</button>'); o.classList.add('zp');
+  o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; o.querySelectorAll('[data-z]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cur=+b.dataset.z; });
+  o.querySelector('.x').onclick=()=>{ try{ localStorage.setItem('mpv_yn_mate',String(cur)); }catch(e){} o.remove(); done(cur); }; }
+function startGame(cfg){ if(cfg&&cfg.pvp) return startGame1(cfg); if(STARTED||PICKING) return; PICKING=true; mateCard(zodOf(YEAR||2000),m=>{ MATE=m; startGame1(); }); }
+function startGame1(cfg){ if(STARTED) return; STARTED=true; initSfx(); bgmOn();
   let zs, names=['','','',''], cpu=[0,1,0,1];
-  if(cfg&&cfg.pvp){ ME=cfg.me; MINE=[ME]; TWO=false; cpu=cfg.cpu; zs=cfg.zs; names=cfg.nm; cpu=cfg.cpu; rngS=cfg.seed; }
-  else { const mz=zodOf(YEAR||2000), pz=(mz+11)%12; const left=[...Array(12).keys()].filter(i=>i!==mz&&i!==pz); const pk=()=>left.splice(Math.floor(Math.random()*left.length),1)[0]; zs=[mz,pk(),pz,pk()]; ME=0; MINE=[0,2]; TWO=true; LASTME=0; }
-  if(TWO){ SCOL[0]='#1864ab'; SCOL[2]='#4dabf7'; }   // 12-25 내 두 자리 = 파랑 두 가지
+  if(cfg&&cfg.pvp){ ME=cfg.me; TM=[0,1,2,3]; MINE=[ME]; TWO=false; cpu=cfg.cpu; zs=cfg.zs; names=cfg.nm; cpu=cfg.cpu; rngS=cfg.seed; }
+  else { const mz=zodOf(YEAR||2000), pz=(MATE>=0&&MATE!==mz)?MATE:(mz+11)%12; const left=[...Array(12).keys()].filter(i=>i!==mz&&i!==pz); const pk=()=>left.splice(Math.floor(Math.random()*left.length),1)[0]; zs=[mz,pk(),pz,pk()]; ME=0; MINE=[0,2]; TWO=true; LASTME=0; TM=[0,1,0,3]; }
+  if(TWO&&!(cfg&&cfg.pvp)){ SCOL[0]='#1864ab'; SCOL[2]='#4dabf7'; }   // 12-25 내 두 자리 = 파랑 두 가지
   S=newState(zs,names,cpu); S.t0=performance.now();
-  for(let s=0;s<NS;s++){ pieces[s]=[]; for(let k=0;k<1;k++) pieces[s][k]=makePiece(zs[s],s); }
+  for(let s=0;s<NS;s++){ pieces[s]=[]; for(let k=0;k<1;k++) pieces[s][k]=makePiece(zs[s],s,zs.filter(z=>z===zs[s]).length>1); }
   layoutAll(); plPaint(); gameLoop().catch(e=>console.log('LOOP ERR '+(e&&e.stack||e))); }
 addEventListener('message',e=>{ const d=e.data||{};
   if(d.clLv!=null){ const v=$('cllv'); if(v) v.textContent=d.clLv; }
@@ -481,6 +492,6 @@ addEventListener('message',e=>{ const d=e.data||{};
 ['pointerdown','pointerup','pointermove'].forEach(k=>clbar.addEventListener(k,e=>e.stopPropagation()));
 addEventListener('pointerdown',()=>{ initSfx(); try{ if(AC&&AC.state==='suspended') AC.resume(); }catch(e){} if(STARTED&&!ENDED&&!MUTE&&BGM.paused) bgmOn(); },true);   // 폰: 첫 손길에 소리·음악 켬
 window.__ynState=()=>S;
-window.__ynT={pick:i=>{ if(!pickWait) return 0; const w=pickWait; pickWait=null; w.res(w.objs[Math.min(i,w.objs.length-1)].val); return 1; },wait:()=>pickWait?(choiceArrows.length?'sc':'pc'):(tb.classList.contains('on')?'thr':''),snd:()=>sndOk,ended:()=>ENDED,force:r=>{ TFORCE=r; },hold:v=>{ HOLD=!!v; },am:(s,r)=>{ const e=applyMove(s,S.pl[s].pcs[0],r); layoutAll(); return e?JSON.stringify({caught:e.caught,grp:e.gp.map(p=>p.s),dest:e.dest}):null; }};
+window.__ynT={go:c=>startGame(c),pick:i=>{ if(!pickWait) return 0; const w=pickWait; pickWait=null; w.res(w.objs[Math.min(i,w.objs.length-1)].val); return 1; },wait:()=>pickWait?(choiceArrows.length?'sc':'pc'):(tb.classList.contains('on')?'thr':''),snd:()=>sndOk,ended:()=>ENDED,force:r=>{ TFORCE=r; },hold:v=>{ HOLD=!!v; },am:(s,r)=>{ const e=applyMove(s,S.pl[s].pcs[0],r); layoutAll(); return e?JSON.stringify({caught:e.caught,grp:e.gp.map(p=>p.s),dest:e.dest}):null; }};
 boot();
 </script></body></html>
