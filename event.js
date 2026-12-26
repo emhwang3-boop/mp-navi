@@ -1908,7 +1908,7 @@ function sdStart(force,nq){ if(force&&!nq&&!(SD&&SD.me&&SD.me.done)&&!gmConf(L(S
 function sdWin(j){ fxSnd("end");   /* 12-03 다 맞춤 = 판 끝(10번) */
   setTimeout(function(){ fxSnd("coin"); },200); fxCoins(innerWidth/2,innerHeight*0.45,"up");
   var o=document.getElementById("evToast"); if(o) o.remove(); o=document.createElement("div"); o.id="evToast"; o.className="big"; o.style.zIndex="2147483007"; o.style.width="max-content"; o.style.maxWidth="88vw"; o.style.boxSizing="border-box";
-  var a=document.createElement("div"); a.textContent=L(SDT.ok);
+  var a=document.createElement("div"); a.style.fontSize="min(56px,8.5vw)"; a.textContent=L(SDT.ok);   /* 12-26 사장님: 영어 Complete! 끝 글자 잘림 → 폰 폭에 맞춰 줄임 */
   var b=document.createElement("div"); b.style.cssText="margin-top:8px;font-size:18px;color:#7a5a3a;font-weight:800"; b.textContent=L(TMX);
   var c=document.createElement("div"); c.style.cssText="font-size:44px;color:#1f6fd1;line-height:1.15"; c.textContent=elTxt(j&&j.el!=null?j.el:sdElapsed());
   o.appendChild(a); o.appendChild(b); o.appendChild(c);
