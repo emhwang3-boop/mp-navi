@@ -1098,8 +1098,8 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
   for(const l in MBI) MBI[l].title=MBI[l].name+' · '+((MB2I[l]||MB2I.en).n4); document.title=TT('title');
   pitM.forEach(m=>scene.remove(m)); pitM.length=0; HH.length=0; HB.length=0;   // 2편 얕은 구멍·둔덕 없음(평평한 흙바닥)
   P.vMin=-0.89; P.vMax=6.54;   // 투석기 당김 → 비거리: 47%(가장 약함) ≈ 0.6 m · 82%(검은 점) ≈ 2.4 m · 93%(점 위) ≈ 3.2 m
-  const TRI={cx:0,cz:-1.0,L:1.0,LW:0.022}; TRI.R=TRI.L/Math.sqrt(3);   // 분필 세모: 한 변 1 m(구슬 약 10개 길이) · 꼭짓점이 벽 쪽 · 금 굵기 2.2 cm
-  const TV=[[TRI.cx,TRI.cz-TRI.R],[TRI.cx+TRI.L/2,TRI.cz+TRI.R/2],[TRI.cx-TRI.L/2,TRI.cz+TRI.R/2]];
+  const TRI={cx:0,cz:-1.85,L:1.0,LW:0.022}; TRI.R=TRI.L/Math.sqrt(3);   // 분필 세모: 한 변 1 m(구슬 약 10개 길이) · 12-26b 꼭짓점이 나를 향함 · 반대쪽 한 변이 벽 쪽(벽에서 약 0.46 m) · 금 굵기 2.2 cm
+  const TV=[[TRI.cx,TRI.cz+TRI.R],[TRI.cx+TRI.L/2,TRI.cz-TRI.R/2],[TRI.cx-TRI.L/2,TRI.cz-TRI.R/2]];
   const PTS=n=>10*n+(n>=4?30:n===3?15:n===2?5:0), MAXS=60, SCMAX=600, BOUND4={x:2.6,zMax:1.9}, GOLD=0.9;   // 1개 10점 · 한 번에 2개 +5 · 3개 +15 · 4개 이상 +30 · 안전장치 60번
   let tool4='cat', myTool=(()=>{ try{ return localStorage.getItem('mb4_tool')==='glove'?'glove':'cat'; }catch(e){ return 'cat'; } })(), VJ=0;
   function setTool(t){ tool4=t==='glove'?'glove':'cat'; window.__t4=tool4; }
@@ -1121,7 +1121,7 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
     const m=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-3}));
     m.rotation.x=-Math.PI/2; m.position.set(TRI.cx,0.002,TRI.cz); m.receiveShadow=true; m.renderOrder=2; scene.add(m); window.__triM=m; }
   // ---- 판돈 5개(5명이 1개씩) ----
-  const POTC=[0xe0452e,0x3a64d8,[0xf2d21b,0x58b23a],[0xe0452e,0xf2a81b,0xf2e21b,0x4cb84a,0x3a64d8],[0x7a3cff,0xf2f2f2]], POTP=[[0,0.02],[-0.14,0.1],[0.14,0.1],[-0.075,-0.12],[0.075,-0.12]], pot=[];
+  const POTC=[0xe0452e,0x3a64d8,[0xf2d21b,0x58b23a],[0xe0452e,0xf2a81b,0xf2e21b,0x4cb84a,0x3a64d8],[0x7a3cff,0xf2f2f2]], POTP=[[0,-0.02],[-0.14,-0.1],[0.14,-0.1],[-0.075,0.12],[0.075,0.12]], pot=[];
   function potMake(){ POTP.forEach((q,i)=>{ const b=makeBall('glass',POTC[i]); b.cols=[].concat(POTC[i]); b.owner=-1; b._pot=1; b.p.set(TRI.cx+q[0],b.r,TRI.cz+q[1]); b.q.setFromEuler(new THREE.Euler(grnd()*6,grnd()*6,grnd()*6)); b.state='sleep'; addAO(b); addGlow(b); balls.push(b); pot.push(b); }); }
   const potLeft=()=>balls.filter(b=>b._pot&&b.state!=='off'&&b.state!=='collect').length;
   const S4={sc:[0,0,0,0,0],shots:0,again:0,nx:0,built:0};
@@ -1133,11 +1133,12 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
   hintSync=function(){ swEl.style.display='none'; if(tool4==='cat'&&VJ<0.01) O1.hintSync(); else hintEl.style.display='none'; };
   { const hd=document.getElementById('hud'); if(hd) hd.style.display='none'; }
   // ---- 도구 고르기 단추(내 차례, 던지기 전) ----
-  const tb=document.createElement('div'); tb.id='mb4tool'; tb.style.cssText='position:absolute;left:50%;top:'+(CL?54:50)+'px;transform:translateX(-50%);display:none;gap:8px;z-index:7';
-  tb.innerHTML=['cat','glove'].map(k=>'<button type="button" data-t4="'+k+'" style="min-width:86px;padding:8px 12px;border-radius:14px;border:2px solid #fff;font:900 15px system-ui,sans-serif;color:#fff;background:rgba(20,24,58,.72);cursor:pointer">'+T4(k)+'</button>').join('');
-  wrapEl.appendChild(tb); ['pointerdown','pointerup','pointermove'].forEach(k=>tb.addEventListener(k,e=>e.stopPropagation()));
+  // 12-26b 도구 고르기 = 화면 아래 양쪽 그림 단추(왼쪽 투석기 · 오른쪽 장갑, 실제 3D 모형을 찍은 그림) · 고른 쪽 파랑 테두리
+  const tb=document.createElement('div'); tb.id='mb4tool'; tb.style.cssText='position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 12px;pointer-events:none;z-index:7';
+  tb.innerHTML=['cat','glove'].map(k=>'<button type="button" data-t4="'+k+'" aria-label="'+T4(k)+'" title="'+T4(k)+'" style="pointer-events:auto;width:72px;height:72px;padding:4px;border-radius:18px;border:3px solid rgba(255,255,255,.85);background:rgba(20,24,58,.55);cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center"><img src="img/mb4_'+k+'.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none"></button>').join('');
+  wrapEl.appendChild(tb); ['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend'].forEach(k=>tb.addEventListener(k,e=>{ if(e.target!==tb) e.stopPropagation(); },{passive:true}));
   tb.querySelectorAll('[data-t4]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(!(G.on&&ME(G.turn)&&!G.aim&&S.phase==='idle'))return; myTool=b.dataset.t4; try{ localStorage.setItem('mb4_tool',myTool); }catch(er){} setTool(myTool); lvl=0; FP.clear(); hp=null; initSfx(); playSfx('rotate',0.6); });
-  function toolSync(){ const show=G.on&&!G.ended&&ME(G.turn)&&!G.aim&&S.phase==='idle'&&!G.judge; tb.style.display=show?'flex':'none'; if(show) tb.querySelectorAll('[data-t4]').forEach(b=>{ const on=b.dataset.t4===tool4; b.style.background=on?'#4B5AFD':'rgba(20,24,58,.72)'; b.style.borderColor=on?'#FFD43B':'#fff'; }); }
+  function toolSync(){ const show=G.on&&!G.ended&&ME(G.turn)&&!G.aim&&S.phase==='idle'&&!G.judge; tb.style.display=show?'flex':'none'; if(show) tb.querySelectorAll('[data-t4]').forEach(b=>{ const on=b.dataset.t4===tool4; b.style.borderColor=on?'#4B5AFD':'rgba(255,255,255,.85)'; b.style.background=on?'rgba(75,90,253,.55)':'rgba(20,24,58,.55)'; b.style.boxShadow=on?'0 0 0 3px #4B5AFD':'none'; }); }
   { const s0=sync; sync=function(){ const pf=S.pullF, a=G.aim, cat=tool4==='cat'; if(cat&&a) G.aim=null; s0(); G.aim=a; if(cat){ handRoot.visible=false; S.pullF=pf; } if(VJ>0.3) handRoot.visible=false; toolSync(); }; }   // 투석기 차례엔 장갑 숨김 · 2편 손이 당김 값을 0으로 덮지 않게
   // ---- 컴퓨터 선수: 세모 안 구슬 하나를 노림(투석기·장갑 반반) — 사람 같은 오차 ----
   function catRange(f,h){ const v=Math.max(0.6,P.vMin+(P.vMax-P.vMin)*f), vx=v*Math.cos(P.launchAng), vy=v*Math.sin(P.launchAng); return vx*(vy+Math.sqrt(vy*vy+2*P.g*Math.max(0,h)))/P.g; }
@@ -1175,9 +1176,10 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
         if(b.state==='collect'&&G.jt>=ts+JT.each){ b.state='off'; if(!b._ret) panelAdd(G.judge.who,b); } });
       if(G.jt>=G.T) mbAdv(); } };
   // ---- 판정 장면: 하늘로 올라가 세모를 똑바로 내려다봄 → 금 넘은 구슬 금빛 → 친 사람 칸으로 ----
+  const VOFF4=0.035;   // 12-26b 도구(투석기·장갑)가 화면 아래쪽에 보이게 그림 전체를 화면 높이 3.5% 아래로
   const TOP4={p:V(TRI.cx,4.3,TRI.cz+0.02),l:V(TRI.cx,0,TRI.cz)};
   judgeSync=function(){ const J=G.judge; let k=0; if(J&&S.phase==='done'){ const t=G.jt; k=t<JT.up?sm(t/JT.up):(t>G.T-JT.back?sm((G.T-t)/JT.back):1); }
-    VJ=k; camera.position.copy(CAMH.p).lerp(TOP4.p,k); camera.up.set(0,1,0).lerp(V(0,0,-1),k).normalize(); camera.lookAt(CAMH.l.clone().lerp(TOP4.l,k)); camera.setViewOffset(W,H,0,0,W,H); rampSync();
+    VJ=k; camera.position.copy(CAMH.p).lerp(TOP4.p,k); camera.up.set(0,1,0).lerp(V(0,0,-1),k).normalize(); camera.lookAt(CAMH.l.clone().lerp(TOP4.l,k)); camera.setViewOffset(W,H,0,-H*VOFF4*(1-k),W,H); rampSync();
     if(!J||S.phase!=='done'){ bigEl.style.opacity=0; return; }
     const t=G.jt, t0=JT.up; bigEl.textContent=G.log; bigEl.style.color=ME(J.who)?'#ff8a1a':'#fff'; bigEl.style.opacity=String(t>=t0&&t<G.T-JT.back*0.5?Math.min(1,(t-t0)/0.2):0);
     for(const b of G.taken){ if(b.state==='collect'||b.state==='off') continue; const on=t>=t0*0.8; b.glow.visible=on; if(on){ b.glow.position.copy(b.p); b.glow.scale.setScalar(b.r*4.4); b.glow.material.opacity=0.75+0.25*Math.sin(performance.now()/110); } }   // 금빛 표시
@@ -1215,6 +1217,7 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
     cat:(pull,yaw)=>{ if(!(G.on&&ME(G.turn)&&!G.aim&&S.phase==='idle')) return 0; setTool('cat'); setPull(pull,yaw); release(); return 1; },
     glove:(a,sp)=>{ if(!(G.on&&ME(G.turn)&&!G.aim&&S.phase==='idle')) return 0; setTool('glove'); roll2(V(Math.sin(a),0,-Math.cos(a)),sp); return 1; },
     aimCat:j=>{ const tg=balls.filter(b=>b._pot&&b.state!=='off'); return aimCat(tg[j%tg.length],0); }, aimGlove:j=>{ const tg=balls.filter(b=>b._pot&&b.state!=='off'); const a=aimGlove(tg[j%tg.length],0); return {a:Math.atan2(a.dir.x,-a.dir.z),sp:a.sp}; },
+    obj:()=>({ramp,hand:handRoot}),
     put:(j,x,z)=>{ const tg=balls.filter(b=>b._pot&&b.state!=='off'); const b=tg[j]; b.p.set(x,b.r,z); b.state='sleep'; return 1; }, out:j=>{ const tg=balls.filter(b=>b._pot&&b.state!=='off'); return fullyOut(tg[j]); }};   // 시험용
   }
   window.mb2={roll:(dx,dz,sp)=>{ if(ME(G.turn)&&S.phase==='idle'&&!G.aim){ swUsed=true; roll2(V(dx,0,dz),sp); return 1; } return 0; },state:()=>({turn:G.turn,round:G.round,phase:S.phase,ended:!!G.ended,rows:rows.map(R=>R.n),ev:G.events})};   // 시험용
