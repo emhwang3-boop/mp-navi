@@ -1003,8 +1003,8 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
   const XM=z=>1.5+(0.5-z)*0.25;   /* 12-26 넓힌 판: 앞 ±1.6 · 뒤 ±2.4 */ const FW=0.34;   /* 12-25 사장님: 오른쪽 깃발 천이 안 잘리게 */
   function inField(x,z,m){ return z<0.2&&z>-3.2&&Math.abs(x)<XM(z)-m; }
   function course(){ for(let at=0;at<800;at++){   // 12-25 사장님: 판 전체(좌우·앞뒤)에 흩어 놓고, 순서는 지그재그 무작위 — 가는 길에 다른 구멍이 걸리게
-      const P7=[]; for(const sd of [-1,1]){ const z=-2.7-r3()*0.45; P7.push({x:sd*(XM(z)-0.2-r3()*0.2)-(sd>0?FW:0),z,s:r3()*9}); }   // 12-25 사장님: 벽 쪽 왼쪽·오른쪽 끝 구석에 하나씩
-      for(let tr=0;tr<900&&P7.length<NH;tr++){ const z=0.15-r3()*3.3, x=(r3()*2-1)*(XM(z)-0.16); if(x>XM(z)-0.16-FW) continue; if(Math.abs(x)<0.6&&z<-0.45&&z>-2.2) continue;   // 가운데는 비움
+      const P7=[];   /* 12-27 사장님: 구석 2개 고정 없앰 — 9개 모두 판 전체에 무작위 */   // 12-25 사장님: 벽 쪽 왼쪽·오른쪽 끝 구석에 하나씩
+      for(let tr=0;tr<900&&P7.length<NH;tr++){ const z=0.15-r3()*3.3, x=(r3()*2-1)*(XM(z)-0.16); if(x>XM(z)-0.16-FW) continue;   /* 12-27 가운데 비우기 없앰 */
         if(Math.hypot(x-TEE.x,z-TEE.z)<0.6||P7.some(h=>Math.hypot(h.x-x,h.z-z)<0.85))   /* 12-26 구멍 사이 0.55→0.85m */ continue; P7.push({x,z,s:r3()*9}); }
       if(P7.length<NH) continue; const xs=P7.map(h=>h.x), zs=P7.map(h=>h.z); if(Math.max(...xs)-Math.min(...xs)<2.2||Math.max(...zs)-Math.min(...zs)<2.4) continue;
       const H=[], left=P7.slice(); let px=TEE.x, pz=TEE.z, side=r3()<0.5?1:-1, cross=0;
