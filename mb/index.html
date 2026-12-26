@@ -452,7 +452,7 @@ function release(){ S.phase='fire'; S.t=0; S.ev={}; }
 const KIDS=[{n:'선수A',c:0xe0452e},{n:'선수B',c:0x3a64d8},{n:'선수C',c:[0xf2d21b,0x58b23a]},{n:'선수D',c:[0xe0452e,0xf2a81b,0xf2e21b,0x4cb84a,0x3a64d8]}];
 if(MYS.length===3){ KIDS[1].n='선수A'; KIDS[3].n='선수B'; }
 const KID_SKILL={aim:0.56,pull:0.05,yaw:0.03};   // 선수들은 유리구슬(가벼워 더 멀리 감)에 맞춰 약 3할로 당김   // 사람 같은 오차(표준편차): 당김 비율·방향(rad)
-let gSeed=+((location.hash.match(/seed=(\d+)/)||[])[1]||12345); const grnd=()=>((gSeed=(gSeed*16807)%2147483647)/2147483647);
+let gSeed=+((location.hash.match(/seed=(\d+)/)||[])[1]||(1+Math.floor(Math.random()*2147483645)));   /* 12-27 사장님: 컴퓨터 대결은 판마다 다르게 — 사람끼리는 방장 seed 그대로 */ const grnd=()=>((gSeed=(gSeed*16807)%2147483647)/2147483647);
 const gauss=()=>{const u=grnd()||1e-9,v=grnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);};
 const G={on:false,turn:0,wait:0,score:[0,0,0,0,0],aim:null,collectT:0,taken:[],chalkOn:false,log:'',me:null};
 const turnEl=document.createElement('div'); turnEl.style.cssText='position:absolute;left:8px;top:24px;font:12px sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none'; document.getElementById('wrap').appendChild(turnEl);
