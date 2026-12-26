@@ -80,7 +80,7 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.getElementById('wrap').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xd8cfc0);
-scene.fog=new THREE.Fog(0xd8cfc0,9,18);
+scene.fog=new THREE.Fog(0xd8cfc0,11,36);
 const camera=new THREE.PerspectiveCamera(27,W/H,0.01,30);
 function fitCam(){ const a=W/H, a0=412/732; camera.aspect=a; camera.fov=a<a0?2*Math.atan(Math.tan(13.5*Math.PI/180)*a0/a)*180/Math.PI:27; camera.updateProjectionMatrix(); } fitCam();
 if(CL){ document.getElementById('wrap').style.cssText='position:relative;width:100%;height:100%;overflow:hidden';
