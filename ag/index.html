@@ -97,7 +97,12 @@ vid.addEventListener("ended",endIntro);(function vcut(){try{if(introOn&&vid.curr
 function tLeft(){return tl0?Math.max(0,TLIM-(Date.now()-tl0)/1000):TLIM;}
 function upd(){var r=Math.ceil(tLeft()),done=isl?isl.filter(function(s){return s.res;}).length:0;document.getElementById("info").textContent=tr("sc",{p:score})+" · "+tr("isl",{n:done,m:L?L.n:0});}   /* 12-12 제한 시간 없앰 */
 setInterval(function(){if(!over){upd();}},250);
-function finish(all){if(over)return;over=1;state="end";engOff();var b=0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
+var agAsk=0;function finish(all){if(over||state=="ask")return;
+ if(!agAsk&&PZ.on&&!PZ.used){var ix=-1;for(var q=0;q<isl.length;q++)if(isl[q].res=="miss"){ix=q;break;}   /* 12-27 판 끝에 놓친 섬이 있으면 한 번만 「광고 보고 놓친 섬부터 다시」 — 맨 앞 놓친 섬부터, 점수는 그 섬 직전으로 */
+  if(ix>=0){agAsk=1;var s0=isl[ix];state="ask";engOff();AR=0;dragX=null;
+   pzOffer(function(){if(typeof s0.sc0=="number")score=s0.sc0;streak=0;for(var j=ix;j<isl.length;j++){isl[j].res=null;isl[j].pts=0;isl[j].dropped=0;isl[j].onShip=0;}crates=crates.filter(function(k){return isl.indexOf(k.s)<ix;});ci=ix;P=Math.min(P,s0.y-L.lead-L.v*3);RES=null;state="fly";engOn();upd();},
+    function(){state="fly";finish(all);},7000);return;}}
+ if(over)return;over=1;state="end";engOff();var b=0;if(b>0){score+=b;pop(tr("bonus",{p:b}),"#FFE14D",SCX,SCY-WR*0.3);}upd();
  try{parent.postMessage(PZ.used?{agEnd:1,sc:score,lv:lv,cont:1}:{agEnd:1,sc:score,lv:lv},"*")}catch(e){}ding();document.getElementById("msg").textContent=tr("end",{p:score});}
 addEventListener("message",function(e){var d=e.data||{};if(d.aggo){start();return;}});
 // 소리
@@ -146,7 +151,8 @@ function land(k){var s=k.s,c=k.c,dx=c.x-tgtX(s),dy=c.y-s.y,d=Math.hypot(dx,dy),p
   whisper(Math.abs(dy)>=Math.abs(dx)?tr(dy>0?"wl":"we"):tr(dx>0?"wL":"wR"));agMiss(s);}
  upd();}
 /* 12-21 놓친 섬에서 광고 보고 이어하기 — 그 섬 앞으로 비행기를 되돌려 그 섬부터 다시(점수·앞 섬 기록 그대로, 바람·훼방꾼 그대로) · 뒤 섬이 이미 판정됐으면 안 띄움 */
-function agMiss(s){if(!PZ.on||PZ.used||over||state!="fly")return;var ix=isl.indexOf(s);if(ix<0)return;for(var i=ix+1;i<isl.length;i++)if(isl[i].res)return;
+function agMiss(s){s.sc0=score;return;   /* 12-27 사장님 「나로 하자」 — 놓친 즉시 묻지 않고 판 끝에 한 번만(agEnd2) · 여기선 그 섬 직전 점수만 적어 둠 */
+ if(!PZ.on||PZ.used||over||state!="fly")return;var ix=isl.indexOf(s);if(ix<0)return;for(var i=ix+1;i<isl.length;i++)if(isl[i].res)return;
  state="ask";engOff();AR=0;dragX=null;
  pzOffer(function(){for(var j=ix;j<isl.length;j++){isl[j].res=null;isl[j].pts=0;isl[j].dropped=0;isl[j].onShip=0;}crates=crates.filter(function(k){return isl.indexOf(k.s)<ix;});ci=ix;P=Math.min(P,s.y-L.lead-L.v*3);RES=null;state="fly";engOn();upd();},
   function(){if(state=="ask"){state="fly";engOn();}},7000);}
