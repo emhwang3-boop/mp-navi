@@ -217,11 +217,16 @@ cv.addEventListener('pointerdown',e=>{if(!started||!G)return;e.preventDefault();
  const b=byCell(p);if(b){if(b!=='board')byUse(b);return;}
  if(inR(p,fbR())){buyFuel();return;}
  {const r=gearR();if(inR(p,{x:r.x-8,y:r.y-8,w:r.w+16,h:r.h+16})){setGear(p.x<r.x+r.w/2?'R':'D');return;}}
- if(inR(p,arR(-1))){PL=e.pointerId;cap(e);return;}if(inR(p,arR(1))){PR=e.pointerId;cap(e);return;}
- if(inR(p,brkR())){PB=e.pointerId;INP.brk=1;cap(e);return;}
- if(inR(p,gasR())){PG=e.pointerId;INP.gas=1;cap(e);return;}
+ {const k=ctlAt(p);if(k){ctlSet(e.pointerId,k);cap(e);return;}}   /* 12-27 사장님 「좌우·엑셀 더 예민하게, 가끔 반응 안 함」 — 넓힌 영역으로 판정 */
 
  tapWorld(p);});
+function padR(r,px,py){return{x:r.x-px,y:r.y-py,w:r.w+2*px,h:r.h+2*py};}
+function ctlAt(p){const a=H*0.02,b=H*0.05;   /* 그림보다 좌우 a·위 b 넓게(두 화살표 사이 틈은 반씩 나눔) — 브레이크는 그대로 */
+ if(inR(p,padR(arR(-1),a,b)))return 'L';if(inR(p,padR(arR(1),a,b)))return 'R';if(inR(p,brkR()))return 'B';if(inR(p,padR(gasR(),H*0.04,b)))return 'G';return null;}
+function ctlOff(id){if(id===PB){PB=null;INP.brk=0;}if(id===PG){PG=null;INP.gas=0;}if(id===PL)PL=null;if(id===PR)PR=null;}
+function ctlSet(id,k){ctlOff(id);if(k==='L')PL=id;else if(k==='R')PR=id;else if(k==='B'){PB=id;INP.brk=1;}else if(k==='G'){PG=id;INP.gas=1;}}
+/* 12-27 누른 채 손가락이 옆 단추로 미끄러지면 그 단추로 바꿈(좌↔우, 엑셀 위로 들어옴) */
+cv.addEventListener('pointermove',e=>{if(!started||!G)return;const id=e.pointerId;if(id!==PL&&id!==PR&&id!==PG&&id!==PB)return;const k=ctlAt({x:e.clientX,y:e.clientY});if(!k)return;const cur=id===PL?'L':id===PR?'R':id===PG?'G':'B';if(k!==cur)ctlSet(id,k);});
 function upP(e){if(e.pointerId===PB){PB=null;INP.brk=0;}if(e.pointerId===PG){PG=null;INP.gas=0;}if(e.pointerId===PL)PL=null;if(e.pointerId===PR)PR=null;}
 cv.addEventListener('pointerup',upP);cv.addEventListener('pointercancel',upP);
 function cap(e){try{cv.setPointerCapture(e.pointerId);}catch(er){}}
@@ -264,7 +269,7 @@ function hpStep(dt,h){if(G.air)return false;
 const inGorge=()=>G.z>CANZ0&&G.z<UPZ+SEG*6;   /* 협곡~굴다리 */
 function respawn(back){G.lp=0;G.tq=null;G.tbRo=0;G.tbCd=0;G.lpF=1;const inC=inGorge();   /* 12-20 사장님 「협곡 근처(협곡~굴다리)에서 실패하면 터널 입구(내리막 꼭대기)부터」 */G.z=G.hpR?(HP0-35)*SEG:G.clfR?(CLF0-14)*SEG:G.bmpR?(BUMPI-25)*SEG:inC?DOWN0*SEG:G.pudR?G.pudR-5000:Math.max(SEG*3,G.z-back);G.bmpR=0;G.pudR=0;G.clfR=0;G.hpR=0;G.hpSl=0;GRV.length=0;   /* 낭떠러지 실패는 낭떠러지 길 입구 앞에서 멈춘 채 · 웅덩이 전복은 웅덩이 5000 앞에서 */G.lz=null;G.px=0;G.v=0;   /* 12-20 사장님 「자동으로 다시 시작한다, 수동으로 다시 시작해야」 — 내리막 꼭대기에서 멈춰 기다렸다가 가속 페달로 출발 */G.cy=roadY(G.z);G.cvy=0;G.air=0;G.inv=1.2;G.phase='drive';G.gear='D';G.gBl=0;G.rollA=0;G.jS=0;G.rkP=0;G.rkF=0;G.rkT=0;G.hang=0;G.rkPop=null;G.wT=0;G.rT=0;G.mud=0;G.inv=inC?3:1.5;}
 function step(dt){G.time+=dt;
- let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=0;{const tg=((PR!=null||KEY.ArrowRight)?1:0)-((PL!=null||KEY.ArrowLeft)?1:0);WH.a+=(tg-WH.a)*(1-Math.exp(-dt/0.12));steer=WH.a;}   /* 12-19 핸들: 끝까지 140px, 0.12초 부드럽게 따라감 */
+ let gas=INP.gas||KEY.ArrowUp?1:0,brk=INP.brk||KEY.ArrowDown?1:0,steer=0;{const tg=((PR!=null||KEY.ArrowRight)?1:0)-((PL!=null||KEY.ArrowLeft)?1:0);WH.a+=(tg-WH.a)*(1-Math.exp(-dt/0.06));steer=WH.a;}   /* 12-19 핸들: 끝까지 140px, 0.12초 부드럽게 따라감 */
  const seg=segAt(G.z),sp=G.v/VMAX;
  if(AUTO&&G.phase==='drive'){let cm=0;for(let j=0;j<70;j++){const q=segAt(G.z+j*SEG);cm=Math.max(cm,Math.abs(q.curve));}const vt=VMAX*Math.min(1,0.8/Math.max(0.01,cm*CENT));
   steer=clamp(sp*seg.curve*CENT-(G.px-((seg.hp||0)>0.15?(+Q.get('hpx')||1.0)*(G.lpF||1):0))*2.2,-1,1);gas=G.v<vt?1:0;brk=G.v>vt+20?1:0;if(G.z>STOPZ-9000&&G.z<STOPZ){gas=G.v<70?1:0;brk=G.v>100?1:0;}if(!VINE.cut&&VINE.z-G.z<2500&&VINE.z-G.z>0)byUse('mach');if(G.z>BUMPZ-6000&&G.z<BUMPZ){gas=G.v<200?1:0;brk=G.v>215?1:0;}if(segAt(G.z).tb&&G.tq!=null){const m=TBM.find(q=>q*SEG-G.z>-TBML*SEG&&q*SEG-G.z<70*SEG),lp=TBA==='loop'&&G.z>(TBM[0]+TBML)*SEG&&Math.abs(G.tqT||0)<6.6;const tg=TBA==='mid'?0:typeof TBA==='number'?TBA:(m!=null?1.25:0.3);steer=lp?1:clamp((tg-G.tq)*2.5,-1,1);}WH.a=steer;}
