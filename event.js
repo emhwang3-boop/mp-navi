@@ -164,7 +164,7 @@ function pfOpen(){ var s0=lsess(); if(!s0) return;
     LV.forEach(function(l){ if(lv>=l) md=l; }); [30,60,99].forEach(function(l){ if(tp.indexOf(l)>=0||lv>=l) tb=l; });   /* 기본 그림 = 지금 레벨 메달 · 트로피 = 가장 높은 것 하나를 사진 앞에 */
     h+='<button type="button" class="pfx" aria-label="'+esc(L(PF.x))+'"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="#4a4a58" stroke-width="1.4" stroke-linecap="round"/></svg></button>';
     h+='<div class="pfhd">'+(tb?'<img class="pftr" src="'+pfImg("t"+tb)+'" alt="">':'')+'<button type="button" class="pfav" aria-label="'+esc(L(PF.ph))+'"><span'+(!me.photo&&md?' class="md"':'')+'>'+(me.photo?'<img class="pfpi" src="'+esc(H+me.photo)+'" alt="">':md?'<img class="pfmd" src="'+pfImg("pm"+md)+'" alt="">':pzIc("user").replace('class="pzic"','class="pfdf"'))+'</span><i class="pfcam"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>'
-      +'<div class="pfid"><small>'+esc(L(PF.id))+'</small><b>'+esc(me.email||me.name||"")+'</b>'+(me.photo?'<button type="button" class="pfdel">'+esc(L(PF.df))+'</button>':'')+'</div></div><input type="file" accept="image/*" hidden>';
+      +'<div class="pfid"><small>'+esc(L(PF.id))+'</small><b>'+(function(e){ var i=e.indexOf("@"); return i>0?esc(e.slice(0,i))+'<br>'+esc(e.slice(i)):esc(e); })(me.email||me.name||"")+'</b>'+(me.photo?'<button type="button" class="pfdel">'+esc(L(PF.df))+'</button>':'')+'</div></div><input type="file" accept="image/*" hidden>';
     h+='<h4>'+esc(L(PF.rec))+'</h4>';
     if(!G) h+='<p class="pfno">…</p>'; else if(!G.length) h+='<p class="pfno">'+esc(L(PF.none))+'</p>';
     else { G=G.slice().sort(function(a,b){ var ra=a.rk||1e9, rb=b.rk||1e9; if(ra!==rb) return ra-rb; return (a.rk&&a.n?a.rk/a.n:1)-(b.rk&&b.n?b.rk/b.n:1); });   /* 순위 좋은 순 · 3줄만 보이고 나머지는 칸 안에서 넘김 */
@@ -175,6 +175,7 @@ function pfOpen(){ var s0=lsess(); if(!s0) return;
     box.innerHTML=h;
     box.querySelector(".pfx").onclick=function(){ sh.remove(); };
     var dl=box.querySelector(".pfdel"); if(dl) dl.onclick=function(){ dl.disabled=true; post("/npg/me/photo",{sess:lsess(),img:""}).then(function(j){ if(j&&j.ok){ m=Object.assign({},m,{photo:""}); PF_ME.m=m; if(ACME.m) ACME.m.photo=""; paint(); } else { dl.disabled=false; alert(L(PF.er)); } }).catch(function(){ dl.disabled=false; alert(L(PF.er)); }); };
+    (function(){ var eb=box.querySelector(".pfid b"); if(!eb) return; var fs=15.5; eb.style.textOverflow="clip"; while(eb.scrollWidth>eb.clientWidth+1&&fs>9){ fs-=.5; eb.style.fontSize=fs+"px"; } eb.style.textOverflow=""; })();
     var fi=box.querySelector('input[type=file]'); box.querySelector(".pfav").onclick=function(){ fi.click(); };
     fi.onchange=function(){ var f=fi.files&&fi.files[0]; if(f) pfPick(f,function(ph){ m=Object.assign({},m,{photo:ph}); PF_ME.m=m; if(ACME.m) ACME.m.photo=ph; paint(); }); }; };
   paint();
