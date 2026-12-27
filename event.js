@@ -218,9 +218,9 @@ function ptToast(p){ ptCss(); var t=document.getElementById("ptToast"); if(!t){ 
 function ptGot(p){ if(!GM||!p||!(p.a>0)||!lsess()) return; ptMerge(p); ptToast(p); ptDotPaint(); try{ acPaint(); }catch(e){} if(p.nwg&&p.nwg.length) ptFxAdd(p.nwg); }
 /* ④ 처음 로그인 때 한 번 안내 (계정마다 — 허브 wel, 기기에도 적어 둠) */
 var PTWEL=0;
-function ptWelcome(){ var m=ACME.m, s=lsess(); if(!GM||!m||!s||m.wel||PTWEL||PTFX.length||PTFXON||!ptHome()||document.getElementById("evSheet")||document.getElementById("evMenu")) return; var wk="mpv_pt_wel_"+String(s).slice(3,19); if(ls(wk)==="1") return;
-  PTWEL=1; ls(wk,"1"); m.wel=1; post("/npg/me/seen",{sess:s,wel:1}).catch(function(){}); ptCss();
-  var sh=sheet('<div class="ptimg"><img src="'+pfImg("lv30")+'" alt=""><img src="'+pfImg("z0")+'" alt="" style="border-radius:12px"><img src="'+pfImg("t30")+'" alt=""></div><h3>'+esc(L(PTT.wt))+'</h3><p>'+esc(L(PTT.wb))+'</p><button type="button" class="y">'+esc(L(PTT.go))+'</button><button type="button" class="n">'+esc(L(PF.x))+'</button>');
+function ptWelcome(){ var m=ACME.m, s=lsess(); if(!GM||!m||!s||PTWEL||PTFX.length||PTFXON||!ptHome()||document.getElementById("evSheet")||document.getElementById("evMenu")) return; /* 12-27 사장님 「가로 해줘」 — 앱 켤 때마다(페이지 한 번 열릴 때 한 번) */
+  PTWEL=1; ptCss();
+  var sh=sheet('<div class="ptimg"><img src="'+pfImg("lv30")+'" alt=""><img src="'+pfImg("z0")+'" alt="" style="border-radius:12px"><img src="'+pfImg("t99")+'" alt="" style="transform:scale(1.22);transform-origin:50% 60%"></div><h3>'+esc(L(PTT.wt))+'</h3><p>'+esc(L(PTT.wb))+'</p><button type="button" class="y">'+esc(L(PTT.go))+'</button><button type="button" class="n">'+esc(L(PF.x))+'</button>');
   sh.firstChild.className="ptw"; sh.querySelector("button.y").onclick=function(){ sh.remove(); pfOpen(); }; sh.querySelector("button.n").onclick=function(){ sh.remove(); }; }
 function ptMeIn(m){ if(!GM||!m) return; ptDotPaint(); if(m.nw&&m.nw.length) ptFxAdd(m.nw); setTimeout(ptWelcome,600); }
 var PF_ME={s:"",m:null};
