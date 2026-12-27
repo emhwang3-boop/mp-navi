@@ -1129,6 +1129,10 @@ if(MB_MODE>=2){ CAMH.p.z+=0.45; CAMH.p.y+=0.12;   // 12-24 장갑 손이 보이�
   function potRand(){   // 12-27 사장님 「판마다 위치를 외우겠다 · 다양하게 랜덤하게」 — 매 판 새로 뽑음 · 금에서 0.11 m 안쪽 · 구슬 사이 0.22 m 이상(몰리지 않게)
     const V=[[0,TRI.L/Math.sqrt(3)],[TRI.L/2,-TRI.L/(2*Math.sqrt(3))],[-TRI.L/2,-TRI.L/(2*Math.sqrt(3))]], ri=TRI.L/(2*Math.sqrt(3));
     const edge=(x,z)=>{ let m=1e9; for(let i=0;i<3;i++){ const a=V[i],b=V[(i+1)%3],ex=b[0]-a[0],ez=b[1]-a[1],l=Math.hypot(ex,ez); m=Math.min(m,((x-a[0])*ez-(z-a[1])*ex)/l); } return m; };
+    if(grnd()<1/3) for(let tryC=0;tryC<80;tryC++){   // 12-27 사장님 「구슬을 서로 밀착시켜 뭉쳐놔 — 정면을 때리면 방벽에 밀려 세모 안에 갇힘」 · 세 판에 한 번꼴 · 뭉치 모양·자리 무작위
+      const D=0.1065, out=[[0,0]]; for(let k=0;k<300&&out.length<5;k++){ const o=out[Math.floor(grnd()*out.length)], a=grnd()*6.2832, x=o[0]+Math.cos(a)*D, z=o[1]+Math.sin(a)*D; if(out.some(q=>Math.hypot(q[0]-x,q[1]-z)<D-0.0005)) continue; out.push([x,z]); }
+      if(out.length<5) continue; const mx=out.reduce((t,q)=>t+q[0],0)/5, mz=out.reduce((t,q)=>t+q[1],0)/5, cx=(grnd()*2-1)*0.3, cz=-ri*0.6+grnd()*(TRI.L/Math.sqrt(3)*0.7);
+      const P5=out.map(q=>[q[0]-mx+cx,q[1]-mz+cz]); if(P5.every(q=>edge(q[0],q[1])>=0.11)) return P5; }
     for(let tryAll=0;tryAll<60;tryAll++){ const out=[]; for(let k=0;k<400&&out.length<5;k++){ const x=(grnd()*2-1)*0.5, z=-ri+grnd()*(TRI.L/Math.sqrt(3)+ri); if(edge(x,z)<0.11) continue; if(out.some(q=>Math.hypot(q[0]-x,q[1]-z)<0.22)) continue; out.push([x,z]); } if(out.length===5) return out; }
     return POTL[0]; }
   function potMake(r){ const POTP=potRand(); POTP.forEach((q,i)=>{ const b=makeBall('glass',POTC[i]); b.cols=[].concat(POTC[i]); b.owner=-1; b._pot=1; b.p.set(TRI.cx+q[0],b.r,TRI.cz+q[1]); b.q.setFromEuler(new THREE.Euler(grnd()*6,grnd()*6,grnd()*6)); b.state='sleep'; addAO(b); addGlow(b); balls.push(b); pot.push(b); }); }
