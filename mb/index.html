@@ -619,7 +619,7 @@ const LL=o=>o[LANG]||o.en;
 function ldImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
 function shDraw(title,sc,tile){ return Promise.all([ldImg(tile),ldImg('img/badge_appstore.svg'),ldImg('img/badge_gplay.png')]).then(([isle,bA,bG])=>{
   const S=1080, c=document.createElement('canvas'); c.width=S; c.height=S; const x=c.getContext('2d'), F='"Playfair Display",serif';
-  const brand=LANG==='ko'?'머니퍼즐: 월드퀴즈':'Money Puzzle: World Quiz', beat=LL(SHT.beat), url='sponsored by viphola.com';
+  const brand=(/PZiOS/.test(navigator.userAgent)||(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'))?(LANG==='ko'?'머니퍼즐: 월드퀴즈':'Money Puzzle: World Quiz'):(({ko:'머니퍼즐 월드게임',ja:'マネーパズル ワールドゲーム',zhs:'金钱谜题 世界游戏',zht:'金錢謎題 世界遊戲'})[LANG]||'MoneyPuzzle WorldGames'),   /* 12-28 새 이름, 아이폰 앱은 1.0.7 까지 옛 이름 */ beat=LL(SHT.beat), url='sponsored by viphola.com';
   x.fillStyle='#ffffff'; x.fillRect(0,0,S,S);
   if(isle){ const ih=430, iw=isle.width*ih/isle.height; x.drawImage(isle,S-iw-40,S-ih-50,iw,ih); }
   const fit=(t,max,size,w)=>{ x.font=w+' '+size+'px '+F; while(x.measureText(t).width>max&&size>28){ size-=4; x.font=w+' '+size+'px '+F; } };
