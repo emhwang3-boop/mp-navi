@@ -1663,6 +1663,10 @@ var PZT_SEL="button,.nbx,.kbc,.sc,.op,[data-ev],[data-nb],[data-kb],[data-tab],[
     var done=function(){ document.removeEventListener("pointerup",done,true); document.removeEventListener("pointercancel",done,true); setTimeout(function(){ t.classList.remove("pzp"); },80); }; document.addEventListener("pointerup",done,true); document.addEventListener("pointercancel",done,true); },true);
   document.addEventListener("click",function(e){ if(!MODE) return; var t=e.target; if(!t||!t.closest||t.closest(PZT_IN+",button,a,input,select,label")) return; pzBuzz("tap"); pzTick("maptap"); },true);   /* 지도 게임(보물상자·세계 보물상자·머니퍼즐) 중 지도를 누름 — 끌어 옮기기는 click 이 아니라 진동 없음 */
 })();
+/* 12-29 아이폰 1.0.6: 광고(전면·보상형)가 끝나면 앱이 pzsound 를 보낸다 — 멈춘 소리 장치를 닫고 다음 소리 때 새로 만든다(게임 창 안 것도) */
+function pzSndReset(){ try{ if(FXA){ try{ FXA.close(); }catch(e){} } FXA=null; PZSB={}; PZVB={}; PZVO=[]; try{ pzSfxWarm.d=0; pzUnlock.ok=0; }catch(e){} }catch(e){}
+  try{ [].forEach.call(document.querySelectorAll("iframe"),function(f){ try{ var w=f.contentWindow; (w.__pzACs||[]).forEach(function(a){ try{ if(a.state!=="running") a.resume(); }catch(e){} }); w.dispatchEvent(new Event("pzsound")); }catch(e){} }); }catch(e){} }
+if(IOSAPP) window.addEventListener("pzsound",pzSndReset);
 var FXA=null; function fxAC(){ try{ if(FXA&&FXA.state==="closed"){ FXA=null; PZSB={}; PZVB={}; PZVO=[]; pzSfxWarm.d=0; pzUnlock.ok=0; } if(!FXA) FXA=new (window.AudioContext||window.webkitAudioContext)(); if(FXA.state!=="running") FXA.resume().catch(function(){}); }catch(e){ FXA=null; } return FXA; }   /* 12-24 아이폰 = 다른 게임 창 소리·앱 내렸다 오면 「interrupted」 → 깨우고, 닫혔으면 새로 만들고 효과음 다시 풂 */
 function fxTone(f,t0,d,tp,v){ if(!pzSndOn()) return; var a=fxAC(); if(!a) return; var o=a.createOscillator(), g=a.createGain(), s=a.currentTime+t0; o.type=tp||"sine"; o.frequency.setValueAtTime(f,s); g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(v||0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+d); o.connect(g); g.connect(a.destination); o.start(s); o.stop(s+d+0.05); }
 // 12-02 사장님 「만들어」 — 게임 소리 파일(게임앱만, 사장님이 고른 효과음 15가지 + 빙고 숫자 부르는 목소리 8개 언어)
@@ -2794,12 +2798,12 @@ function pzBanWant(){ if(!ADAPP||pzPrem()||!box()) return false; if(GHOME) retur
 function pzInter(fn){ var done=0, go=function(){ if(done) return; done=1; try{ if(fn) fn(); }catch(e){} }; var A=capP("PzAds");
   if(!ADAPP||!A||pzPrem()) return go(); var t0=+(ls("mpv_pz_it")||0); if(Date.now()-t0<PZ_IT) return go(); ls("mpv_pz_it",String(Date.now()));
   setTimeout(go,90000);   /* 답이 안 와도 게임이 멈추지 않게 */
-  try{ A.interstitial().then(function(r){ if(r&&r.shown) setTimeout(pzNoAdLine,300); else ls("mpv_pz_it",String(t0)); go(); }).catch(function(){ ls("mpv_pz_it",String(t0)); go(); }); }catch(e){ go(); } }
+  try{ A.interstitial().then(function(r){ if(r&&r.shown){ setTimeout(pzNoAdLine,300); if(IOSAPP) pzSndReset(); } else ls("mpv_pz_it",String(t0)); go(); }).catch(function(){ ls("mpv_pz_it",String(t0)); go(); }); }catch(e){ go(); } }
 function pzNoAdLine(){ if(!ADAPP||pzPrem()||!GHOME) return;   /* 12-23 사장님 「광고 삭제 단추는 첫 화면에만」 — 게임 중(다음 판 전면 광고 뒤)엔 안 띄움 */ var o=document.getElementById("pzNaL"); if(o) o.remove(); o=document.createElement("button"); o.type="button"; o.id="pzNaL"; o.textContent=L(PZT.noad)+" ›";
   o.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483005;border:0;border-radius:999px;padding:10px 22px;background:#14183a;color:#FFD43B;font-size:15px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;font-family:inherit";
   o.onclick=function(){ o.remove(); pzPremOpen(); }; document.body.appendChild(o); setTimeout(function(){ if(o.parentNode) o.remove(); },8000); }
 function pzRew(cb){ if(pzPrem()) return cb(true); var A=capP("PzAds"); if(!ADAPP||!A){ cb(false); return; }
-  try{ A.rewarded().then(function(r){ cb(!!(r&&r.rewarded)); }).catch(function(){ toast(L(PZT.fail),"#1d1d1f"); cb(false); }); }catch(e){ toast(L(PZT.fail),"#1d1d1f"); cb(false); } }
+  try{ A.rewarded().then(function(r){ if(IOSAPP) pzSndReset(); cb(!!(r&&r.rewarded)); }).catch(function(){ toast(L(PZT.fail),"#1d1d1f"); cb(false); }); }catch(e){ toast(L(PZT.fail),"#1d1d1f"); cb(false); } }
 function pzAdMsg(){ var t={}; for(var k in PZRW) t[k]=pzRwT(k); t.x=L(PZX); return {pzAd:{on:pzRwOn()?1:0,prem:pzPrem()?1:0,t:t}}; }
 function pzBcast(){ if(!GM) return; var m=pzAdMsg(); [].forEach.call(document.querySelectorAll("iframe"),function(f){ try{ f.contentWindow.postMessage(m,"*"); }catch(e){} }); }
 function pzPremOpen(){ if(!GM) return; var NP=capP("NativePurchases"), on=pzPrem();
