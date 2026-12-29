@@ -2813,7 +2813,7 @@ function pzPremOpen(){ if(!GM) return; var NP=capP("NativePurchases"), on=pzPrem
   var h='<h3>'+esc(L(PZT.pT))+'</h3><ul style="margin:6px 0 4px;padding-left:20px;line-height:1.8;font-weight:700">'+["b1","b2","b3"].map(function(k){ return '<li>'+esc(L(PZT[k]))+'</li>'; }).join("")+'</ul>';
   if(on){ var u=pzUntil(PZP.until); h+='<div style="text-align:center;font-weight:900;color:#2f9e44;margin:10px 0">'+esc(L(PZT.on))+(u?' · ~'+esc(new Date(u).toLocaleDateString())+'':'')+'</div>'; }
   else if(ADAPP&&NP) h+='<button type="button" data-pzp="p6m" style="'+bs+'"><span>'+esc(L(PZT.m6))+'</span><span class="pzpr">'+esc(lg()==="ko"?"10,000원":"₩10,000")+'</span></button><button type="button" data-pzp="p12m" style="'+bs+';background:#2f9e44"><span>'+esc(L(PZT.m12))+'</span><span class="pzpr">'+esc(lg()==="ko"?"17,600원":"₩17,600")+'</span></button>';
-  if(ADAPP) h+='<div style="font-size:12.5px;color:#777;margin-top:10px;line-height:1.5">'+esc(L(PZT.auto))+'</div>';
+  if(ADAPP) h+='<div style="font-size:12.5px;color:#777;margin-top:10px;line-height:1.5">'+esc((IOS106?L(PZT.auto).split("Google Play").join("App Store"):L(PZT.auto)))+'</div>';
   if(ADAPP&&NP) h+='<button type="button" id="pzMng" class="elink" style="display:block;margin:10px auto 0;padding:7px 14px;background:#fff;border:1.5px solid #ece3d8;border-radius:14px;text-decoration:none;color:inherit;font:inherit">'+esc(L(PZT.mng))+' ›</button>';
   h+='<button type="button" id="pzPx" style="width:100%;border-radius:12px;padding:11px;margin-top:10px;background:#fff;border:1.5px solid #E2DDD5;font-weight:800;cursor:pointer;font-family:inherit">'+esc(L(T.x))+'</button>';
   var s=sheet(h); s.classList.add("pzprem"); s.querySelector("#pzPx").onclick=function(){ s.remove(); };
