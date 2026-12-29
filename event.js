@@ -104,6 +104,8 @@ var ANDAPP=(function(){ try{ var C=window.Capacitor; return !!(GM&&C&&C.getPlatf
 var IOS103=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=103); }catch(e){ return false; } })();   /* 12-12 아이폰 1.0.3 이상(앱이 UA 에 PZv/103 붙임) — 1.0.2 이하엔 새 게임 숨김 그대로 */
 var IOS104=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=104); }catch(e){ return false; } })();   /* 12-15 아이폰 1.0.4 이상(앱이 UA 에 PZv/104 붙임) — 오목 */
 var IOS105=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(m&&+m[1]>=105); }catch(e){ return false; } })();   /* 12-19 아이폰 1.0.5 이상(앱이 UA 에 PZv/105 붙임) — 아마존 레이싱 */
+var IOS106=(function(){ try{ var m=/PZv\/(\d+)/.exec(navigator.userAgent||""); return !!(IOSAPP&&m&&+m[1]>=106); }catch(e){ return false; } })();   /* 12-29 아이폰 1.0.6 이상 — 광고(PzAds)·유료판(애플 구독) */
+var ADAPP=ANDAPP||IOS106;   /* 12-29 광고·유료판 쓰는 앱 = 안드로이드 앱 + 아이폰 1.0.6 이상 */
 function capP(n){ try{ return (window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n])||null; }catch(e){ return null; } }
 function iosShare(o){ var Sh=capP("Share"), Fs=capP("Filesystem"); if(!Sh) return Promise.resolve();
   var p=(o.img&&Fs)?Fs.writeFile({path:"money-puzzle.png",data:String(o.img).split(",")[1],directory:"CACHE"}).then(function(r){ return r&&r.uri; }).catch(function(){ return null; }):Promise.resolve(null);
@@ -2773,25 +2775,30 @@ var PZ_IT=60000, PZNBX=false;   /* 12-22 사장님 「1분정도로」 전면 �
 var PZP=(function(){ try{ return JSON.parse(ls("mpv_pz_prem")||"{}")||{}; }catch(e){ return {}; } })(), PZBN=null, PZLS=null, PZWANT=0, PZAH={};
 function pzUntil(u){ if(!u) return 0; if(typeof u==="number") return u<1e12?u*1000:u; var t=Date.parse(u); return isNaN(t)?0:t; }
 function pzPrem(){ if(!GM||!PZP||!PZP.prem) return false; var u=pzUntil(PZP.until); return !u||u>Date.now(); }
-function pzRwOn(){ return GM&&!IOSAPP&&(ANDAPP||pzPrem()); }   /* 보상형 단추 = 안드로이드 앱 · 웹은 유료판일 때만(광고 없이 바로) · 아이폰 앱 없음 */
+function pzRwOn(){ return GM&&(ADAPP||(!IOSAPP&&pzPrem())); }   /* 보상형 단추 = 안드로이드 앱·아이폰 1.0.6 이상 · 웹은 유료판일 때만(광고 없이 바로) · 아이폰 1.0.5 이하 없음 */
 function pzRwT(k){ var x=L(PZRW[k]); return pzPrem()?x:L(PZADP).replace("{x}",x); }
 function pzCr(r){ return r&&r.pr?' '+(GM?pzIc("crown"):"👑"):""; }   /* 순위 줄 pr:1 = 유료판 👑 */
 function pzSet(j){ PZP={prem:!!(j&&j.prem),until:(j&&j.until)||0,plan:(j&&j.plan)||""}; ls("mpv_pz_prem",JSON.stringify(PZP)); pzBcast(); pzSync(); }
 function pzPremChk(){ if(!GM) return Promise.resolve(); var s=lsess(); if(!s){ if(PZP.prem) pzSet({}); return Promise.resolve(); }
   return post("/npg/pz/prem",{sess:s,l:lg()}).then(function(j){ if(j&&j.ok) pzSet(j); }).catch(function(){}); }
-function pzRebind(){ var NP=capP("NativePurchases"); if(!ANDAPP||!NP||pzPrem()||!lsess()) return;   /* 다시 설치한 폰 — 살아 있는 구독 토큰을 계정에 다시 묶음 */
+function pzRebind(){ var NP=capP("NativePurchases"); if(!ADAPP||!NP||pzPrem()||!lsess()) return; if(IOS106) return pzRebindI(NP);   /* 다시 설치한 폰 — 살아 있는 구독 토큰을 계정에 다시 묶음 */
   try{ NP.getPurchases({productType:"subs"}).then(function(r){ var a=(r&&r.purchases)||[], p=a.filter(function(x){ return x&&(x.productIdentifier||x.productId)==="pz_premium"&&x.purchaseToken; })[0]; if(!p) return;
     post("/npg/pz/premv",{sess:lsess(),l:lg(),tok:p.purchaseToken,pid:"pz_premium",plan:p.planIdentifier||p.basePlanId||""}).then(function(j){ if(j&&j.ok) pzSet(j); }).catch(function(){}); }).catch(function(){}); }catch(e){} }
-function pzBan(on){ var A=capP("PzAds"); if(!ANDAPP||!A) return; on=!!on; if(PZBN===on) return; PZBN=on; try{ A.banner({show:on}).catch(function(){ PZBN=null; }); }catch(e){ PZBN=null; } }
-function pzBanWant(){ if(!ANDAPP||pzPrem()||!box()) return false; if(GHOME) return true; if(CLS&&CLS.st==="end") return true; return !!document.querySelector("#evSheet.evall"); }   /* 첫 화면·끝난 뒤 화면·전체 순위 창 */
+var PZ_IOSP=["pz_premium_6m","pz_premium_12m"];
+function pzRebindI(NP){   /* 12-29 아이폰 — 살아 있는 애플 구독(pz_premium_ 으로 시작)을 계정에 다시 묶음 */
+  try{ NP.getPurchases({productType:"subs"}).then(function(r){ var a=(r&&r.purchases)||[], p=a.filter(function(x){ return x&&/^pz_premium_/.test(String(x.productIdentifier||x.productId||""))&&x.isActive!==false&&(x.jwsRepresentation||x.transactionId); })[0]; if(!p) return; var pid=String(p.productIdentifier||p.productId);
+    post("/npg/pz/premv",{sess:lsess(),l:lg(),tok:String(p.jwsRepresentation||p.transactionId),pid:pid,plan:/12m$/.test(pid)?"p12m":"p6m",platform:"ios"}).then(function(j){ if(j&&j.ok) pzSet(j); }).catch(function(){}); }).catch(function(){}); }catch(e){} }
+function pzOpenUrl(u){ try{ var B=capP("Browser"); if(B&&B.open){ B.open({url:u}).catch(function(){ location.href=u; }); return; } }catch(e){} try{ window.open(u,"_blank")||(location.href=u); }catch(e){ location.href=u; } }
+function pzBan(on){ var A=capP("PzAds"); if(!ADAPP||!A) return; on=!!on; if(PZBN===on) return; PZBN=on; try{ A.banner({show:on}).catch(function(){ PZBN=null; }); }catch(e){ PZBN=null; } }
+function pzBanWant(){ if(!ADAPP||pzPrem()||!box()) return false; if(GHOME) return true; if(CLS&&CLS.st==="end") return true; return !!document.querySelector("#evSheet.evall"); }   /* 첫 화면·끝난 뒤 화면·전체 순위 창 */
 function pzInter(fn){ var done=0, go=function(){ if(done) return; done=1; try{ if(fn) fn(); }catch(e){} }; var A=capP("PzAds");
-  if(!ANDAPP||!A||pzPrem()) return go(); var t0=+(ls("mpv_pz_it")||0); if(Date.now()-t0<PZ_IT) return go(); ls("mpv_pz_it",String(Date.now()));
+  if(!ADAPP||!A||pzPrem()) return go(); var t0=+(ls("mpv_pz_it")||0); if(Date.now()-t0<PZ_IT) return go(); ls("mpv_pz_it",String(Date.now()));
   setTimeout(go,90000);   /* 답이 안 와도 게임이 멈추지 않게 */
   try{ A.interstitial().then(function(r){ if(r&&r.shown) setTimeout(pzNoAdLine,300); else ls("mpv_pz_it",String(t0)); go(); }).catch(function(){ ls("mpv_pz_it",String(t0)); go(); }); }catch(e){ go(); } }
-function pzNoAdLine(){ if(!ANDAPP||pzPrem()||!GHOME) return;   /* 12-23 사장님 「광고 삭제 단추는 첫 화면에만」 — 게임 중(다음 판 전면 광고 뒤)엔 안 띄움 */ var o=document.getElementById("pzNaL"); if(o) o.remove(); o=document.createElement("button"); o.type="button"; o.id="pzNaL"; o.textContent=L(PZT.noad)+" ›";
+function pzNoAdLine(){ if(!ADAPP||pzPrem()||!GHOME) return;   /* 12-23 사장님 「광고 삭제 단추는 첫 화면에만」 — 게임 중(다음 판 전면 광고 뒤)엔 안 띄움 */ var o=document.getElementById("pzNaL"); if(o) o.remove(); o=document.createElement("button"); o.type="button"; o.id="pzNaL"; o.textContent=L(PZT.noad)+" ›";
   o.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483005;border:0;border-radius:999px;padding:10px 22px;background:#14183a;color:#FFD43B;font-size:15px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;font-family:inherit";
   o.onclick=function(){ o.remove(); pzPremOpen(); }; document.body.appendChild(o); setTimeout(function(){ if(o.parentNode) o.remove(); },8000); }
-function pzRew(cb){ if(pzPrem()) return cb(true); var A=capP("PzAds"); if(!ANDAPP||!A){ cb(false); return; }
+function pzRew(cb){ if(pzPrem()) return cb(true); var A=capP("PzAds"); if(!ADAPP||!A){ cb(false); return; }
   try{ A.rewarded().then(function(r){ cb(!!(r&&r.rewarded)); }).catch(function(){ toast(L(PZT.fail),"#1d1d1f"); cb(false); }); }catch(e){ toast(L(PZT.fail),"#1d1d1f"); cb(false); } }
 function pzAdMsg(){ var t={}; for(var k in PZRW) t[k]=pzRwT(k); t.x=L(PZX); return {pzAd:{on:pzRwOn()?1:0,prem:pzPrem()?1:0,t:t}}; }
 function pzBcast(){ if(!GM) return; var m=pzAdMsg(); [].forEach.call(document.querySelectorAll("iframe"),function(f){ try{ f.contentWindow.postMessage(m,"*"); }catch(e){} }); }
@@ -2800,21 +2807,22 @@ function pzPremOpen(){ if(!GM) return; var NP=capP("NativePurchases"), on=pzPrem
   var bs="display:flex;justify-content:space-between;align-items:center;width:100%;border-radius:14px;padding:14px 16px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;margin-top:10px;border:0;color:#fff;background:#4B5AFD";
   var h='<h3>'+esc(L(PZT.pT))+'</h3><ul style="margin:6px 0 4px;padding-left:20px;line-height:1.8;font-weight:700">'+["b1","b2","b3"].map(function(k){ return '<li>'+esc(L(PZT[k]))+'</li>'; }).join("")+'</ul>';
   if(on){ var u=pzUntil(PZP.until); h+='<div style="text-align:center;font-weight:900;color:#2f9e44;margin:10px 0">'+esc(L(PZT.on))+(u?' · ~'+esc(new Date(u).toLocaleDateString())+'':'')+'</div>'; }
-  else if(ANDAPP&&NP) h+='<button type="button" data-pzp="p6m" style="'+bs+'"><span>'+esc(L(PZT.m6))+'</span><span class="pzpr">'+esc(lg()==="ko"?"10,000원":"₩10,000")+'</span></button><button type="button" data-pzp="p12m" style="'+bs+';background:#2f9e44"><span>'+esc(L(PZT.m12))+'</span><span class="pzpr">'+esc(lg()==="ko"?"17,600원":"₩17,600")+'</span></button>';
-  if(ANDAPP) h+='<div style="font-size:12.5px;color:#777;margin-top:10px;line-height:1.5">'+esc(L(PZT.auto))+'</div>';
-  if(ANDAPP&&NP) h+='<button type="button" id="pzMng" class="elink" style="display:block;margin:10px auto 0;padding:7px 14px;background:#fff;border:1.5px solid #ece3d8;border-radius:14px;text-decoration:none;color:inherit;font:inherit">'+esc(L(PZT.mng))+' ›</button>';
+  else if(ADAPP&&NP) h+='<button type="button" data-pzp="p6m" style="'+bs+'"><span>'+esc(L(PZT.m6))+'</span><span class="pzpr">'+esc(lg()==="ko"?"10,000원":"₩10,000")+'</span></button><button type="button" data-pzp="p12m" style="'+bs+';background:#2f9e44"><span>'+esc(L(PZT.m12))+'</span><span class="pzpr">'+esc(lg()==="ko"?"17,600원":"₩17,600")+'</span></button>';
+  if(ADAPP) h+='<div style="font-size:12.5px;color:#777;margin-top:10px;line-height:1.5">'+esc(L(PZT.auto))+'</div>';
+  if(ADAPP&&NP) h+='<button type="button" id="pzMng" class="elink" style="display:block;margin:10px auto 0;padding:7px 14px;background:#fff;border:1.5px solid #ece3d8;border-radius:14px;text-decoration:none;color:inherit;font:inherit">'+esc(L(PZT.mng))+' ›</button>';
   h+='<button type="button" id="pzPx" style="width:100%;border-radius:12px;padding:11px;margin-top:10px;background:#fff;border:1.5px solid #E2DDD5;font-weight:800;cursor:pointer;font-family:inherit">'+esc(L(T.x))+'</button>';
   var s=sheet(h); s.classList.add("pzprem"); s.querySelector("#pzPx").onclick=function(){ s.remove(); };
-  var mg=s.querySelector("#pzMng"); if(mg) mg.onclick=function(){ try{ NP.manageSubscriptions().catch(function(){}); }catch(e){} };
+  var mg=s.querySelector("#pzMng"); if(mg) mg.onclick=function(){ if(IOS106){ pzOpenUrl("https://apps.apple.com/account/subscriptions"); return; } try{ NP.manageSubscriptions().catch(function(){}); }catch(e){} };
   [].forEach.call(s.querySelectorAll("[data-pzp]"),function(b){ b.onclick=function(){ pzBuy(b.dataset.pzp,s); }; });
-  if(!on&&ANDAPP&&NP) try{ NP.getProducts({productIdentifiers:["pz_premium"],productType:"subs"}).then(function(r){ var a=(r&&r.products)||[];   /* 현지 가격 글(Play 가 주는 값)을 우선 */
-    a.forEach(function(p){ var id=String(p.planIdentifier||p.basePlanId||p.identifier||""), pl=/12/.test(id)?"p12m":/6/.test(id)?"p6m":"", ps=p.priceString||p.localizedPrice||""; if(!pl||!ps) return; var b=s.querySelector('[data-pzp="'+pl+'"] .pzpr'); if(b) b.textContent=ps; }); }).catch(function(){}); }catch(e){} }
+  if(!on&&ADAPP&&NP) try{ NP.getProducts({productIdentifiers:IOS106?PZ_IOSP:["pz_premium"],productType:"subs"}).then(function(r){ var a=(r&&r.products)||[];   /* 현지 가격 글(Play 가 주는 값)을 우선 */
+    a.forEach(function(p){ var id=String(p.planIdentifier||p.basePlanId||p.identifier||p.productIdentifier||""), pl=/12/.test(id)?"p12m":/6/.test(id)?"p6m":"", ps=p.priceString||p.localizedPrice||""; if(!pl||!ps) return; var b=s.querySelector('[data-pzp="'+pl+'"] .pzpr'); if(b) b.textContent=ps; }); }).catch(function(){}); }catch(e){} }
 function pzBuy(plan,s){ var NP=capP("NativePurchases"); if(!NP) return; if(!lsess()){ PZWANT=1; signIn(); return; } [].forEach.call(s.querySelectorAll("[data-pzp]"),function(b){ b.disabled=true; });
   var un=function(){ [].forEach.call(s.querySelectorAll("[data-pzp]"),function(b){ b.disabled=false; }); };
-  NP.purchaseProduct({productIdentifier:"pz_premium",planIdentifier:plan,productType:"subs",quantity:1}).then(function(r){ var tok=r&&(r.purchaseToken||(r.transaction&&r.transaction.purchaseToken)); if(!tok){ un(); toast(L(PZT.perr),"#e8322f"); return; }
-    return post("/npg/pz/premv",{sess:lsess(),l:lg(),tok:tok,pid:"pz_premium",plan:plan}).then(function(j){ un(); if(j&&j.ok&&j.prem){ pzSet(j); s.remove(); toast(L(PZT.thx),"#2f9e44"); } else if(j&&j.err==="login"){ PZWANT=1; signIn(); } else toast(L(PZT.perr),"#e8322f"); }); })
+  var ipid=plan==="p12m"?"pz_premium_12m":"pz_premium_6m";   /* 12-29 아이폰 = 요금제 없이 상품 2개 */
+  NP.purchaseProduct(IOS106?{productIdentifier:ipid,productType:"subs",quantity:1}:{productIdentifier:"pz_premium",planIdentifier:plan,productType:"subs",quantity:1}).then(function(r){ var tx=(r&&r.transaction)||r||{}, tok=IOS106?(tx.jwsRepresentation||(r&&r.jwsRepresentation)||tx.transactionId||(r&&r.transactionId)):(r&&(r.purchaseToken||(r.transaction&&r.transaction.purchaseToken))); if(!tok){ un(); toast(L(PZT.perr),"#e8322f"); return; }
+    return post("/npg/pz/premv",IOS106?{sess:lsess(),l:lg(),tok:String(tok),pid:ipid,plan:plan,platform:"ios"}:{sess:lsess(),l:lg(),tok:tok,pid:"pz_premium",plan:plan}).then(function(j){ un(); if(j&&j.ok&&j.prem){ pzSet(j); s.remove(); toast(L(PZT.thx),"#2f9e44"); } else if(j&&j.err==="login"){ PZWANT=1; signIn(); } else toast(L(PZT.perr),"#e8322f"); }); })
   .catch(function(e){ un(); if(!/cancel/i.test(String(e&&(e.message||e.code)||""))) toast(L(PZT.perr),"#e8322f"); }); }
-function pzSync(){ var b=document.getElementById("pzNoAd"); if(b&&(!ANDAPP||pzPrem())) b.parentNode.remove(); if(pzPrem()){ var n=document.getElementById("pzNaL"); if(n) n.remove(); } }
+function pzSync(){ var b=document.getElementById("pzNoAd"); if(b&&(!ADAPP||pzPrem())) b.parentNode.remove(); if(pzPrem()){ var n=document.getElementById("pzNaL"); if(n) n.remove(); } }
 /* 지도 세 게임(머니퍼즐·세계/한국 보물상자) — 힌트를 다 본 뒤 「힌트 하나 더」(이웃 나라 등) · 한 문제에 1번 */
 function pzAhSty(b,hb){ if(hb.style.display==="none"&&!b.dataset.sz){ b.dataset.sz=1; b.className=hb.className; b.style.cssText=hb.style.cssText; b.style.display=""; b.style.whiteSpace="pre-line"; b.style.lineHeight="1.25"; if(hb.id==="evThN"){ b.style.flex="1 1 0"; b.style.minWidth="0"; b.style.padding="10px 6px"; b.style.fontSize="15px"; b.style.boxSizing="border-box"; b.style.display="flex"; b.style.alignItems="center"; b.style.justifyContent="center"; } } }
 function pzMapAh(){ if(!pzRwOn()) return; var g=MODE==="thunt"?"th":MODE==="wt"?"wt":MODE==="mp"?"mp":""; if(!g) return; var m=document.getElementById("evMode"); if(!m) return;
@@ -2825,11 +2833,11 @@ function pzMapAh(){ if(!pzRwOn()) return; var g=MODE==="thunt"?"th":MODE==="wt"?
   b.onclick=function(){ b.disabled=true; pzRew(function(ok){ if(!ok){ b.disabled=false; toast(L(PZT.fail),"#1d1d1f"); return; }   /* 12-23 광고를 끝까지 안 봤거나 못 불러오면 단추를 남겨 다시 볼 수 있게(전엔 말없이 사라짐) */
     post("/npg/"+g+"/adhint",{sess:sess(),l:lg()}).then(function(j){ b.remove(); var ah=j&&j.ok&&j.ah; if(!ah||!ah.nm){ PZAH[g]={k:key}; toast(L(T.err),"#e8322f"); return; }
       PZAH[g]={k:key,tx:L(g==="th"?PZT.xh:PZT.nb).replace("{n}",ah.nm)}; fxSnd("hint"); pzMapAh(); }).catch(function(){ b.disabled=false; toast(L(T.err),"#e8322f"); }); }); }; }
-function pzLoginTick(){ if(!GM) return; var s=lsess(); if(s!==PZLS){ var was=PZLS; PZLS=s; if(was!==null||s) pzPremChk().then(function(){ pzRebind(); pzBcast(); if(PZWANT&&s){ PZWANT=0; if(!pzPrem()&&ANDAPP) pzPremOpen(); } }); }
+function pzLoginTick(){ if(!GM) return; var s=lsess(); if(s!==PZLS){ var was=PZLS; PZLS=s; if(was!==null||s) pzPremChk().then(function(){ pzRebind(); pzBcast(); if(PZWANT&&s){ PZWANT=0; if(!pzPrem()&&ADAPP) pzPremOpen(); } }); }
   if(!GHOME){ var _na=document.getElementById("pzNaL"); if(_na) _na.remove(); }   /* 12-23 게임 화면으로 가면 「광고 삭제」 줄 거둠 */
   pzBan(pzBanWant()); pzSync(); try{ pzMapAh(); }catch(e){} }
 if(GM){
-  setTimeout(function(){ var A=capP("PzAds"); if(ANDAPP&&A) try{ A.init().catch(function(){}); }catch(e){} PZLS=lsess(); pzPremChk().then(function(){ pzRebind(); pzBcast(); }); setInterval(pzLoginTick,700); },1200);
+  setTimeout(function(){ var A=capP("PzAds"); if(ADAPP&&A) try{ A.init().catch(function(){}); }catch(e){} PZLS=lsess(); pzPremChk().then(function(){ pzRebind(); pzBcast(); }); setInterval(pzLoginTick,700); },1200);
   window.addEventListener("message",function(ev){ var d=ev.data; if(!d||typeof d!=="object") return; var src=ev.source; if(!src) return;
     if(d.pzAdAsk){ try{ src.postMessage(pzAdMsg(),"*"); }catch(e){} return; }
     if(d.pzAdReq){ var k=String(d.pzAdReq).slice(0,10); if(!pzRwOn()){ try{ src.postMessage({pzAdRes:k,ok:false},"*"); }catch(e){} return; } pzRew(function(ok){ try{ src.postMessage({pzAdRes:k,ok:!!ok},"*"); }catch(e){} }); } });
@@ -2839,7 +2847,7 @@ if(GM){
   (function(){ var _ce=clEnd; clEnd=function(t){ _ce.apply(this,arguments); var o=document.getElementById("gclOv"), b=o&&o.querySelector(".gclre"); if(b&&b.onclick){ var f=b.onclick; b.onclick=function(){ var me=this, a=arguments; pzInter(function(){ f.apply(me,a); }); }; } }; })();
   (function(){ var _gg=gbGo; gbGo=function(){ var me=this, a=arguments; if(gbLast()) pzInter(function(){ _gg.apply(me,a); }); else _gg.apply(me,a); }; })();
   /* 첫 화면 「광고 없애기」(안드로이드 앱·유료판 아닐 때만) */
-  (function(){ var _gp=ghPaint; ghPaint=function(){ _gp.apply(this,arguments); if(!ANDAPP||pzPrem()) return; var g=document.getElementById("gmHome"); if(!g||g.querySelector("#pzNoAd")) return; var d=document.createElement("div"); d.className="ecard"; d.style.textAlign="center"; d.innerHTML='<button type="button" class="elink" id="pzNoAd">'+esc(L(PZT.noad))+' ›</button>'; g.appendChild(d); d.style.cursor="pointer"; d.onclick=pzPremOpen; /* 12-22 사장님 「카드 어디를 눌러도」 */ }; })();
+  (function(){ var _gp=ghPaint; ghPaint=function(){ _gp.apply(this,arguments); if(!ADAPP||pzPrem()) return; var g=document.getElementById("gmHome"); if(!g||g.querySelector("#pzNoAd")) return; var d=document.createElement("div"); d.className="ecard"; d.style.textAlign="center"; d.innerHTML='<button type="button" class="elink" id="pzNoAd">'+esc(L(PZT.noad))+' ›</button>'; g.appendChild(d); d.style.cursor="pointer"; d.onclick=pzPremOpen; /* 12-22 사장님 「카드 어디를 눌러도」 */ }; })();
   /* 스도쿠 — 찬스 3번을 다 쓴 판에 1번 「광고 보고 찬스 하나 더(+15초)」 (허브 /npg/sdk/adchance) · 그 뒤 찬스는 기존 /npg/sdk/hint */
   (function(){ var _sa=sdChAsk; sdChAsk=function(){ _sa.apply(this,arguments); var me=SD&&SD.me, ch=(SD&&SD.ch)||3; if(!pzRwOn()||!me||(me.hc||0)<ch||me.ach) return; var s=document.getElementById("evSheet"), nw=s&&s.querySelector("#sdChNw"); if(!nw) return;
     var b=document.createElement("button"); b.type="button"; b.id="sdChAd"; b.style.cssText=nw.style.cssText; b.style.background="#2f9e44"; b.style.color="#fff"; b.style.border="0"; b.style.whiteSpace="pre-line"; b.textContent=pzRwT("chance"); nw.parentNode.insertBefore(b,nw);
