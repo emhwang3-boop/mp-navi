@@ -1667,6 +1667,8 @@ var PZT_SEL="button,.nbx,.kbc,.sc,.op,[data-ev],[data-nb],[data-kb],[data-tab],[
 function pzSndReset(){ try{ if(FXA){ try{ FXA.close(); }catch(e){} } FXA=null; PZSB={}; PZVB={}; PZVO=[]; try{ pzSfxWarm.d=0; pzUnlock.ok=0; }catch(e){} }catch(e){}
   try{ [].forEach.call(document.querySelectorAll("iframe"),function(f){ try{ var w=f.contentWindow; (w.__pzACs||[]).forEach(function(a){ try{ if(a.state!=="running") a.resume(); }catch(e){} }); w.dispatchEvent(new Event("pzsound")); }catch(e){} }); }catch(e){} }
 if(IOSAPP) window.addEventListener("pzsound",pzSndReset);
+/* 12-30 사장님 「고쳐」 — 앱을 5분 넘게 내려 두었다 다시 열면 소리 장치를 닫고 새로 만든다(밤새 두면 「켜져 있음」인데 소리가 안 나던 것 · 안드·아이폰 같이) */
+(function(){ var hid=0; document.addEventListener("visibilitychange",function(){ if(document.hidden){ hid=Date.now(); return; } if(hid&&Date.now()-hid>300000) pzSndReset(); hid=0; }); })();
 var FXA=null; function fxAC(){ try{ if(FXA&&FXA.state==="closed"){ FXA=null; PZSB={}; PZVB={}; PZVO=[]; pzSfxWarm.d=0; pzUnlock.ok=0; } if(!FXA) FXA=new (window.AudioContext||window.webkitAudioContext)(); if(FXA.state!=="running") FXA.resume().catch(function(){}); }catch(e){ FXA=null; } return FXA; }   /* 12-24 아이폰 = 다른 게임 창 소리·앱 내렸다 오면 「interrupted」 → 깨우고, 닫혔으면 새로 만들고 효과음 다시 풂 */
 function fxTone(f,t0,d,tp,v){ if(!pzSndOn()) return; var a=fxAC(); if(!a) return; var o=a.createOscillator(), g=a.createGain(), s=a.currentTime+t0; o.type=tp||"sine"; o.frequency.setValueAtTime(f,s); g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(v||0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+d); o.connect(g); g.connect(a.destination); o.start(s); o.stop(s+d+0.05); }
 // 12-02 사장님 「만들어」 — 게임 소리 파일(게임앱만, 사장님이 고른 효과음 15가지 + 빙고 숫자 부르는 목소리 8개 언어)
