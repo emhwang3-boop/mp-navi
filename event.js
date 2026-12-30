@@ -846,7 +846,7 @@ function shDraw(){ var ln=shLine(); if(!ln) return Promise.resolve(null);
     var F=GM?"'Arial Black',"+pzFS():"'Arial Black','Segoe UI','Malgun Gothic','Hiragino Sans','PingFang SC','Microsoft YaHei',sans-serif";   /* 12-03 게임앱은 화면 언어 글꼴 */
     var fit=function(t,max,size){ x.font="900 "+size+"px "+F; while(x.measureText(t).width>max&&size>30){ size-=4; x.font="900 "+size+"px "+F; } return size; };
     x.textAlign="left"; x.textBaseline="alphabetic";
-    x.fillStyle="#ffd6f4"; x.font="800 40px "+F; x.fillText(GM?(lg()==="ko"?"머니퍼즐: 월드퀴즈":"Money Puzzle: World Quiz"):"MosaicTrip for Korea",70,120);
+    x.fillStyle="#ffd6f4"; x.font="800 40px "+F; x.fillText(GM?((!IOSAPP||IOS106)?(lg()==="ko"?"머니퍼즐 월드게임":"MoneyPuzzle WorldGames"):(lg()==="ko"?"머니퍼즐: 월드퀴즈":"Money Puzzle: World Quiz")):"MosaicTrip for Korea",70,120);
     x.shadowColor="#ff4fd8"; x.shadowBlur=30; x.fillStyle="#ffffff"; fit(ln[0],940,86); x.fillText(ln[0],70,300);
     x.shadowColor="#ffb000"; x.shadowBlur=26; x.fillStyle="#ffe28a"; fit(ln[1],940,104); x.fillText(ln[1],70,450);
     x.shadowBlur=0; x.fillStyle="#ffffff"; fit(L(SHX.beat),900,70); x.fillText(L(SHX.beat),70,600);
@@ -861,7 +861,7 @@ function shFonts(){ var cj=SHF[lg()]||"Noto+Serif+KR", nm=cj.replace(/\+/g," ");
 var NMI18N={"황의만":{en:"Euiman Hwang",es:"Euiman Hwang",fr:"Euiman Hwang",de:"Euiman Hwang",pt:"Euiman Hwang",it:"Euiman Hwang",id:"Euiman Hwang",vi:"Euiman Hwang",th:"Euiman Hwang",ms:"Euiman Hwang",ar:"Euiman Hwang",ja:"黃義晩",zhs:"黄义晚",zht:"黃義晚",mn:"Эуйман Хван",tr:"Euiman Hwang",ne:"उइमान ह्वाङ",ru:"Эуиман Хван"}}; NMI18N["의만황"]=NMI18N["황의만"];   /* 11-24 사장님 「타 언어로 쉐어하면 내 이름만 한글 — 영문과 한자로」(옳을 의 義·늦을 만 晩) · 영문 = 명함 */
 function nmL(n){ var m=NMI18N[String(n||"").replace(/\s+/g,"")]; return (m&&m[lg()])||n; }
 function shWho(){ var s=lsess(); if(!s) return Promise.resolve(null); return post("/npg/me",{sess:s}).then(function(j){ return j&&j.ok&&j.me?[nmL(String(j.me.name||"").trim()),String(j.me.email||"").trim()]:null; }).catch(function(){ return null; }); }
-function shDrawG(ln){ var title=ln[0], beat=L(SHX.beat), brand=lg()==="ko"?"머니퍼즐: 월드퀴즈":"Money Puzzle: World Quiz", url="";   /* 12-29 sponsored 뺌 */   /* 11-24 사장님 「아래 url 주소를 sponsored by viphola.com 으로」 — 그림 안 글씨라 누를 수는 없고, 결과 페이지(허브 /bs/)에 같은 글 링크 */
+function shDrawG(ln){ var title=ln[0], beat=L(SHX.beat), brand=(!IOSAPP||IOS106)?(lg()==="ko"?"머니퍼즐 월드게임":"MoneyPuzzle WorldGames"):(lg()==="ko"?"머니퍼즐: 월드퀴즈":"Money Puzzle: World Quiz"), url="";   /* 12-29 sponsored 뺌 */   /* 11-24 사장님 「아래 url 주소를 sponsored by viphola.com 으로」 — 그림 안 글씨라 누를 수는 없고, 결과 페이지(허브 /bs/)에 같은 글 링크 */
   var sc=(function(){ try{ var c=cur(), s=c&&!c._off&&c.sc; if(!s||!sess()||!(s.me>0)) return ""; return L(MYR.tot)+" "+kbPts(Math.round(s.me))+(s.my?" · "+L(MYR.rkv).replace("{n}",kbN(s.my)):""); }catch(e){ return ""; } })();   /* 12-08 사장님 「모든 게임에서 결과 공유 카드에 점수가 안 나온다」→「가」 — 게임 이름 아래 「누적 점수 5,045점 · 1위」(화면의 내 기록 칸과 같은 값 · 로그인·점수 있을 때만) */
   return Promise.all([shImg((ETI[TAB]&&TAB!=="ev")?ETI[TAB]:"img/kr_extra/pz_icon_card.webp?v=1203f"),shWho(),shFonts(),shImg("https://puzzle.moneypuzzle.co.kr/badge_appstore.svg"),shImg("https://puzzle.moneypuzzle.co.kr/badge_gplay.png")]).then(function(a){ var bA=a[3], bG=a[4], isle=a[0], who=a[1]||["",""], F='"Playfair Display","'+a[2]+'",serif', all=[brand,title,sc,beat,who[0],who[1],url].join(" ");
     var fl=(document.fonts&&document.fonts.load)?Promise.all(["600 40px ","700 40px ","900 100px "].map(function(w){ return document.fonts.load(w+F,all).catch(function(){}); })):Promise.resolve();
@@ -918,7 +918,7 @@ function shareResult(){ shDraw().then(function(c){ if(!c){ alert(L(T.err)); retu
   var file=function(){ return new Promise(function(r){ c.toBlob(function(b){ r(new File([b],"money-puzzle-event.png",{type:"image/png"})); },"image/png"); }); };
   [].forEach.call(s.querySelectorAll("[data-sh]"),function(b){ b.onclick=function(){ var k=b.dataset.sh, u=S.page, full=txt+"\n"+u;
     if(k==="x0"){ s.remove(); return; }
-    if(k==="ios"){ iosShare({title:L(SHX.btn),text:txt,url:u,img:d}); return; }   /* 11-24 아이폰 공유 창 */
+    if(k==="ios"){ iosShare({title:L(SHX.btn),text:txt,url:u,img:u?null:d}); return; }   /* 12-30 사장님 「고쳐」 링크가 있으면 그림은 빼고 보냄(카톡에 그림+링크 카드 두 개로 가던 것, 결과 그림은 링크 카드 안에 보임) */   /* 11-24 아이폰 공유 창 */
     if(k==="sms") location.href="sms:?&body="+E(full);   // 문자 (사장님 10-27)
     else if(k==="wa") go("https://api.whatsapp.com/send?text="+E(full));
     else if(k==="line") go("https://line.me/R/share?text="+E(full));
