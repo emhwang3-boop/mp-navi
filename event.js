@@ -910,7 +910,7 @@ function shareResult(){ shDraw().then(function(c){ if(!c){ alert(L(T.err)); retu
     +btn("insta","#d62976","Instagram")+btn("more","#ff7a1a",L(SHX.other))+btn("copy","#6b7280",L(SHY.copy))
     +'<a download="money-puzzle-event.png" href="'+d+'" style="'+BT+';display:block;text-align:center;text-decoration:none;background:#fff;color:#2b2b2b;border:1.5px solid #e0d6cc;box-sizing:border-box">'+esc(L(SHX.save))+'</a></div>'
     +'<button type="button" data-sh="x0" style="display:block;width:100%;margin-top:8px;border:0;background:none;font-weight:700;color:#888">'+esc(L(T.x))+'</button>');
-  if(IOSAPP){ var gd=s.querySelector('[data-sh="kakao"]'); gd=gd&&gd.parentNode; if(gd){ gd.style.gridTemplateColumns="1fr"; gd.innerHTML=(GM?btn("kakao","#FEE500","KakaoTalk","#3C1E1E"):"")+btn("ios","#ff7a1a",L(SHI))+btn("copy","#6b7280",L(SHY.copy)); } }   /* 11-24 아이폰 앱 · 12-30 사장님 「그래」 게임앱 아이폰에도 노란 KakaoTalk 단추(갤럭시와 같은 카드) */
+  if(IOSAPP){ var gd=s.querySelector('[data-sh="kakao"]'); gd=gd&&gd.parentNode; if(gd){ var mo=gd.querySelector('[data-sh="more"]'), sv=gd.querySelector("a[download]"); if(mo) mo.outerHTML=btn("ios","#ff7a1a",L(SHX.other)); if(sv) sv.outerHTML=btn("save","#fff",L(SHX.save),"#2b2b2b").replace("background:#fff","background:#fff;border:1.5px solid #e0d6cc"); } }   /* 12-30 사장님 「카카오톡만 나와 있으니 이상하잖아」 아이폰 앱도 갤럭시처럼 SNS별 단추 · 「다른 앱」= 아이폰 공유 창 · 저장 = 공유 창에 그림 */   /* 11-24 아이폰 앱 · 12-30 사장님 「그래」 게임앱 아이폰에도 노란 KakaoTalk 단추(갤럭시와 같은 카드) */
   var S={page:APP,img:"",id:""}, msg=function(t){ var m=s.querySelector("#shMsg"); if(m) m.textContent=t||""; };
   if(window.PZKKL&&s.querySelector('[data-sh="kakao"]')) try{ PZKKL().catch(function(){}); }catch(e){}   /* 12-04 밤 게임앱 = 결과 공유 창 열 때 카카오 SDK 받기(켤 때 안 받음) */
   post("/bshare",{img:jp,og:(function(){ try{ var o=document.createElement("canvas"); o.width=1200; o.height=630; var x=o.getContext("2d"), px=c.getContext("2d").getImageData(2,2,1,1).data; x.fillStyle="rgb("+px[0]+","+px[1]+","+px[2]+")"; x.fillRect(0,0,1200,630); x.drawImage(c,285,0,630,630); return o.toDataURL("image/jpeg",0.85); }catch(e){ return ""; } })(),   /* 12-30 사장님 「1번으로」 카톡 링크 미리보기용 가로 그림(1200×630) — 정사각 그림을 가운데 두고 양옆 같은 색, 위가 잘리지 않게 */ t:ln[0]+" · "+ln[1],d:L(SHX.beat),l:lg(),src:GM?"puzzle":""}).then(function(j){ if(j&&j.ok){ S.page=j.page+"?l="+lg(); S.img=j.img; S.id=j.id; } msg(""); }).catch(function(){ msg(""); });
@@ -918,6 +918,7 @@ function shareResult(){ shDraw().then(function(c){ if(!c){ alert(L(T.err)); retu
   var file=function(){ return new Promise(function(r){ c.toBlob(function(b){ r(new File([b],"money-puzzle-event.png",{type:"image/png"})); },"image/png"); }); };
   [].forEach.call(s.querySelectorAll("[data-sh]"),function(b){ b.onclick=function(){ var k=b.dataset.sh, u=S.page, full=txt+"\n"+u;
     if(k==="x0"){ s.remove(); return; }
+    if(k==="save"||(IOSAPP&&(k==="tiktok"||k==="insta"))){ iosShare({title:L(SHX.btn),img:d}); return; }   /* 12-30 아이폰 앱: 그림만 넘기는 단추 */
     if(k==="ios"){ iosShare({title:L(SHX.btn),text:txt,url:u,img:u?null:d}); return; }   /* 12-30 사장님 「고쳐」 링크가 있으면 그림은 빼고 보냄(카톡에 그림+링크 카드 두 개로 가던 것, 결과 그림은 링크 카드 안에 보임) */   /* 11-24 아이폰 공유 창 */
     if(k==="sms") location.href="sms:?&body="+E(full);   // 문자 (사장님 10-27)
     else if(k==="wa") go("https://api.whatsapp.com/send?text="+E(full));
